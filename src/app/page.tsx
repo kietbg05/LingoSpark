@@ -7,7 +7,7 @@ import { MaterialPreview } from "@/components/MaterialPreview";
 
 export default function Home() {
   const [topic, setTopic] = useState("");
-  const [level, setLevel] = useState("Intermediate");
+  const [level, setLevel] = useState("CEFR B1 Intermediate");
   const [duration, setDuration] = useState("60 mins");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedMaterial, setGeneratedMaterial] = useState<any>(null);
@@ -98,9 +98,10 @@ export default function Home() {
                     onChange={(e) => setLevel(e.target.value)}
                     className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none appearance-none cursor-pointer"
                   >
-                    <option value="Beginner">Beginner</option>
-                    <option value="Intermediate">Intermediate</option>
-                    <option value="Advanced">Advanced</option>
+                    <option value="CEFR A2 Beginner">CEFR A2 Beginner</option>
+                    <option value="CEFR B1 Intermediate">CEFR B1 Intermediate</option>
+                    <option value="CEFR B2 Upper Intermediate">CEFR B2 Upper Intermediate</option>
+                    <option value="CEFR C1 Advanced">CEFR C1 Advanced</option>
                   </select>
                 </div>
                 <div className="space-y-2">

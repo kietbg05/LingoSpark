@@ -77,7 +77,7 @@ export function OrganizerForm() {
                 className="h-12"
               />
             </div>
-            
+
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="level">Level</Label>
@@ -107,8 +107,8 @@ export function OrganizerForm() {
               </div>
             </div>
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full h-12 text-lg font-medium transition-all"
               disabled={isGenerating || !topic}
             >
@@ -135,11 +135,11 @@ export function OrganizerForm() {
               <h3 className="text-xl font-bold">Material Ready!</h3>
               <p className="text-sm text-muted-foreground">Share this QR code or link with your members</p>
             </div>
-            
+
             <div className="bg-white p-4 rounded-xl shadow-sm">
               <QRCodeSVG value={generatedLink} size={200} />
             </div>
-            
+
             <div className="flex w-full max-w-sm items-center space-x-2 bg-background p-1.5 rounded-lg border">
               <Input value={generatedLink} readOnly className="border-0 focus-visible:ring-0 bg-transparent" />
               <Button size="icon" variant="secondary" onClick={copyToClipboard} title="Copy link">
