@@ -1,0 +1,211 @@
+"use client";
+
+import { useState } from "react";
+import { Sparkles, Copy, Check, Link as LinkIcon, ArrowRight, Eye } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { MaterialPreview } from "@/components/MaterialPreview";
+
+export default function Home() {
+  const [topic, setTopic] = useState("");
+  const [level, setLevel] = useState("Intermediate");
+  const [duration, setDuration] = useState("60 mins");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedMaterial, setGeneratedMaterial] = useState<any>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleGenerate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!topic) return;
+
+    setIsGenerating(true);
+    setGeneratedMaterial(null);
+
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic, level, duration }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to generate material");
+      }
+
+      const data = await response.json();
+      setGeneratedMaterial(data);
+    } catch (error) {
+      console.error(error);
+      alert("Something went wrong. Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const shareableLink = generatedMaterial?.id
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/${generatedMaterial.id}`
+    : "";
+
+  const copyToClipboard = () => {
+    if (shareableLink) {
+      navigator.clipboard.writeText(shareableLink);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-slate-950 dark:to-slate-900 py-16 px-4">
+      <div className="w-full max-w-4xl mx-auto">
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center justify-center p-3 mb-4 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+            <Sparkles className="w-8 h-8" />
+          </div>
+          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2">
+            ClubSpark
+          </h1>
+          <p className="text-lg text-slate-600 dark:text-slate-400">
+            Instantly generate engaging English Club discussion materials.
+          </p>
+        </div>
+
+        {!generatedMaterial ? (
+          /* Form Screen */
+          <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8">
+            <form onSubmit={handleGenerate} className="space-y-6">
+              <div className="space-y-2">
+                <label htmlFor="topic" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                  Topic
+                </label>
+                <input
+                  id="topic"
+                  type="text"
+                  placeholder="e.g., Artificial Intelligence, Climate Change"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  required
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="level" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    Level
+                  </label>
+                  <select
+                    id="level"
+                    value={level}
+                    onChange={(e) => setLevel(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none appearance-none cursor-pointer"
+                  >
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="duration" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    Duration
+                  </label>
+                  <select
+                    id="duration"
+                    value={duration}
+                    onChange={(e) => setDuration(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none appearance-none cursor-pointer"
+                  >
+                    <option value="60 mins">60 mins</option>
+                    <option value="90 mins">90 mins</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isGenerating || !topic}
+                className="w-full py-4 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold text-lg transition-all shadow-lg shadow-blue-500/30 flex items-center justify-center"
+              >
+                {isGenerating ? (
+                  <span className="flex items-center animate-pulse">
+                    <Sparkles className="w-5 h-5 mr-2" />
+                    AI is generating...
+                  </span>
+                ) : (
+                  <span className="flex items-center">
+                    Generate Material
+                    <ArrowRight className="w-5 h-5 ml-2" />
+                  </span>
+                )}
+              </button>
+            </form>
+          </div>
+        ) : (
+          /* Success & Preview Screen */
+          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500">
+            {/* Share Tools */}
+            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 text-center">
+              <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Check className="w-8 h-8" />
+              </div>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Material Ready!</h2>
+              <p className="text-slate-600 dark:text-slate-400 mb-8">
+                Scan the QR code or copy the link below to share with your members.
+              </p>
+
+              <div className="bg-white p-4 inline-block rounded-2xl shadow-sm border border-slate-100 mb-8">
+                <QRCodeSVG value={shareableLink} size={220} />
+              </div>
+
+              <div className="flex items-center max-w-sm mx-auto bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+                <div className="px-4 text-slate-400">
+                  <LinkIcon className="w-5 h-5" />
+                </div>
+                <input
+                  type="text"
+                  readOnly
+                  value={shareableLink}
+                  className="w-full py-3 bg-transparent text-sm text-slate-700 dark:text-slate-300 outline-none"
+                />
+                <button
+                  onClick={copyToClipboard}
+                  className="px-4 py-3 bg-blue-50 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 font-medium hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors flex items-center border-l border-slate-200 dark:border-slate-700"
+                >
+                  {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
+                  {copied ? "Copied" : "Copy"}
+                </button>
+              </div>
+              
+              <button 
+                onClick={() => {
+                  setGeneratedMaterial(null);
+                  setTopic("");
+                }}
+                className="mt-8 text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline underline-offset-4"
+              >
+                Create another material
+              </button>
+            </div>
+
+            {/* Live Preview Section */}
+            <div className="max-w-3xl mx-auto pt-8">
+              <div className="flex items-center gap-3 mb-6 px-4">
+                <Eye className="w-6 h-6 text-indigo-500" />
+                <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
+                  Live Preview <span className="text-slate-500 text-lg font-normal ml-2">(What your members will see)</span>
+                </h3>
+              </div>
+              <div className="p-2 sm:p-8 rounded-[2rem] bg-slate-100 dark:bg-slate-900/50 border-4 border-dashed border-slate-200 dark:border-slate-800">
+                <MaterialPreview 
+                  topic={generatedMaterial.topic || topic}
+                  level={generatedMaterial.level || level}
+                  duration={generatedMaterial.duration || duration}
+                  content={generatedMaterial.content}
+                />
+              </div>
+            </div>
+
+          </div>
+        )}
+      </div>
+    </main>
+  );
+}

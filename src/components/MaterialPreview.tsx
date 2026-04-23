@@ -1,0 +1,128 @@
+import { Sparkles, MessageCircle, BookOpen, Users, UserRound } from "lucide-react";
+
+interface MaterialPreviewProps {
+  topic: string;
+  level: string;
+  duration: string;
+  content: any;
+}
+
+export function MaterialPreview({ topic, level, duration, content }: MaterialPreviewProps) {
+  const displayTopic = content.topic || topic;
+
+  return (
+    <div className="font-sans w-full text-left">
+      <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-5 mb-8 shadow-sm">
+        <div className="flex justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">
+              {displayTopic}
+            </h1>
+            <div className="flex gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mt-2">
+              <span className="bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full uppercase tracking-wider">{level}</span>
+              <span className="bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full uppercase tracking-wider">{duration}</span>
+            </div>
+          </div>
+          <div className="bg-blue-100 dark:bg-blue-900/50 p-2.5 rounded-full text-blue-600 dark:text-blue-400 hidden sm:block">
+            <Sparkles className="w-5 h-5" />
+          </div>
+        </div>
+      </header>
+
+      <div className="space-y-10">
+        {/* Ice Breakers */}
+        {content.ice_breakers && content.ice_breakers.length > 0 && (
+          <section>
+            <div className="flex items-center mb-4">
+              <Users className="w-6 h-6 mr-3 text-blue-500" />
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Ice Breakers</h2>
+            </div>
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+              <ul className="space-y-4">
+                {content.ice_breakers.map((item: string, idx: number) => (
+                  <li key={idx} className="flex gap-4 text-slate-700 dark:text-slate-300 text-lg leading-relaxed">
+                    <span className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
+                      {idx + 1}
+                    </span>
+                    <span className="pt-1">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        {/* Vocabulary */}
+        {content.vocabulary && content.vocabulary.length > 0 && (
+          <section>
+            <div className="flex items-center mb-4">
+              <BookOpen className="w-6 h-6 mr-3 text-indigo-500" />
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Key Vocabulary</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {content.vocabulary.map((v: { word: string, meaning: string, example?: string }, idx: number) => (
+                <div key={idx} className="bg-white dark:bg-slate-900 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-full">
+                  <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400 mb-2">{v.word}</div>
+                  <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow">{v.meaning}</div>
+                  {v.example && (
+                    <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800">
+                      <p className="text-sm text-slate-500 dark:text-slate-400 italic">"{v.example}"</p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Discussion Questions */}
+        {content.discussion_questions && content.discussion_questions.length > 0 && (
+          <section>
+            <div className="flex items-center mb-4">
+              <MessageCircle className="w-6 h-6 mr-3 text-emerald-500" />
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Discussion Questions</h2>
+            </div>
+            <div className="space-y-4">
+              {content.discussion_questions.map((item: string, idx: number) => (
+                <div key={idx} className="bg-emerald-50 dark:bg-emerald-950/20 p-5 rounded-2xl border border-emerald-100 dark:border-emerald-900/30 text-emerald-900 dark:text-emerald-100 text-lg leading-relaxed shadow-sm">
+                  {item}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Role Play Scenario */}
+        {content.role_play && content.role_play.scenario && (
+          <section>
+            <div className="flex items-center mb-4">
+              <UserRound className="w-6 h-6 mr-3 text-amber-500" />
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Role Play</h2>
+            </div>
+            <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 rounded-3xl p-6 shadow-sm border border-amber-200 dark:border-amber-900/50">
+              <div className="bg-white/60 dark:bg-slate-900/60 rounded-2xl p-5 mb-5 backdrop-blur-sm">
+                <h3 className="font-bold text-amber-800 dark:text-amber-400 mb-2 uppercase text-sm tracking-wider">The Scenario</h3>
+                <p className="text-slate-800 dark:text-slate-200 leading-relaxed text-lg italic">
+                  "{content.role_play.scenario}"
+                </p>
+              </div>
+
+              {content.role_play.roles && content.role_play.roles.length > 0 && (
+                <div>
+                  <h3 className="font-bold text-amber-800 dark:text-amber-400 mb-3 uppercase text-sm tracking-wider pl-1">Roles</h3>
+                  <div className="flex flex-wrap gap-3">
+                    {content.role_play.roles.map((role: string, idx: number) => (
+                      <div key={idx} className="bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-full font-medium shadow-sm">
+                        {role}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
