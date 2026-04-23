@@ -1,4 +1,4 @@
-import { Sparkles, MessageCircle, BookOpen, Users, UserRound } from "lucide-react";
+import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame } from "lucide-react";
 
 interface MaterialPreviewProps {
   topic: string;
@@ -67,6 +67,29 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
                   {v.example && (
                     <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800">
                       <p className="text-sm text-slate-500 dark:text-slate-400 italic">"{v.example}"</p>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Idioms */}
+        {content.idioms && content.idioms.length > 0 && (
+          <section>
+            <div className="flex items-center mb-4">
+              <Flame className="w-6 h-6 mr-3 text-orange-500" />
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Related Idioms</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {content.idioms.map((idiom: { idiom: string, meaning: string, example?: string }, idx: number) => (
+                <div key={idx} className="bg-orange-50/50 dark:bg-orange-950/20 p-5 rounded-3xl shadow-sm border border-orange-200 dark:border-orange-900/30 flex flex-col h-full">
+                  <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500 mb-2">{idiom.idiom}</div>
+                  <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow">{idiom.meaning}</div>
+                  {idiom.example && (
+                    <div className="mt-auto pt-3 border-t border-orange-200/50 dark:border-orange-900/50">
+                      <p className="text-sm text-slate-500 dark:text-slate-400 italic">"{idiom.example}"</p>
                     </div>
                   )}
                 </div>

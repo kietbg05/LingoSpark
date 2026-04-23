@@ -10,7 +10,7 @@ import { QRCodeSVG } from "qrcode.react";
 
 export function OrganizerForm() {
   const [topic, setTopic] = useState("");
-  const [level, setLevel] = useState("Intermediate");
+  const [level, setLevel] = useState("CEFR B1 Intermediate");
   const [duration, setDuration] = useState("60 mins");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedLink, setGeneratedLink] = useState("");
@@ -87,9 +87,10 @@ export function OrganizerForm() {
                   onChange={(e) => setLevel(e.target.value)}
                   className="flex h-12 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <option value="Beginner">Beginner</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Advanced">Advanced</option>
+                  <option value="CEFR A2 Beginner">CEFR A2 Beginner</option>
+                  <option value="CEFR B1 Intermediate">CEFR B1 Intermediate</option>
+                  <option value="CEFR B2 Upper Intermediate">CEFR B2 Upper Intermediate</option>
+                  <option value="CEFR C1 Advanced">CEFR C1 Advanced</option>
                 </select>
               </div>
               <div className="space-y-2">
