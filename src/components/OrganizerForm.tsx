@@ -31,15 +31,16 @@ export function OrganizerForm() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to generate material");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to generate material");
       }
 
       const data = await response.json();
       const origin = typeof window !== "undefined" && window.location.origin ? window.location.origin : "";
       setGeneratedLink(`${origin}/room/${data.id}`);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      alert("Something went wrong. Please try again.");
+      alert(error.message || "Something went wrong. Please try again.");
     } finally {
       setIsGenerating(false);
     }

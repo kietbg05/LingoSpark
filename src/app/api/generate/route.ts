@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+
+export const maxDuration = 60; // Prevent Vercel edge/hobby tier timeouts
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { createClient } from "@supabase/supabase-js";
 
@@ -38,7 +40,7 @@ export async function POST(req: Request) {
         }
       }
 
-      Provide exactly the JSON and nothing else. Do NOT use markdown formatting like \`\`\`json.
+      Provide exactly the raw, minified JSON object and absolutely no conversational text or markdown code blocks. Do NOT use \`\`\`json.
     `;
 
     // Sửa lại dòng 43-48 trong file route.ts
@@ -56,17 +58,21 @@ export async function POST(req: Request) {
 
     let content;
     try {
+      let jsonStr = cleanedText;
       // Find the first '{' and last '}' just in case there is trailing text
-      const startIndex = cleanedText.indexOf('{');
-      const endIndex = cleanedText.lastIndexOf('}');
+      const startIndex = jsonStr.indexOf('{');
+      const endIndex = jsonStr.lastIndexOf('}');
       if (startIndex !== -1 && endIndex !== -1 && endIndex >= startIndex) {
-        content = JSON.parse(cleanedText.substring(startIndex, endIndex + 1));
-      } else {
-        content = JSON.parse(cleanedText);
+        jsonStr = jsonStr.substring(startIndex, endIndex + 1);
       }
+      
+      // Fix trailing commas in objects and arrays (common AI formatting error)
+      jsonStr = jsonStr.replace(/,\s*([}\]])/g, '$1');
+      
+      content = JSON.parse(jsonStr);
     } catch (e) {
-      console.error("Dữ liệu AI trả về bị lỗi định dạng:", cleanedText);
-      return NextResponse.json({ error: "AI trả về dữ liệu không đúng chuẩn JSON" }, { status: 500 });
+      console.error("Failed to parse AI response. Raw text:", responseText, "Error details:", e);
+      return NextResponse.json({ error: "Failed to parse AI response. The model returned malformed data." }, { status: 500 });
     }
 
     // Initialize Supabase Client
@@ -99,8 +105,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ id: data.id, content, level, duration, topic });
-  } catch (error) {
+  } catch (error: any) {
     console.error("API Route error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json({ error: `Internal server error: ${error.message || "Unknown error"}` }, { status: 500 });
   }
 }

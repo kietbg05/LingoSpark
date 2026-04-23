@@ -28,14 +28,15 @@ export default function Home() {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to generate material");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Failed to generate material");
       }
 
       const data = await response.json();
       setGeneratedMaterial(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      alert("Something went wrong. Please try again.");
+      alert(error.message || "Something went wrong. Please try again.");
     } finally {
       setIsGenerating(false);
     }
