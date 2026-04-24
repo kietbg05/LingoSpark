@@ -48,6 +48,7 @@ export async function POST(req: Request) {
       model: "gemini-3-flash-preview", // Phải chính xác từng chữ này
       generationConfig: {
         responseMimeType: "application/json",
+        maxOutputTokens: 8192,
       }
     });
 
@@ -65,14 +66,14 @@ export async function POST(req: Request) {
       if (startIndex !== -1 && endIndex !== -1 && endIndex >= startIndex) {
         jsonStr = jsonStr.substring(startIndex, endIndex + 1);
       }
-      
+
       // Fix trailing commas in objects and arrays (common AI formatting error)
       jsonStr = jsonStr.replace(/,\s*([}\]])/g, '$1');
-      
+
       content = JSON.parse(jsonStr);
     } catch (e) {
       console.error("Failed to parse AI response. Raw text:", responseText, "Error details:", e);
-      return NextResponse.json({ error: "Failed to parse AI response. The model returned malformed data." }, { status: 500 });
+      return NextResponse.json({ error: "Failed to parse AI response. The generated content might be too long." }, { status: 500 });
     }
 
     // Initialize Supabase Client
