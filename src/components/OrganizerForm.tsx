@@ -12,6 +12,7 @@ export function OrganizerForm() {
   const [topic, setTopic] = useState("");
   const [level, setLevel] = useState("CEFR B1 Intermediate");
   const [duration, setDuration] = useState("60 mins");
+  const [sessionType, setSessionType] = useState("Group Discussion");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedLink, setGeneratedLink] = useState("");
   const [copied, setCopied] = useState(false);
@@ -27,7 +28,7 @@ export function OrganizerForm() {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, level, duration }),
+        body: JSON.stringify({ topic, level, duration, sessionType }),
       });
 
       if (!response.ok) {
@@ -79,7 +80,19 @@ export function OrganizerForm() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="sessionType">Session Type</Label>
+                <select
+                  id="sessionType"
+                  value={sessionType}
+                  onChange={(e) => setSessionType(e.target.value)}
+                  className="flex h-12 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <option value="Group Discussion">Group Discussion</option>
+                  <option value="1-on-1 Tutoring">1-on-1 Tutoring</option>
+                </select>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="level">Level</Label>
                 <select
