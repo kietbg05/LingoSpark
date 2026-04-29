@@ -9,6 +9,7 @@ export default function Home() {
   const [topic, setTopic] = useState("");
   const [level, setLevel] = useState("CEFR B1 Intermediate");
   const [duration, setDuration] = useState("60 mins");
+  const [sessionType, setSessionType] = useState("Group Discussion");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedMaterial, setGeneratedMaterial] = useState<any>(null);
   const [copied, setCopied] = useState(false);
@@ -24,7 +25,7 @@ export default function Home() {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, level, duration }),
+        body: JSON.stringify({ topic, level, duration, sessionType }),
       });
 
       if (!response.ok) {
@@ -88,7 +89,21 @@ export default function Home() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-2">
+                  <label htmlFor="sessionType" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    Session Type
+                  </label>
+                  <select
+                    id="sessionType"
+                    value={sessionType}
+                    onChange={(e) => setSessionType(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none appearance-none cursor-pointer"
+                  >
+                    <option value="Group Discussion">Group Discussion</option>
+                    <option value="1-on-1 Tutoring">1-on-1 Tutoring</option>
+                  </select>
+                </div>
                 <div className="space-y-2">
                   <label htmlFor="level" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
                     Level
@@ -175,8 +190,8 @@ export default function Home() {
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
-              
-              <button 
+
+              <button
                 onClick={() => {
                   setGeneratedMaterial(null);
                   setTopic("");
@@ -196,7 +211,7 @@ export default function Home() {
                 </h3>
               </div>
               <div className="p-2 sm:p-8 rounded-[2rem] bg-slate-100 dark:bg-slate-900/50 border-4 border-dashed border-slate-200 dark:border-slate-800">
-                <MaterialPreview 
+                <MaterialPreview
                   topic={generatedMaterial.topic || topic}
                   level={generatedMaterial.level || level}
                   duration={generatedMaterial.duration || duration}
