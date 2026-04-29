@@ -24,6 +24,24 @@ export default function Home() {
         setHistory(JSON.parse(saved));
       } catch (e) { }
     }
+
+    if (typeof window !== "undefined") {
+      const searchParams = new URLSearchParams(window.location.search);
+      const dataParam = searchParams.get("data");
+      if (dataParam) {
+        try {
+          const decodedData = JSON.parse(decodeURIComponent(atob(dataParam)));
+          setGeneratedMaterial(decodedData);
+          setTopic(decodedData.topic || "");
+          setLevel(decodedData.level || "CEFR B1 Intermediate");
+          setDuration(decodedData.duration || "60 mins");
+          setSessionType(decodedData.sessionType || "Group Discussion");
+          setTone(decodedData.tone || "Standard");
+        } catch (e) {
+          console.error("Failed to decode URL data:", e);
+        }
+      }
+    }
   }, []);
 
   const saveToHistory = (material: any) => {
@@ -65,8 +83,8 @@ export default function Home() {
     }
   };
 
-  const shareableLink = generatedMaterial?.id
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/${generatedMaterial.id}`
+  const shareableLink = generatedMaterial
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}/?data=${btoa(encodeURIComponent(JSON.stringify(generatedMaterial)))}`
     : "";
 
   const copyToClipboard = () => {
