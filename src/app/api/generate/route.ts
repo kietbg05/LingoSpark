@@ -21,6 +21,51 @@ export async function POST(req: Request) {
       return NextResponse.json(cache.get(cacheKey));
     }
 
+    // Initialize Supabase Client (Optional for stateless sharing)
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    let supabase = null;
+
+    if (supabaseUrl && supabaseAnonKey) {
+      try {
+        supabase = createClient(supabaseUrl, supabaseAnonKey);
+        
+        // 1. Database Caching (Cost Saving)
+        const { data: existingData, error: searchError } = await supabase
+          .from("materials")
+          .select("id, content, topic, level, duration")
+          .eq("topic", topic)
+          .eq("level", level)
+          .eq("duration", duration)
+          // Note: If sessionType and tone are not columns, this will safely fail and fallback to Gemini
+          .limit(1);
+
+        if (!searchError && existingData && existingData.length > 0) {
+          const matched = existingData[0];
+          // We found a cache hit!
+          const cachedResponse = {
+            id: matched.id,
+            content: matched.content,
+            level: matched.level,
+            duration: matched.duration,
+            topic: matched.topic,
+            sessionType,
+            tone
+          };
+          
+          if (cache.size >= 100) {
+            const firstKey = cache.keys().next().value;
+            cache.delete(firstKey);
+          }
+          cache.set(cacheKey, cachedResponse);
+          
+          return NextResponse.json(cachedResponse);
+        }
+      } catch (dbCacheError) {
+        console.warn("Supabase cache check failed, proceeding to Gemini:", dbCacheError);
+      }
+    }
+
     // Prepare the prompt for Gemini
     let systemRole = "expert English teacher";
     let taskDescription = "Create a discussion material for an English club.";
@@ -66,9 +111,8 @@ export async function POST(req: Request) {
       Provide exactly the raw, minified JSON object and absolutely no conversational text or markdown code blocks. Do NOT use \`\`\`json.
     `;
 
-    // Sửa lại dòng 43-48 trong file route.ts
     const model = genAI.getGenerativeModel({
-      model: "gemini-3-flash-preview", // Phải chính xác từng chữ này
+      model: "gemini-3-flash-preview", 
       generationConfig: {
         responseMimeType: "application/json",
         maxOutputTokens: 8192,
@@ -77,38 +121,27 @@ export async function POST(req: Request) {
 
     const result = await model.generateContent(prompt);
     const responseText = result.response.text();
-    // Xóa bỏ các ký tự markdown ```json và ``` nếu AI lỡ tay thêm vào
     const cleanedText = responseText.replace(/```json/gi, '').replace(/```/g, '').trim();
 
     let content;
     try {
       let jsonStr = cleanedText;
-      // Find the first '{' and last '}' just in case there is trailing text
       const startIndex = jsonStr.indexOf('{');
       const endIndex = jsonStr.lastIndexOf('}');
       if (startIndex !== -1 && endIndex !== -1 && endIndex >= startIndex) {
         jsonStr = jsonStr.substring(startIndex, endIndex + 1);
       }
-
-      // Fix trailing commas in objects and arrays (common AI formatting error)
       jsonStr = jsonStr.replace(/,\s*([}\]])/g, '$1');
-
       content = JSON.parse(jsonStr);
     } catch (e) {
       console.error("Failed to parse AI response. Raw text:", responseText, "Error details:", e);
-      return NextResponse.json({ error: "Failed to parse AI response. The generated content might be too long." }, { status: 500 });
+      return NextResponse.json({ error: "The AI generated an invalid format. Please try generating again." }, { status: 500 });
     }
 
-    // Initialize Supabase Client (Optional for stateless sharing)
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
     let dbId = null;
-    if (supabaseUrl && supabaseAnonKey) {
+    if (supabase) {
       try {
-        const supabase = createClient(supabaseUrl, supabaseAnonKey);
-        
-        // Save to Supabase
+        // Save to Supabase (Backend Resilience)
         const { data, error } = await supabase
           .from("materials")
           .insert([{ topic, level, duration, content }])
@@ -129,7 +162,6 @@ export async function POST(req: Request) {
 
     const responseData = { id: dbId, content, level, duration, topic, sessionType, tone };
     
-    // LRU Cache eviction to prevent memory leak
     if (cache.size >= 100) {
       const firstKey = cache.keys().next().value;
       cache.delete(firstKey);
@@ -139,6 +171,15 @@ export async function POST(req: Request) {
     return NextResponse.json(responseData);
   } catch (error: any) {
     console.error("API Route error:", error);
+    
+    // 2. Professional Error Handling for API Limits
+    if (error.message?.includes("429") || error.status === 429) {
+      return NextResponse.json({ error: "We're a bit busy! Please wait a moment or try again later." }, { status: 429 });
+    }
+    if (error.message?.includes("503") || error.status === 503) {
+      return NextResponse.json({ error: "The AI service is temporarily down. Please try again later." }, { status: 503 });
+    }
+
     return NextResponse.json({ error: `Internal server error: ${error.message || "Unknown error"}` }, { status: 500 });
   }
 }

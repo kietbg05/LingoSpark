@@ -18,6 +18,7 @@ export default function Home() {
   const [history, setHistory] = useState<any[]>([]);
   const [shareableLink, setShareableLink] = useState("");
   const [isDecoding, setIsDecoding] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const saved = localStorage.getItem("clubspark_history");
@@ -44,7 +45,7 @@ export default function Home() {
           })
           .catch((e) => {
             console.error("Failed to decode URL data:", e);
-            alert("Failed to load the shared material. The link might be invalid or broken.");
+            setErrorMsg("Failed to load the shared material. The link might be invalid or broken.");
           })
           .finally(() => {
             setIsDecoding(false);
@@ -84,6 +85,7 @@ export default function Home() {
 
     setIsGenerating(true);
     setGeneratedMaterial(null);
+    setErrorMsg(null);
 
     try {
       const response = await fetch("/api/generate", {
@@ -102,7 +104,7 @@ export default function Home() {
       saveToHistory(data);
     } catch (error: any) {
       console.error(error);
-      alert(error.message || "Something went wrong. Please try again.");
+      setErrorMsg(error.message || "Something went wrong. Please try again.");
     } finally {
       setIsGenerating(false);
     }
@@ -202,6 +204,12 @@ export default function Home() {
         {!generatedMaterial ? (
           <>
             <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8">
+              {errorMsg && (
+                <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 flex items-start text-red-600 dark:text-red-400 text-sm animate-in fade-in slide-in-from-top-2">
+                  <span className="text-xl mr-3">⚠️</span>
+                  <p>{errorMsg}</p>
+                </div>
+              )}
               <form onSubmit={handleGenerate} className="space-y-6">
                 <div className="space-y-2">
                   <label htmlFor="topic" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
