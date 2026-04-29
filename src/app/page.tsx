@@ -150,7 +150,6 @@ export default function Home() {
 
         {!generatedMaterial ? (
           <>
-            /* Form Screen */
             <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8">
               <form onSubmit={handleGenerate} className="space-y-6">
                 <div className="space-y-2">
@@ -282,7 +281,6 @@ export default function Home() {
             )}
           </>
         ) : (
-          /* Success & Preview Screen */
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500 print:space-y-0">
             {/* Share Tools */}
             <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 text-center print:hidden">
