@@ -30,7 +30,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "en-US"; // Set to US English
       utterance.rate = 0.9; // Slightly slower for ESL learners
-      
+
       utterance.onstart = () => setPlayingText(text);
       utterance.onend = () => setPlayingText(null);
       utterance.onerror = () => setPlayingText(null);
