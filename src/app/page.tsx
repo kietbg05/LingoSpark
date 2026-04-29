@@ -16,6 +16,8 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
   const [isDocCopied, setIsDocCopied] = useState(false);
   const [history, setHistory] = useState<any[]>([]);
+  const [shareableLink, setShareableLink] = useState("");
+  const [isDecoding, setIsDecoding] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("clubspark_history");
@@ -24,7 +26,48 @@ export default function Home() {
         setHistory(JSON.parse(saved));
       } catch (e) { }
     }
+
+    if (typeof window !== "undefined") {
+      const searchParams = new URLSearchParams(window.location.search);
+      const dataParam = searchParams.get("data");
+      if (dataParam) {
+        setIsDecoding(true);
+        decompressFromEncodedURIComponent(dataParam)
+          .then((jsonString) => {
+            const decodedData = JSON.parse(jsonString);
+            setGeneratedMaterial(decodedData);
+            setTopic(decodedData.topic || "");
+            setLevel(decodedData.level || "CEFR B1 Intermediate");
+            setDuration(decodedData.duration || "60 mins");
+            setSessionType(decodedData.sessionType || "Group Discussion");
+            setTone(decodedData.tone || "Standard");
+          })
+          .catch((e) => {
+            console.error("Failed to decode URL data:", e);
+            alert("Failed to load the shared material. The link might be invalid or broken.");
+          })
+          .finally(() => {
+            setIsDecoding(false);
+          });
+      }
+    }
   }, []);
+
+  useEffect(() => {
+    if (generatedMaterial) {
+      compressToEncodedURIComponent(JSON.stringify(generatedMaterial))
+        .then((encoded) => {
+          setShareableLink(`${window.location.origin}/?data=${encoded}`);
+        })
+        .catch(() => {
+          if (generatedMaterial.id) {
+            setShareableLink(`${window.location.origin}/room/${generatedMaterial.id}`);
+          }
+        });
+    } else {
+      setShareableLink("");
+    }
+  }, [generatedMaterial]);
 
   const saveToHistory = (material: any) => {
     setHistory((prev) => {
@@ -65,9 +108,7 @@ export default function Home() {
     }
   };
 
-  const shareableLink = generatedMaterial?.id
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/${generatedMaterial.id}`
-    : "";
+
 
   const copyToClipboard = () => {
     if (shareableLink) {
@@ -132,6 +173,16 @@ export default function Home() {
     setIsDocCopied(true);
     setTimeout(() => setIsDocCopied(false), 2000);
   };
+
+  if (isDecoding) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-blue-50 to-white dark:from-slate-950 dark:to-slate-900">
+        <Sparkles className="w-12 h-12 text-blue-500 animate-pulse mb-6" />
+        <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-200 mb-2">Unpacking Shared Material...</h2>
+        <p className="text-slate-500 dark:text-slate-400">Please wait a moment</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-slate-950 dark:to-slate-900 py-16 px-4 print:bg-white print:bg-none print:py-0 print:px-0">
@@ -367,4 +418,43 @@ export default function Home() {
       </div>
     </main>
   );
+}
+
+async function compressToEncodedURIComponent(str: string): Promise<string> {
+  try {
+    const stream = new Blob([str]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+    const buffer = await new Response(stream).arrayBuffer();
+    let binary = '';
+    const bytes = new Uint8Array(buffer);
+    for (let i = 0; i < bytes.byteLength; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  } catch (e) {
+    // Fallback if CompressionStream fails
+    return btoa(encodeURIComponent(str));
+  }
+}
+
+async function decompressFromEncodedURIComponent(encodedStr: string): Promise<string> {
+  try {
+    // If it looks like old format or simple base64
+    if (!encodedStr.includes('-') && !encodedStr.includes('_') && encodedStr.includes('%')) {
+      return decodeURIComponent(atob(encodedStr));
+    }
+    let base64 = encodedStr.replace(/-/g, '+').replace(/_/g, '/');
+    while (base64.length % 4) {
+      base64 += '=';
+    }
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return await new Response(stream).text();
+  } catch (e) {
+    // Fallback attempt
+    return decodeURIComponent(atob(encodedStr));
+  }
 }
