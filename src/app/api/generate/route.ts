@@ -99,36 +99,41 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Failed to parse AI response. The generated content might be too long." }, { status: 500 });
     }
 
-    // Initialize Supabase Client
+    // Initialize Supabase Client (Optional for stateless sharing)
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-    if (!supabaseUrl || !supabaseAnonKey) {
-      return NextResponse.json({ error: "Supabase environment variables are missing" }, { status: 500 });
+    let dbId = null;
+    if (supabaseUrl && supabaseAnonKey) {
+      try {
+        const supabase = createClient(supabaseUrl, supabaseAnonKey);
+        
+        // Save to Supabase
+        const { data, error } = await supabase
+          .from("materials")
+          .insert([{ topic, level, duration, content }])
+          .select("id")
+          .single();
+
+        if (error) {
+          console.error("Supabase insert error (continuing statelessly):", error);
+        } else if (data) {
+          dbId = data.id;
+        }
+      } catch (dbError) {
+        console.error("Supabase execution error (continuing statelessly):", dbError);
+      }
+    } else {
+      console.warn("Supabase env vars missing. Continuing statelessly without database ID.");
     }
 
-    const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-    // Save to Supabase
-    const { data, error } = await supabase
-      .from("materials")
-      .insert([
-        {
-          topic,
-          level,
-          duration,
-          content,
-        },
-      ])
-      .select("id")
-      .single();
-
-    if (error) {
-      console.error("Supabase insert error:", error);
-      return NextResponse.json({ error: "Failed to save material to database" }, { status: 500 });
+    const responseData = { id: dbId, content, level, duration, topic, sessionType, tone };
+    
+    // LRU Cache eviction to prevent memory leak
+    if (cache.size >= 100) {
+      const firstKey = cache.keys().next().value;
+      cache.delete(firstKey);
     }
-
-    const responseData = { id: data.id, content, level, duration, topic };
     cache.set(cacheKey, responseData);
 
     return NextResponse.json(responseData);

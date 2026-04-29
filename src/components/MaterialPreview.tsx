@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame, Volume2 } from "lucide-react";
 
 interface MaterialPreviewProps {
@@ -9,8 +10,17 @@ interface MaterialPreviewProps {
 
 export function MaterialPreview({ topic, level, duration, content }: MaterialPreviewProps) {
   const displayTopic = content.topic || topic;
+  const [playingText, setPlayingText] = useState<string | null>(null);
 
   const speakText = (text: string) => {
+    if (playingText === text) {
+      window.speechSynthesis.cancel();
+      setPlayingText(null);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
     if (!("speechSynthesis" in window)) {
       alert("Sorry, your browser doesn't support text to speech!");
       return;
@@ -20,6 +30,10 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "en-US"; // Set to US English
       utterance.rate = 0.9; // Slightly slower for ESL learners
+      
+      utterance.onstart = () => setPlayingText(text);
+      utterance.onend = () => setPlayingText(null);
+      utterance.onerror = () => setPlayingText(null);
 
       const availableVoices = window.speechSynthesis.getVoices();
       const preferredVoiceNames = ["Google US English", "Samantha", "Daniel"];
@@ -108,10 +122,10 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               {content.vocabulary.map((v: { word: string, meaning: string, example?: string }, idx: number) => (
                 <div key={idx} className="bg-white dark:bg-slate-900 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-full">
                   <div className="flex justify-between items-center mb-2">
-                    <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400 outline-none" contentEditable suppressContentEditableWarning>{v.word}</div>
+                    <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400 outline-none print:outline-none" contentEditable suppressContentEditableWarning>{v.word}</div>
                     <button
                       onClick={() => speakText(v.word)}
-                      className="text-slate-400 hover:text-blue-500 transition-colors"
+                      className={`transition-colors ${playingText === v.word ? "text-blue-500 animate-pulse" : "text-slate-400 hover:text-blue-500"}`}
                       title="Listen to pronunciation"
                     >
                       <Volume2 className="w-5 h-5" />
@@ -140,10 +154,10 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               {content.idioms.map((idiom: { idiom: string, meaning: string, example?: string }, idx: number) => (
                 <div key={idx} className="bg-orange-50/50 dark:bg-orange-950/20 p-5 rounded-3xl shadow-sm border border-orange-200 dark:border-orange-900/30 flex flex-col h-full">
                   <div className="flex justify-between items-center mb-2">
-                    <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500 outline-none" contentEditable suppressContentEditableWarning>{idiom.idiom}</div>
+                    <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500 outline-none print:outline-none" contentEditable suppressContentEditableWarning>{idiom.idiom}</div>
                     <button
                       onClick={() => speakText(idiom.idiom)}
-                      className="text-slate-400 hover:text-blue-500 transition-colors"
+                      className={`transition-colors ${playingText === idiom.idiom ? "text-blue-500 animate-pulse" : "text-slate-400 hover:text-blue-500"}`}
                       title="Listen to pronunciation"
                     >
                       <Volume2 className="w-5 h-5" />
