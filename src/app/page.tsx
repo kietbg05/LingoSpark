@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, Copy, Check, Link as LinkIcon, ArrowRight, Eye } from "lucide-react";
+import { Sparkles, Copy, Check, Link as LinkIcon, ArrowRight, Eye, Download } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
 
@@ -56,9 +56,9 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-slate-950 dark:to-slate-900 py-16 px-4">
-      <div className="w-full max-w-4xl mx-auto">
-        <div className="text-center mb-10">
+    <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-slate-950 dark:to-slate-900 py-16 px-4 print:bg-white print:bg-none print:py-0 print:px-0">
+      <div className="w-full max-w-4xl mx-auto print:max-w-none print:w-full">
+        <div className="text-center mb-10 print:hidden">
           <div className="inline-flex items-center justify-center p-3 mb-4 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
             <Sparkles className="w-8 h-8" />
           </div>
@@ -157,9 +157,9 @@ export default function Home() {
           </div>
         ) : (
           /* Success & Preview Screen */
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500">
+          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500 print:space-y-0">
             {/* Share Tools */}
-            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 text-center">
+            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 text-center print:hidden">
               <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Check className="w-8 h-8" />
               </div>
@@ -172,7 +172,7 @@ export default function Home() {
                 <QRCodeSVG value={shareableLink} size={220} />
               </div>
 
-              <div className="flex items-center max-w-sm mx-auto bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+              <div className="flex items-center max-w-sm mx-auto bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden mb-8">
                 <div className="px-4 text-slate-400">
                   <LinkIcon className="w-5 h-5" />
                 </div>
@@ -191,26 +191,36 @@ export default function Home() {
                 </button>
               </div>
 
-              <button
-                onClick={() => {
-                  setGeneratedMaterial(null);
-                  setTopic("");
-                }}
-                className="mt-8 text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline underline-offset-4"
-              >
-                Create another material
-              </button>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
+                <button
+                  onClick={() => window.print()}
+                  className="px-6 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium rounded-xl transition-colors flex items-center shadow-sm"
+                >
+                  <Download className="w-5 h-5 mr-2" />
+                  Save as PDF (Offline)
+                </button>
+
+                <button
+                  onClick={() => {
+                    setGeneratedMaterial(null);
+                    setTopic("");
+                  }}
+                  className="px-6 py-3 text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline underline-offset-4"
+                >
+                  Create another material
+                </button>
+              </div>
             </div>
 
             {/* Live Preview Section */}
-            <div className="max-w-3xl mx-auto pt-8">
-              <div className="flex items-center gap-3 mb-6 px-4">
+            <div className="max-w-3xl mx-auto pt-8 print:max-w-none print:w-full print:pt-0">
+              <div className="flex items-center gap-3 mb-6 px-4 print:hidden">
                 <Eye className="w-6 h-6 text-indigo-500" />
                 <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
                   Live Preview <span className="text-slate-500 text-lg font-normal ml-2">(What your members will see)</span>
                 </h3>
               </div>
-              <div className="p-2 sm:p-8 rounded-[2rem] bg-slate-100 dark:bg-slate-900/50 border-4 border-dashed border-slate-200 dark:border-slate-800">
+              <div className="p-2 sm:p-8 rounded-[2rem] bg-slate-100 dark:bg-slate-900/50 border-4 border-dashed border-slate-200 dark:border-slate-800 print:w-full print:max-w-none print:overflow-visible print:border-none print:shadow-none print:m-0 print:p-0 print:bg-transparent print:rounded-none">
                 <MaterialPreview
                   topic={generatedMaterial.topic || topic}
                   level={generatedMaterial.level || level}

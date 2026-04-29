@@ -1,4 +1,4 @@
-import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame } from "lucide-react";
+import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame, Volume2 } from "lucide-react";
 
 interface MaterialPreviewProps {
   topic: string;
@@ -10,12 +10,53 @@ interface MaterialPreviewProps {
 export function MaterialPreview({ topic, level, duration, content }: MaterialPreviewProps) {
   const displayTopic = content.topic || topic;
 
+  const speakText = (text: string) => {
+    if (!("speechSynthesis" in window)) {
+      alert("Sorry, your browser doesn't support text to speech!");
+      return;
+    }
+
+    const setVoiceAndSpeak = () => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US"; // Set to US English
+      utterance.rate = 0.9; // Slightly slower for ESL learners
+
+      const availableVoices = window.speechSynthesis.getVoices();
+      const preferredVoiceNames = ["Google US English", "Samantha", "Daniel"];
+
+      let selectedVoice = availableVoices.find(voice =>
+        preferredVoiceNames.some(name => voice.name.includes(name))
+      );
+
+      // Fallback to any en-US voice, then to the first available voice
+      if (!selectedVoice) {
+        selectedVoice = availableVoices.find(voice => voice.lang === "en-US") || availableVoices[0];
+      }
+
+      if (selectedVoice) {
+        utterance.voice = selectedVoice;
+      }
+
+      window.speechSynthesis.speak(utterance);
+    };
+
+    if (window.speechSynthesis.getVoices().length === 0) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        setVoiceAndSpeak();
+        // Remove the listener to avoid repeated firing
+        window.speechSynthesis.onvoiceschanged = null;
+      };
+    } else {
+      setVoiceAndSpeak();
+    }
+  };
+
   return (
     <div className="font-sans w-full text-left">
       <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-5 mb-8 shadow-sm">
         <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent print:text-black print:block print:opacity-100">
               {displayTopic}
             </h1>
             <div className="flex gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mt-2">
@@ -62,7 +103,16 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {content.vocabulary.map((v: { word: string, meaning: string, example?: string }, idx: number) => (
                 <div key={idx} className="bg-white dark:bg-slate-900 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-full">
-                  <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400 mb-2">{v.word}</div>
+                  <div className="flex justify-between items-center mb-2">
+                    <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400">{v.word}</div>
+                    <button
+                      onClick={() => speakText(v.word)}
+                      className="text-slate-400 hover:text-blue-500 transition-colors"
+                      title="Listen to pronunciation"
+                    >
+                      <Volume2 className="w-5 h-5" />
+                    </button>
+                  </div>
                   <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow">{v.meaning}</div>
                   {v.example && (
                     <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800">
@@ -85,7 +135,16 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {content.idioms.map((idiom: { idiom: string, meaning: string, example?: string }, idx: number) => (
                 <div key={idx} className="bg-orange-50/50 dark:bg-orange-950/20 p-5 rounded-3xl shadow-sm border border-orange-200 dark:border-orange-900/30 flex flex-col h-full">
-                  <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500 mb-2">{idiom.idiom}</div>
+                  <div className="flex justify-between items-center mb-2">
+                    <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500">{idiom.idiom}</div>
+                    <button
+                      onClick={() => speakText(idiom.idiom)}
+                      className="text-slate-400 hover:text-blue-500 transition-colors"
+                      title="Listen to pronunciation"
+                    >
+                      <Volume2 className="w-5 h-5" />
+                    </button>
+                  </div>
                   <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow">{idiom.meaning}</div>
                   {idiom.example && (
                     <div className="mt-auto pt-3 border-t border-orange-200/50 dark:border-orange-900/50">
