@@ -6,24 +6,32 @@ import { createClient } from "@supabase/supabase-js";
 
 // Initialize Gemini API
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+const cache = new Map();
 
 export async function POST(req: Request) {
   try {
-    const { topic, level, duration, sessionType = "Group Discussion" } = await req.json();
+    const { topic, level, duration, sessionType = "Group Discussion", tone = "Standard" } = await req.json();
 
     if (!topic || !level || !duration) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
+    const cacheKey = `${topic}-${level}-${duration}-${sessionType}-${tone}`.toLowerCase();
+    if (cache.has(cacheKey)) {
+      return NextResponse.json(cache.get(cacheKey));
+    }
+
     // Prepare the prompt for Gemini
     let systemRole = "expert English teacher";
     let taskDescription = "Create a discussion material for an English club.";
-    let specificInstructions = "";
+    let specificInstructions = `
+      - Adapt the content's style, vocabulary, and role-play scenario to perfectly match a "${tone}" tone.
+    `;
 
     if (sessionType === "1-on-1 Tutoring") {
       systemRole = "expert private ESL tutor";
       taskDescription = "Create a private tutoring lesson material.";
-      specificInstructions = `
+      specificInstructions += `
       - "Ice breakers" should be treated as personal warm-up questions.
       - "Discussion questions" should be deep, open-ended prompts designed to make a single student speak extensively.
       - "Role_play" must be strictly designed for exactly two people (Tutor and Student).
@@ -120,7 +128,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Failed to save material to database" }, { status: 500 });
     }
 
-    return NextResponse.json({ id: data.id, content, level, duration, topic });
+    const responseData = { id: data.id, content, level, duration, topic };
+    cache.set(cacheKey, responseData);
+
+    return NextResponse.json(responseData);
   } catch (error: any) {
     console.error("API Route error:", error);
     return NextResponse.json({ error: `Internal server error: ${error.message || "Unknown error"}` }, { status: 500 });

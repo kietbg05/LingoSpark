@@ -70,6 +70,10 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
         </div>
       </header>
 
+      <div className="text-sm text-slate-500 italic mb-6 text-center print:hidden">
+        ✏️ Tip: Click any text below to edit directly before saving
+      </div>
+
       <div className="space-y-10">
         {/* Ice Breakers */}
         {content.ice_breakers && content.ice_breakers.length > 0 && (
@@ -85,7 +89,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
                     <span className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-sm">
                       {idx + 1}
                     </span>
-                    <span className="pt-1">{item}</span>
+                    <span className="pt-1 outline-none hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors rounded px-1 -ml-1" contentEditable suppressContentEditableWarning>{item}</span>
                   </li>
                 ))}
               </ul>
@@ -104,7 +108,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               {content.vocabulary.map((v: { word: string, meaning: string, example?: string }, idx: number) => (
                 <div key={idx} className="bg-white dark:bg-slate-900 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-full">
                   <div className="flex justify-between items-center mb-2">
-                    <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400">{v.word}</div>
+                    <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400 outline-none" contentEditable suppressContentEditableWarning>{v.word}</div>
                     <button
                       onClick={() => speakText(v.word)}
                       className="text-slate-400 hover:text-blue-500 transition-colors"
@@ -113,10 +117,10 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
                       <Volume2 className="w-5 h-5" />
                     </button>
                   </div>
-                  <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow">{v.meaning}</div>
+                  <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow outline-none" contentEditable suppressContentEditableWarning>{v.meaning}</div>
                   {v.example && (
                     <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800">
-                      <p className="text-sm text-slate-500 dark:text-slate-400 italic">"{v.example}"</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400 italic">"<span className="outline-none" contentEditable suppressContentEditableWarning>{v.example}</span>"</p>
                     </div>
                   )}
                 </div>
@@ -136,7 +140,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               {content.idioms.map((idiom: { idiom: string, meaning: string, example?: string }, idx: number) => (
                 <div key={idx} className="bg-orange-50/50 dark:bg-orange-950/20 p-5 rounded-3xl shadow-sm border border-orange-200 dark:border-orange-900/30 flex flex-col h-full">
                   <div className="flex justify-between items-center mb-2">
-                    <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500">{idiom.idiom}</div>
+                    <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500 outline-none" contentEditable suppressContentEditableWarning>{idiom.idiom}</div>
                     <button
                       onClick={() => speakText(idiom.idiom)}
                       className="text-slate-400 hover:text-blue-500 transition-colors"
@@ -145,10 +149,10 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
                       <Volume2 className="w-5 h-5" />
                     </button>
                   </div>
-                  <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow">{idiom.meaning}</div>
+                  <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow outline-none" contentEditable suppressContentEditableWarning>{idiom.meaning}</div>
                   {idiom.example && (
                     <div className="mt-auto pt-3 border-t border-orange-200/50 dark:border-orange-900/50">
-                      <p className="text-sm text-slate-500 dark:text-slate-400 italic">"{idiom.example}"</p>
+                      <p className="text-sm text-slate-500 dark:text-slate-400 italic">"<span className="outline-none" contentEditable suppressContentEditableWarning>{idiom.example}</span>"</p>
                     </div>
                   )}
                 </div>
@@ -166,7 +170,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
             </div>
             <div className="space-y-4">
               {content.discussion_questions.map((item: string, idx: number) => (
-                <div key={idx} className="bg-emerald-50 dark:bg-emerald-950/20 p-5 rounded-2xl border border-emerald-100 dark:border-emerald-900/30 text-emerald-900 dark:text-emerald-100 text-lg leading-relaxed shadow-sm">
+                <div key={idx} className="bg-emerald-50 dark:bg-emerald-950/20 p-5 rounded-2xl border border-emerald-100 dark:border-emerald-900/30 text-emerald-900 dark:text-emerald-100 text-lg leading-relaxed shadow-sm outline-none" contentEditable suppressContentEditableWarning>
                   {item}
                 </div>
               ))}
@@ -185,7 +189,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               <div className="bg-white/60 dark:bg-slate-900/60 rounded-2xl p-5 mb-5 backdrop-blur-sm">
                 <h3 className="font-bold text-amber-800 dark:text-amber-400 mb-2 uppercase text-sm tracking-wider">The Scenario</h3>
                 <p className="text-slate-800 dark:text-slate-200 leading-relaxed text-lg italic">
-                  "{content.role_play.scenario}"
+                  "<span className="outline-none" contentEditable suppressContentEditableWarning>{content.role_play.scenario}</span>"
                 </p>
               </div>
 
@@ -194,7 +198,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
                   <h3 className="font-bold text-amber-800 dark:text-amber-400 mb-3 uppercase text-sm tracking-wider pl-1">Roles</h3>
                   <div className="flex flex-wrap gap-3">
                     {content.role_play.roles.map((role: string, idx: number) => (
-                      <div key={idx} className="bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-full font-medium shadow-sm">
+                      <div key={idx} className="bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-200 px-4 py-2 rounded-full font-medium shadow-sm outline-none" contentEditable suppressContentEditableWarning>
                         {role}
                       </div>
                     ))}
