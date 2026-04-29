@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame, Volume2 } from "lucide-react";
 
