@@ -18,6 +18,34 @@ export default function Home() {
   const [history, setHistory] = useState<any[]>([]);
 
   useEffect(() => {
+    // Check URL parameters for shared data
+    if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const sharedData = urlParams.get("data");
+
+      if (sharedData) {
+        try {
+          const decodedStr = decodeURIComponent(atob(sharedData));
+          const parsedData = JSON.parse(decodedStr);
+          if (parsedData && parsedData.topic && parsedData.content) {
+            setGeneratedMaterial(parsedData);
+            setTopic(parsedData.topic);
+            setLevel(parsedData.level || "CEFR B1 Intermediate");
+            setDuration(parsedData.duration || "60 mins");
+            setSessionType(parsedData.sessionType || "Group Discussion");
+            setTone(parsedData.tone || "Standard");
+
+            // Remove data parameter from URL to keep it clean without reloading
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        } catch (e) {
+          console.error("Failed to parse shared data:", e);
+          // Fail silently and clear the broken URL
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+    }
+
     const saved = localStorage.getItem("clubspark_history");
     if (saved) {
       try {
@@ -65,8 +93,8 @@ export default function Home() {
     }
   };
 
-  const shareableLink = generatedMaterial?.id
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/${generatedMaterial.id}`
+  const shareableLink = generatedMaterial
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}/?data=${btoa(encodeURIComponent(JSON.stringify(generatedMaterial)))}`
     : "";
 
   const copyToClipboard = () => {
