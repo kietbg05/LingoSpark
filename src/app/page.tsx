@@ -18,34 +18,6 @@ export default function Home() {
   const [history, setHistory] = useState<any[]>([]);
 
   useEffect(() => {
-    // Check URL parameters for shared data
-    if (typeof window !== "undefined") {
-      const urlParams = new URLSearchParams(window.location.search);
-      const sharedData = urlParams.get("data");
-
-      if (sharedData) {
-        try {
-          const decodedStr = decodeURIComponent(atob(sharedData));
-          const parsedData = JSON.parse(decodedStr);
-          if (parsedData && parsedData.topic && parsedData.content) {
-            setGeneratedMaterial(parsedData);
-            setTopic(parsedData.topic);
-            setLevel(parsedData.level || "CEFR B1 Intermediate");
-            setDuration(parsedData.duration || "60 mins");
-            setSessionType(parsedData.sessionType || "Group Discussion");
-            setTone(parsedData.tone || "Standard");
-
-            // Remove data parameter from URL to keep it clean without reloading
-            window.history.replaceState({}, document.title, window.location.pathname);
-          }
-        } catch (e) {
-          console.error("Failed to parse shared data:", e);
-          // Fail silently and clear the broken URL
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }
-      }
-    }
-
     const saved = localStorage.getItem("clubspark_history");
     if (saved) {
       try {
@@ -93,8 +65,8 @@ export default function Home() {
     }
   };
 
-  const shareableLink = generatedMaterial
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/?data=${btoa(encodeURIComponent(JSON.stringify(generatedMaterial)))}`
+  const shareableLink = generatedMaterial?.id
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}/room/${generatedMaterial.id}`
     : "";
 
   const copyToClipboard = () => {
@@ -178,6 +150,7 @@ export default function Home() {
 
         {!generatedMaterial ? (
           <>
+            /* Form Screen */
             <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8">
               <form onSubmit={handleGenerate} className="space-y-6">
                 <div className="space-y-2">
@@ -309,6 +282,7 @@ export default function Home() {
             )}
           </>
         ) : (
+          /* Success & Preview Screen */
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500 print:space-y-0">
             {/* Share Tools */}
             <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 text-center print:hidden">
