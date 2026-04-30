@@ -10,10 +10,32 @@ const cache = new Map();
 
 export async function POST(req: Request) {
   try {
-    const { topic, level, duration, sessionType = "Group Discussion", tone = "Standard" } = await req.json();
+    const { topic: rawTopic, level, duration, sessionType = "Group Discussion", tone = "Standard" } = await req.json();
 
-    if (!topic || !level || !duration) {
+    if (!rawTopic || !level || !duration) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+    }
+
+    // --- Input Validation (Prompt Injection Mitigation) ---
+    const MAX_TOPIC_LENGTH = 200;
+    const topic = String(rawTopic).trim().slice(0, MAX_TOPIC_LENGTH);
+
+    const VALID_LEVELS = ["CEFR A2 Beginner", "CEFR B1 Intermediate", "CEFR B2 Upper Intermediate", "CEFR C1 Advanced"];
+    const VALID_DURATIONS = ["60 mins", "90 mins"];
+    const VALID_SESSION_TYPES = ["Group Discussion", "1-on-1 Tutoring"];
+    const VALID_TONES = ["Standard", "Humorous", "Business/Corporate", "Academic"];
+
+    if (!VALID_LEVELS.includes(level)) {
+      return NextResponse.json({ error: "Invalid level" }, { status: 400 });
+    }
+    if (!VALID_DURATIONS.includes(duration)) {
+      return NextResponse.json({ error: "Invalid duration" }, { status: 400 });
+    }
+    if (!VALID_SESSION_TYPES.includes(sessionType)) {
+      return NextResponse.json({ error: "Invalid session type" }, { status: 400 });
+    }
+    if (!VALID_TONES.includes(tone)) {
+      return NextResponse.json({ error: "Invalid tone" }, { status: 400 });
     }
 
     const cacheKey = `${topic}-${level}-${duration}-${sessionType}-${tone}`.toLowerCase();
@@ -21,14 +43,14 @@ export async function POST(req: Request) {
       return NextResponse.json(cache.get(cacheKey));
     }
 
-    // Initialize Supabase Client (Optional for stateless sharing)
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    // Initialize Supabase Client with server-only service role key (bypasses RLS for inserts)
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     let supabase = null;
 
-    if (supabaseUrl && supabaseAnonKey) {
+    if (supabaseUrl && supabaseServiceKey) {
       try {
-        supabase = createClient(supabaseUrl, supabaseAnonKey);
+        supabase = createClient(supabaseUrl, supabaseServiceKey);
         
         // 1. Database Caching (Cost Saving)
         const { data: existingData, error: searchError } = await supabase
