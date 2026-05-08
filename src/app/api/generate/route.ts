@@ -52,6 +52,8 @@ export async function POST(req: Request) {
           .eq("topic", topic)
           .eq("level", level)
           .eq("duration", duration)
+          .eq("session_type", sessionType)
+          .eq("tone", tone)
           .limit(1);
 
         if (!searchError && existingData && existingData.length > 0) {
@@ -129,7 +131,7 @@ export async function POST(req: Request) {
     `;
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-3-flash-preview",
+      model: "gemini-2.0-flash",
       generationConfig: {
         responseMimeType: "application/json",
         maxOutputTokens: 8192,
@@ -161,7 +163,7 @@ export async function POST(req: Request) {
         // Save to Supabase (Backend Resilience)
         const { data, error } = await supabase
           .from("materials")
-          .insert([{ topic, level, duration, content }])
+          .insert([{ topic, level, duration, session_type: sessionType, tone, content }])
           .select("id")
           .single();
 
