@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     if (supabaseUrl && supabaseServiceKey) {
       try {
         supabase = createClient(supabaseUrl, supabaseServiceKey);
-        
+
         // 1. Database Caching (Cost Saving)
         const { data: existingData, error: searchError } = await supabase
           .from("materials")
@@ -74,13 +74,13 @@ export async function POST(req: Request) {
             sessionType,
             tone
           };
-          
+
           if (cache.size >= 100) {
             const firstKey = cache.keys().next().value;
             cache.delete(firstKey);
           }
           cache.set(cacheKey, cachedResponse);
-          
+
           return NextResponse.json(cachedResponse);
         }
       } catch (dbCacheError) {
@@ -112,12 +112,16 @@ export async function POST(req: Request) {
       Duration: ${duration}
       ${specificInstructions}
 
+      CRITICAL REQUIREMENTS FOR VOCABULARY AND IDIOMS:
+      1. Key Vocabulary: You MUST generate AT LEAST 10 to 12 advanced, highly relevant vocabulary words.
+      2. Related Idioms: You MUST generate AT LEAST 5 to 7 idioms, phrasal verbs, or common expressions related to the topic.
+      3. Maintain the exact JSON schema required below, just populate the vocabulary and idioms arrays with these larger amounts of items.
+
       Output the material strictly as a JSON object with the following structure:
       {
         "topic": "string",
         "ice_breakers": ["string", "string", "string"],
         "vocabulary": [
-          { "word": "string", "meaning": "string", "example": "string" },
           { "word": "string", "meaning": "string", "example": "string" }
         ],
         "idioms": [
@@ -134,7 +138,7 @@ export async function POST(req: Request) {
     `;
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-3-flash-preview", 
+      model: "gemini-3-flash-preview",
       generationConfig: {
         responseMimeType: "application/json",
         maxOutputTokens: 8192,
@@ -183,7 +187,7 @@ export async function POST(req: Request) {
     }
 
     const responseData = { id: dbId, content, level, duration, topic, sessionType, tone };
-    
+
     if (cache.size >= 100) {
       const firstKey = cache.keys().next().value;
       cache.delete(firstKey);
@@ -193,7 +197,7 @@ export async function POST(req: Request) {
     return NextResponse.json(responseData);
   } catch (error: any) {
     console.error("API Route error:", error);
-    
+
     // 2. Professional Error Handling for API Limits
     if (error.message?.includes("429") || error.status === 429) {
       return NextResponse.json({ error: "We're a bit busy! Please wait a moment or try again later." }, { status: 429 });

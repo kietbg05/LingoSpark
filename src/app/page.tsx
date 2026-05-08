@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Sparkles, Copy, Check, Link as LinkIcon, ArrowRight, Eye, Download, FileText } from "lucide-react";
+import { Sparkles, Copy, Check, Link as LinkIcon, ArrowRight, Eye, Download, FileText, Printer } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
 
@@ -17,6 +17,7 @@ export default function Home() {
   const [isDocCopied, setIsDocCopied] = useState(false);
   const [history, setHistory] = useState<any[]>([]);
   const [shareableLink, setShareableLink] = useState("");
+  const [shortLink, setShortLink] = useState("");
   const [isDecoding, setIsDecoding] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -56,17 +57,21 @@ export default function Home() {
 
   useEffect(() => {
     if (generatedMaterial) {
+      const short = generatedMaterial.id ? `${window.location.origin}/room/${generatedMaterial.id}` : "";
+      setShortLink(short);
+
       compressToEncodedURIComponent(JSON.stringify(generatedMaterial))
         .then((encoded) => {
           setShareableLink(`${window.location.origin}/?data=${encoded}`);
         })
         .catch(() => {
-          if (generatedMaterial.id) {
-            setShareableLink(`${window.location.origin}/room/${generatedMaterial.id}`);
+          if (short) {
+            setShareableLink(short);
           }
         });
     } else {
       setShareableLink("");
+      setShortLink("");
     }
   }, [generatedMaterial]);
 
@@ -113,8 +118,9 @@ export default function Home() {
 
 
   const copyToClipboard = () => {
-    if (shareableLink) {
-      navigator.clipboard.writeText(shareableLink);
+    const linkToCopy = shortLink || shareableLink;
+    if (linkToCopy) {
+      navigator.clipboard.writeText(linkToCopy);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }
@@ -351,9 +357,15 @@ export default function Home() {
                 Scan the QR code or copy the link below to share with your members.
               </p>
 
-              <div className="bg-white p-4 inline-block rounded-2xl shadow-sm border border-slate-100 mb-8">
-                <QRCodeSVG value={shareableLink} size={220} />
-              </div>
+              {shortLink ? (
+                <div className="bg-white p-4 inline-block rounded-2xl shadow-sm border border-slate-100 mb-8">
+                  <QRCodeSVG value={shortLink} size={220} />
+                </div>
+              ) : (
+                <div className="bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 p-4 inline-block rounded-2xl shadow-sm border border-amber-200 dark:border-amber-800 mb-8 max-w-xs text-sm">
+                  ⚠️ QR Code unavailable (Material not saved to database).
+                </div>
+              )}
 
               <div className="flex items-center max-w-sm mx-auto bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden mb-8">
                 <div className="px-4 text-slate-400">
@@ -362,7 +374,7 @@ export default function Home() {
                 <input
                   type="text"
                   readOnly
-                  value={shareableLink}
+                  value={shortLink || shareableLink}
                   className="w-full py-3 bg-transparent text-sm text-slate-700 dark:text-slate-300 outline-none"
                 />
                 <button
@@ -387,8 +399,8 @@ export default function Home() {
                   onClick={() => window.print()}
                   className="px-6 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium rounded-xl transition-colors flex items-center shadow-sm print:hidden"
                 >
-                  <Download className="w-5 h-5 mr-2" />
-                  Save as PDF (Offline)
+                  <Printer className="w-5 h-5 mr-2" />
+                  Print / PDF
                 </button>
 
                 <button

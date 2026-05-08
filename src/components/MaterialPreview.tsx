@@ -69,7 +69,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
 
   return (
     <div className="font-sans w-full text-left">
-      <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-5 mb-8 shadow-sm">
+      <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg border border-slate-200 dark:border-slate-800 rounded-2xl px-6 py-5 mb-8 shadow-sm print:bg-white print:shadow-none">
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-2xl font-extrabold bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent print:text-black print:block print:opacity-100">
@@ -98,7 +98,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               <Users className="w-6 h-6 mr-3 text-blue-500" />
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">Ice Breakers</h2>
             </div>
-            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+            <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-200 dark:border-slate-800 print:bg-white print:shadow-none print:break-inside-avoid">
               <ul className="space-y-4">
                 {content.ice_breakers.map((item: string, idx: number) => (
                   <li key={idx} className="flex gap-4 text-slate-700 dark:text-slate-300 text-lg leading-relaxed">
@@ -122,7 +122,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {content.vocabulary.map((v: { word: string, meaning: string, example?: string }, idx: number) => (
-                <div key={idx} className="bg-white dark:bg-slate-900 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-full">
+                <div key={idx} className="bg-white dark:bg-slate-900 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-full print:bg-white print:shadow-none print:break-inside-avoid">
                   <div className="flex justify-between items-center mb-2">
                     <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400 outline-none print:outline-none" contentEditable suppressContentEditableWarning>{v.word}</div>
                     <button
@@ -154,7 +154,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {content.idioms.map((idiom: { idiom: string, meaning: string, example?: string }, idx: number) => (
-                <div key={idx} className="bg-orange-50/50 dark:bg-orange-950/20 p-5 rounded-3xl shadow-sm border border-orange-200 dark:border-orange-900/30 flex flex-col h-full">
+                <div key={idx} className="bg-orange-50/50 dark:bg-orange-950/20 p-5 rounded-3xl shadow-sm border border-orange-200 dark:border-orange-900/30 flex flex-col h-full print:bg-white print:shadow-none print:break-inside-avoid">
                   <div className="flex justify-between items-center mb-2">
                     <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500 outline-none print:outline-none" contentEditable suppressContentEditableWarning>{idiom.idiom}</div>
                     <button
@@ -186,7 +186,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
             </div>
             <div className="space-y-4">
               {content.discussion_questions.map((item: string, idx: number) => (
-                <div key={idx} className="bg-emerald-50 dark:bg-emerald-950/20 p-5 rounded-2xl border border-emerald-100 dark:border-emerald-900/30 text-emerald-900 dark:text-emerald-100 text-lg leading-relaxed shadow-sm outline-none" contentEditable suppressContentEditableWarning>
+                <div key={idx} className="bg-emerald-50 dark:bg-emerald-950/20 p-5 rounded-2xl border border-emerald-100 dark:border-emerald-900/30 text-emerald-900 dark:text-emerald-100 text-lg leading-relaxed shadow-sm outline-none print:bg-white print:shadow-none print:break-inside-avoid" contentEditable suppressContentEditableWarning>
                   {item}
                 </div>
               ))}
@@ -201,7 +201,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               <UserRound className="w-6 h-6 mr-3 text-amber-500" />
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">Role Play</h2>
             </div>
-            <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 rounded-3xl p-6 shadow-sm border border-amber-200 dark:border-amber-900/50">
+            <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 rounded-3xl p-6 shadow-sm border border-amber-200 dark:border-amber-900/50 print:bg-none print:bg-white print:shadow-none print:break-inside-avoid">
               <div className="bg-white/60 dark:bg-slate-900/60 rounded-2xl p-5 mb-5 backdrop-blur-sm">
                 <h3 className="font-bold text-amber-800 dark:text-amber-400 mb-2 uppercase text-sm tracking-wider">The Scenario</h3>
                 <p className="text-slate-800 dark:text-slate-200 leading-relaxed text-lg italic">
