@@ -1,8 +1,8 @@
-import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import { MaterialPreview } from "@/components/MaterialPreview";
 
-export const revalidate = 0; // Disable caching for this route
+export const revalidate = 3600; // ISR: re-fetch at most once per hour; lesson content is immutable after creation
 
 interface RoomPageProps {
   params: {
@@ -11,20 +11,14 @@ interface RoomPageProps {
 }
 
 export default async function RoomPage({ params }: RoomPageProps) {
-  // Initialize Supabase Client (server-side only)
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  
-  if (!supabaseUrl || !supabaseServiceKey) {
+  if (!supabase) {
     console.error("Supabase environment variables are missing");
     return <div className="p-8 text-center text-red-500">Database configuration is missing.</div>;
   }
-  
-  const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
   const { data, error } = await supabase
     .from("materials")
-    .select("*")
+    .select("id, topic, level, duration, content")
     .eq("id", params.id)
     .single();
 
@@ -34,7 +28,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
   }
 
   const { level, duration, content } = data;
-  const topic = content.topic || data.topic;
+  const topic = content?.topic ?? data.topic;
 
   return (
     <main className="min-h-screen bg-slate-50 dark:bg-slate-950 pt-8 pb-20">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame, Volume2 } from "lucide-react";
 
 interface MaterialPreviewProps {
@@ -11,8 +11,10 @@ interface MaterialPreviewProps {
 }
 
 export function MaterialPreview({ topic, level, duration, content }: MaterialPreviewProps) {
-  const displayTopic = content.topic || topic;
+  const displayTopic = content?.topic ?? topic;
   const [playingText, setPlayingText] = useState<string | null>(null);
+  // undefined = not yet resolved; null = resolved but no preferred voice found
+  const cachedVoiceRef = useRef<SpeechSynthesisVoice | null | undefined>(undefined);
 
   const speakText = (text: string) => {
     if (playingText === text) {
@@ -28,39 +30,35 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
       return;
     }
 
+    const resolveVoice = (): SpeechSynthesisVoice | null => {
+      if (cachedVoiceRef.current !== undefined) return cachedVoiceRef.current;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = ["Google US English", "Samantha", "Daniel"];
+      const voice =
+        voices.find(v => preferred.some(n => v.name.includes(n))) ??
+        voices.find(v => v.lang === "en-US") ??
+        voices[0] ??
+        null;
+      cachedVoiceRef.current = voice;
+      return voice;
+    };
+
     const setVoiceAndSpeak = () => {
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "en-US"; // Set to US English
-      utterance.rate = 0.9; // Slightly slower for ESL learners
-
+      utterance.lang = "en-US";
+      utterance.rate = 0.9;
       utterance.onstart = () => setPlayingText(text);
       utterance.onend = () => setPlayingText(null);
       utterance.onerror = () => setPlayingText(null);
-
-      const availableVoices = window.speechSynthesis.getVoices();
-      const preferredVoiceNames = ["Google US English", "Samantha", "Daniel"];
-
-      let selectedVoice = availableVoices.find(voice =>
-        preferredVoiceNames.some(name => voice.name.includes(name))
-      );
-
-      // Fallback to any en-US voice, then to the first available voice
-      if (!selectedVoice) {
-        selectedVoice = availableVoices.find(voice => voice.lang === "en-US") || availableVoices[0];
-      }
-
-      if (selectedVoice) {
-        utterance.voice = selectedVoice;
-      }
-
+      const voice = resolveVoice();
+      if (voice) utterance.voice = voice;
       window.speechSynthesis.speak(utterance);
     };
 
     if (window.speechSynthesis.getVoices().length === 0) {
       window.speechSynthesis.onvoiceschanged = () => {
-        setVoiceAndSpeak();
-        // Remove the listener to avoid repeated firing
         window.speechSynthesis.onvoiceschanged = null;
+        setVoiceAndSpeak();
       };
     } else {
       setVoiceAndSpeak();

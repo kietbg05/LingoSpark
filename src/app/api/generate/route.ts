@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 export const maxDuration = 60; // Prevent Vercel edge/hobby tier timeouts
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabase";
 
 // Initialize Gemini API
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     }
 
     // --- Input Validation (Prompt Injection Mitigation) ---
-    const MAX_TOPIC_LENGTH = 200;
+    const MAX_TOPIC_LENGTH = 15000;
     const topic = String(rawTopic).trim().slice(0, MAX_TOPIC_LENGTH);
 
     const VALID_LEVELS = ["CEFR A2 Beginner", "CEFR B1 Intermediate", "CEFR B2 Upper Intermediate", "CEFR C1 Advanced"];
@@ -43,28 +43,19 @@ export async function POST(req: Request) {
       return NextResponse.json(cache.get(cacheKey));
     }
 
-    // Initialize Supabase Client with server-only service role key (bypasses RLS for inserts)
-    const supabaseUrl = process.env.SUPABASE_URL;
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    let supabase = null;
-
-    if (supabaseUrl && supabaseServiceKey) {
+    // 1. Database Caching (Cost Saving)
+    if (supabase) {
       try {
-        supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-        // 1. Database Caching (Cost Saving)
         const { data: existingData, error: searchError } = await supabase
           .from("materials")
           .select("id, content, topic, level, duration")
           .eq("topic", topic)
           .eq("level", level)
           .eq("duration", duration)
-          // Note: If sessionType and tone are not columns, this will safely fail and fallback to Gemini
           .limit(1);
 
         if (!searchError && existingData && existingData.length > 0) {
           const matched = existingData[0];
-          // We found a cache hit!
           const cachedResponse = {
             id: matched.id,
             content: matched.content,
@@ -182,8 +173,6 @@ export async function POST(req: Request) {
       } catch (dbError) {
         console.error("Supabase execution error (continuing statelessly):", dbError);
       }
-    } else {
-      console.warn("Supabase env vars missing. Continuing statelessly without database ID.");
     }
 
     const responseData = { id: dbId, content, level, duration, topic, sessionType, tone };
