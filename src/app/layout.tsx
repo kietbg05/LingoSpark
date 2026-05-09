@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "ClubSpark | AI Discussion Material Generator",
+  title: "Text2Talk | AI Discussion Material Generator",
   description: "Frictionless AI-powered discussion material generation for English Clubs.",
 };
 

@@ -8,7 +8,7 @@ const ratelimit = new Ratelimit({
   redis: Redis.fromEnv(),
   limiter: Ratelimit.slidingWindow(10, "60 s"),
   analytics: true,
-  prefix: "clubspark:ratelimit",
+  prefix: "text2talk:ratelimit",
 });
 
 export async function middleware(req: NextRequest) {

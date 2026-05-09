@@ -1,6 +1,6 @@
-# ClubSpark
+# Text2Talk
 
-ClubSpark is a frictionless web application built for English Clubs to automatically generate engaging discussion materials using AI.
+Text2Talk is a frictionless web application built for English Clubs to automatically generate engaging discussion materials using AI.
 
 ## Tech Stack
 - Next.js (App Router)
