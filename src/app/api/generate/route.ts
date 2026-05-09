@@ -6,7 +6,6 @@ import { supabase } from "@/lib/supabase";
 
 // Initialize Gemini API
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-const cache = new Map();
 
 export async function POST(req: Request) {
   try {
@@ -38,11 +37,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid tone" }, { status: 400 });
     }
 
-    const cacheKey = `${topic}-${level}-${duration}-${sessionType}-${tone}`.toLowerCase();
-    if (cache.has(cacheKey)) {
-      return NextResponse.json(cache.get(cacheKey));
-    }
-
     // 1. Database Caching (Cost Saving)
     if (supabase) {
       try {
@@ -67,12 +61,6 @@ export async function POST(req: Request) {
             sessionType,
             tone
           };
-
-          if (cache.size >= 100) {
-            const firstKey = cache.keys().next().value;
-            cache.delete(firstKey);
-          }
-          cache.set(cacheKey, cachedResponse);
 
           return NextResponse.json(cachedResponse);
         }
@@ -177,15 +165,7 @@ export async function POST(req: Request) {
       }
     }
 
-    const responseData = { id: dbId, content, level, duration, topic, sessionType, tone };
-
-    if (cache.size >= 100) {
-      const firstKey = cache.keys().next().value;
-      cache.delete(firstKey);
-    }
-    cache.set(cacheKey, responseData);
-
-    return NextResponse.json(responseData);
+    return NextResponse.json({ id: dbId, content, level, duration, topic, sessionType, tone });
   } catch (error: any) {
     console.error("API Route error:", error);
 

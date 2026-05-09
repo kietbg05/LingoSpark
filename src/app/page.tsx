@@ -1,17 +1,26 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Sparkles, Copy, Check, Link as LinkIcon, ArrowRight, Eye, Download, FileText, Printer } from "lucide-react";
+import { Sparkles, Copy, Check, Link as LinkIcon, ArrowRight, Eye, Download, FileText, Printer, Loader2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
 
+const LOADING_MESSAGES = [
+  "Analyzing topic...",
+  "Crafting vocabulary...",
+  "Building discussion questions...",
+  "Almost ready...",
+];
+
 export default function Home() {
   const [topic, setTopic] = useState("");
+  const [sourceType, setSourceType] = useState<'topic' | 'url' | 'text'>('topic');
   const [level, setLevel] = useState("CEFR B1 Intermediate");
   const [duration, setDuration] = useState("60 mins");
   const [sessionType, setSessionType] = useState("Group Discussion");
   const [tone, setTone] = useState("Standard");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [loadingStep, setLoadingStep] = useState(0);
   const [generatedMaterial, setGeneratedMaterial] = useState<any>(null);
   const [copied, setCopied] = useState(false);
   const [isDocCopied, setIsDocCopied] = useState(false);
@@ -22,7 +31,7 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    const saved = localStorage.getItem("clubspark_history");
+    const saved = localStorage.getItem("text2talk_history");
     if (saved) {
       try {
         setHistory(JSON.parse(saved));
@@ -75,11 +84,17 @@ export default function Home() {
     }
   }, [generatedMaterial]);
 
+  useEffect(() => {
+    if (!isGenerating) { setLoadingStep(0); return; }
+    const id = setInterval(() => setLoadingStep(s => (s + 1) % LOADING_MESSAGES.length), 2000);
+    return () => clearInterval(id);
+  }, [isGenerating]);
+
   const saveToHistory = (material: any) => {
     setHistory((prev) => {
       const filtered = prev.filter(item => item.id !== material.id);
       const newHistory = [material, ...filtered].slice(0, 10);
-      localStorage.setItem("clubspark_history", JSON.stringify(newHistory));
+      localStorage.setItem("text2talk_history", JSON.stringify(newHistory));
       return newHistory;
     });
   };
@@ -200,7 +215,7 @@ export default function Home() {
             <Sparkles className="w-8 h-8" />
           </div>
           <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2">
-            ClubSpark
+            Text2Talk
           </h1>
           <p className="text-lg text-slate-600 dark:text-slate-400">
             Instantly generate engaging English Club discussion materials.
@@ -217,19 +232,59 @@ export default function Home() {
                 </div>
               )}
               <form onSubmit={handleGenerate} className="space-y-6">
-                <div className="space-y-2">
-                  <label htmlFor="topic" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                    Topic
-                  </label>
-                  <input
-                    id="topic"
-                    type="text"
-                    placeholder="e.g., Artificial Intelligence, Climate Change"
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    required
-                    className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
-                  />
+                <div className="space-y-4">
+                  <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => setSourceType('topic')}
+                      className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${sourceType === 'topic' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+                    >
+                      Topic
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSourceType('url')}
+                      className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${sourceType === 'url' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+                    >
+                      News Link
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSourceType('text')}
+                      className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${sourceType === 'text' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+                    >
+                      Paste Text
+                    </button>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label htmlFor="topic" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                      {sourceType === 'topic' && 'What would you like to discuss?'}
+                      {sourceType === 'url' && 'Paste an article URL'}
+                      {sourceType === 'text' && 'Paste your text here'}
+                    </label>
+                    {sourceType === 'text' ? (
+                      <textarea
+                        id="topic"
+                        placeholder="Paste article, text, or transcript..."
+                        value={topic}
+                        onChange={(e) => setTopic(e.target.value)}
+                        required
+                        rows={4}
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none resize-none"
+                      />
+                    ) : (
+                      <input
+                        id="topic"
+                        type={sourceType === 'url' ? 'url' : 'text'}
+                        placeholder={sourceType === 'topic' ? 'e.g., Artificial Intelligence, Climate Change' : 'https://...'}
+                        value={topic}
+                        onChange={(e) => setTopic(e.target.value)}
+                        required
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                      />
+                    )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -301,9 +356,9 @@ export default function Home() {
                   className="w-full py-4 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold text-lg transition-all shadow-lg shadow-blue-500/30 flex items-center justify-center"
                 >
                   {isGenerating ? (
-                    <span className="flex items-center animate-pulse">
-                      <Sparkles className="w-5 h-5 mr-2" />
-                      AI is generating...
+                    <span className="flex items-center">
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      {LOADING_MESSAGES[loadingStep]}
                     </span>
                   ) : (
                     <span className="flex items-center">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useCallback, memo } from "react";
 import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame, Volume2 } from "lucide-react";
 
 interface MaterialPreviewProps {
@@ -10,16 +10,76 @@ interface MaterialPreviewProps {
   content: any;
 }
 
+type VocabItem = { word: string; meaning: string; example?: string };
+type IdiomItem = { idiom: string; meaning: string; example?: string };
+
+const VocabCard = memo(({ v, idx, isPlaying, onSpeak }: {
+  v: VocabItem;
+  idx: number;
+  isPlaying: boolean;
+  onSpeak: (text: string, id: string) => void;
+}) => (
+  <div className="bg-white dark:bg-slate-900 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-full print:bg-white print:shadow-none print:break-inside-avoid">
+    <div className="flex justify-between items-center mb-2">
+      <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400 outline-none print:outline-none" contentEditable suppressContentEditableWarning>{v.word}</div>
+      <button
+        onClick={() => onSpeak(v.word, `vocab-${idx}`)}
+        className={`transition-colors ${isPlaying ? "text-blue-500 animate-pulse" : "text-slate-400 hover:text-blue-500"}`}
+        title="Listen to pronunciation"
+      >
+        <Volume2 className="w-5 h-5" />
+      </button>
+    </div>
+    <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow outline-none" contentEditable suppressContentEditableWarning>{v.meaning}</div>
+    {v.example && (
+      <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800">
+        <p className="text-sm text-slate-500 dark:text-slate-400 italic">"<span className="outline-none" contentEditable suppressContentEditableWarning>{v.example}</span>"</p>
+      </div>
+    )}
+  </div>
+));
+VocabCard.displayName = "VocabCard";
+
+const IdiomCard = memo(({ idiom, idx, isPlaying, onSpeak }: {
+  idiom: IdiomItem;
+  idx: number;
+  isPlaying: boolean;
+  onSpeak: (text: string, id: string) => void;
+}) => (
+  <div className="bg-orange-50/50 dark:bg-orange-950/20 p-5 rounded-3xl shadow-sm border border-orange-200 dark:border-orange-900/30 flex flex-col h-full print:bg-white print:shadow-none print:break-inside-avoid">
+    <div className="flex justify-between items-center mb-2">
+      <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500 outline-none print:outline-none" contentEditable suppressContentEditableWarning>{idiom.idiom}</div>
+      <button
+        onClick={() => onSpeak(idiom.idiom, `idiom-${idx}`)}
+        className={`transition-colors ${isPlaying ? "text-blue-500 animate-pulse" : "text-slate-400 hover:text-blue-500"}`}
+        title="Listen to pronunciation"
+      >
+        <Volume2 className="w-5 h-5" />
+      </button>
+    </div>
+    <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow outline-none" contentEditable suppressContentEditableWarning>{idiom.meaning}</div>
+    {idiom.example && (
+      <div className="mt-auto pt-3 border-t border-orange-200/50 dark:border-orange-900/50">
+        <p className="text-sm text-slate-500 dark:text-slate-400 italic">"<span className="outline-none" contentEditable suppressContentEditableWarning>{idiom.example}</span>"</p>
+      </div>
+    )}
+  </div>
+));
+IdiomCard.displayName = "IdiomCard";
+
 export function MaterialPreview({ topic, level, duration, content }: MaterialPreviewProps) {
   const displayTopic = content?.topic ?? topic;
-  const [playingText, setPlayingText] = useState<string | null>(null);
+  const [playingId, setPlayingId] = useState<string | null>(null);
+  // Ref mirrors state so speakText can read it without being a dependency of useCallback
+  const playingIdRef = useRef<string | null>(null);
   // undefined = not yet resolved; null = resolved but no preferred voice found
   const cachedVoiceRef = useRef<SpeechSynthesisVoice | null | undefined>(undefined);
 
-  const speakText = (text: string) => {
-    if (playingText === text) {
+  const speakText = useCallback((text: string, id: string) => {
+    if (playingIdRef.current === id) {
       window.speechSynthesis.cancel();
-      setPlayingText(null);
+      playingIdRef.current = null;
+      setPlayingId(null);
       return;
     }
 
@@ -47,9 +107,9 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = "en-US";
       utterance.rate = 0.9;
-      utterance.onstart = () => setPlayingText(text);
-      utterance.onend = () => setPlayingText(null);
-      utterance.onerror = () => setPlayingText(null);
+      utterance.onstart = () => { playingIdRef.current = id; setPlayingId(id); };
+      utterance.onend = () => { playingIdRef.current = null; setPlayingId(null); };
+      utterance.onerror = () => { playingIdRef.current = null; setPlayingId(null); };
       const voice = resolveVoice();
       if (voice) utterance.voice = voice;
       window.speechSynthesis.speak(utterance);
@@ -63,7 +123,7 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
     } else {
       setVoiceAndSpeak();
     }
-  };
+  }, []); // stable: reads refs, writes state via setter
 
   return (
     <div className="font-sans w-full text-left">
@@ -119,25 +179,14 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">Key Vocabulary</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {content.vocabulary.map((v: { word: string, meaning: string, example?: string }, idx: number) => (
-                <div key={idx} className="bg-white dark:bg-slate-900 p-5 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col h-full print:bg-white print:shadow-none print:break-inside-avoid">
-                  <div className="flex justify-between items-center mb-2">
-                    <div className="font-extrabold text-xl text-indigo-600 dark:text-indigo-400 outline-none print:outline-none" contentEditable suppressContentEditableWarning>{v.word}</div>
-                    <button
-                      onClick={() => speakText(v.word)}
-                      className={`transition-colors ${playingText === v.word ? "text-blue-500 animate-pulse" : "text-slate-400 hover:text-blue-500"}`}
-                      title="Listen to pronunciation"
-                    >
-                      <Volume2 className="w-5 h-5" />
-                    </button>
-                  </div>
-                  <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow outline-none" contentEditable suppressContentEditableWarning>{v.meaning}</div>
-                  {v.example && (
-                    <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800">
-                      <p className="text-sm text-slate-500 dark:text-slate-400 italic">"<span className="outline-none" contentEditable suppressContentEditableWarning>{v.example}</span>"</p>
-                    </div>
-                  )}
-                </div>
+              {content.vocabulary.map((v: VocabItem, idx: number) => (
+                <VocabCard
+                  key={idx}
+                  v={v}
+                  idx={idx}
+                  isPlaying={playingId === `vocab-${idx}`}
+                  onSpeak={speakText}
+                />
               ))}
             </div>
           </section>
@@ -151,25 +200,14 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">Related Idioms</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {content.idioms.map((idiom: { idiom: string, meaning: string, example?: string }, idx: number) => (
-                <div key={idx} className="bg-orange-50/50 dark:bg-orange-950/20 p-5 rounded-3xl shadow-sm border border-orange-200 dark:border-orange-900/30 flex flex-col h-full print:bg-white print:shadow-none print:break-inside-avoid">
-                  <div className="flex justify-between items-center mb-2">
-                    <div className="font-extrabold text-xl text-orange-600 dark:text-orange-500 outline-none print:outline-none" contentEditable suppressContentEditableWarning>{idiom.idiom}</div>
-                    <button
-                      onClick={() => speakText(idiom.idiom)}
-                      className={`transition-colors ${playingText === idiom.idiom ? "text-blue-500 animate-pulse" : "text-slate-400 hover:text-blue-500"}`}
-                      title="Listen to pronunciation"
-                    >
-                      <Volume2 className="w-5 h-5" />
-                    </button>
-                  </div>
-                  <div className="text-slate-700 dark:text-slate-300 mb-3 flex-grow outline-none" contentEditable suppressContentEditableWarning>{idiom.meaning}</div>
-                  {idiom.example && (
-                    <div className="mt-auto pt-3 border-t border-orange-200/50 dark:border-orange-900/50">
-                      <p className="text-sm text-slate-500 dark:text-slate-400 italic">"<span className="outline-none" contentEditable suppressContentEditableWarning>{idiom.example}</span>"</p>
-                    </div>
-                  )}
-                </div>
+              {content.idioms.map((idiom: IdiomItem, idx: number) => (
+                <IdiomCard
+                  key={idx}
+                  idiom={idiom}
+                  idx={idx}
+                  isPlaying={playingId === `idiom-${idx}`}
+                  onSpeak={speakText}
+                />
               ))}
             </div>
           </section>
