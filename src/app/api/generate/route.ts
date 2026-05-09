@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const MAX_TOPIC_LENGTH = 15000;
     const topic = String(rawTopic).trim().slice(0, MAX_TOPIC_LENGTH);
 
-    const VALID_LEVELS = ["CEFR A2 Beginner", "CEFR B1 Intermediate", "CEFR B2 Upper Intermediate", "CEFR C1 Advanced"];
+    const VALID_LEVELS = ["CEFR A1 Beginner", "CEFR A2 Beginner", "CEFR B1 Intermediate", "CEFR B2 Upper Intermediate", "CEFR C1 Advanced"];
     const VALID_DURATIONS = ["60 mins", "90 mins"];
     const VALID_SESSION_TYPES = ["Group Discussion", "1-on-1 Tutoring"];
     const VALID_TONES = ["Standard", "Humorous", "Business/Corporate", "Academic"];
@@ -94,9 +94,9 @@ export async function POST(req: Request) {
       ${specificInstructions}
 
       CRITICAL REQUIREMENTS FOR VOCABULARY AND IDIOMS:
-      1. Key Vocabulary: You MUST generate AT LEAST 10 to 12 advanced, highly relevant vocabulary words.
-      2. Related Idioms: You MUST generate AT LEAST 5 to 7 idioms, phrasal verbs, or common expressions related to the topic.
-      3. Maintain the exact JSON schema required below, just populate the vocabulary and idioms arrays with these larger amounts of items.
+      1. Key Vocabulary: You MUST generate NO MORE THAN 7 vocabulary words. Every word MUST be appropriate for the exact CEFR level specified (e.g., for A1, words must be very basic and simple everyday words; for C1, words should be sophisticated and nuanced).
+      2. Related Idioms: You MUST generate AT LEAST 3 to 5 idioms, phrasal verbs, or common expressions related to the topic, also matched to the CEFR level.
+      3. Maintain the exact JSON schema required below.
 
       Output the material strictly as a JSON object with the following structure:
       {
