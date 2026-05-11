@@ -93,10 +93,13 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
     const resolveVoice = (): SpeechSynthesisVoice | null => {
       if (cachedVoiceRef.current !== undefined) return cachedVoiceRef.current;
       const voices = window.speechSynthesis.getVoices();
-      const preferred = ["Google US English", "Samantha", "Daniel"];
+      const englishVoices = voices.filter(v => v.lang.includes("en"));
+      // Known female voice names across macOS, iOS, and Windows
+      const femaleNames = ["Samantha", "Victoria", "Karen", "Moira", "Zira", "Google US English", "Fiona", "Tessa"];
       const voice =
-        voices.find(v => preferred.some(n => v.name.includes(n))) ??
-        voices.find(v => v.lang === "en-US") ??
+        englishVoices.find(v => femaleNames.some(n => v.name.includes(n))) ??
+        englishVoices.find(v => v.lang === "en-US") ??
+        englishVoices[0] ??
         voices[0] ??
         null;
       cachedVoiceRef.current = voice;
