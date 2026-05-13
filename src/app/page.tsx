@@ -220,7 +220,7 @@ export default function Home() {
             className="block w-full max-w-[80%] md:max-w-md h-auto mx-auto object-contain"
             priority
           />
-          <p className="text-sm font-medium text-slate-500 max-w-md mx-auto px-4 mt-[-8px] md:mt-[-12px] leading-tight">
+          <p className="text-xl md:text-2xl font-extrabold bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-500 bg-clip-text text-transparent max-w-2xl mx-auto px-4 mt-[-10px] md:mt-[-15px] leading-tight animate-in fade-in slide-in-from-top-4 duration-1000">
             Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.
           </p>
         </div>
