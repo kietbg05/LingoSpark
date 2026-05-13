@@ -1,540 +1,640 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Image from "next/image";
-import { Sparkles, Copy, Check, Link as LinkIcon, ArrowRight, Eye, Download, FileText, Printer, Loader2 } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  Sparkles, Copy, Check, Link as LinkIcon, ArrowRight,
+  Eye, FileText, Printer, Loader2, Zap, RotateCcw, ChevronDown,
+  BookOpen, MessageCircle, Users, UserRound, Volume2, QrCode, Pencil,
+} from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
 
-const LOADING_MESSAGES = [
-  "Analyzing topic...",
-  "Crafting vocabulary...",
-  "Building discussion questions...",
-  "Almost ready...",
+const LOADING_STEPS = [
+  { msg: "Analyzing topic...",               pct: 15 },
+  { msg: "Crafting vocabulary...",           pct: 35 },
+  { msg: "Building ice breakers...",         pct: 55 },
+  { msg: "Writing discussion questions...",  pct: 75 },
+  { msg: "Finishing role play...",           pct: 92 },
 ];
 
+const SOURCE_TABS = [
+  { id: "topic", label: "Topic"      },
+  { id: "url",   label: "News Link"  },
+  { id: "text",  label: "Paste Text" },
+] as const;
+
+const FEATURES = [
+  { icon: <Zap className="w-4 h-4" />,           color: "bg-orange-50 text-orange-500",  title: "Under 10 seconds",   desc: "From topic to full lesson plan in seconds, not hours of prep work." },
+  { icon: <BookOpen className="w-4 h-4" />,       color: "bg-blue-50 text-blue-500",      title: "5 lesson sections",  desc: "Vocabulary, idioms, ice breakers, discussion questions, and role play." },
+  { icon: <QrCode className="w-4 h-4" />,         color: "bg-violet-50 text-violet-500",  title: "QR code sharing",    desc: "Students scan to follow along on their phones. No app required." },
+  { icon: <Pencil className="w-4 h-4" />,         color: "bg-emerald-50 text-emerald-500",title: "Fully editable",     desc: "Click any word or question to customize before teaching." },
+  { icon: <Printer className="w-4 h-4" />,        color: "bg-slate-100 text-slate-500",   title: "Print-ready",        desc: "Generate a clean PDF or print directly. Works great for handouts." },
+  { icon: <Users className="w-4 h-4" />,          color: "bg-amber-50 text-amber-500",    title: "Group or 1-on-1",    desc: "Optimized for both full class discussions and private tutoring." },
+];
+
+const EXAMPLE = {
+  vocab: [
+    { word: "doom-scrolling",  meaning: "Compulsively scrolling through bad news online",          example: "Many students engage in doom-scrolling before bed." },
+    { word: "digital detox",   meaning: "A period of time away from screens and social media",     example: "She felt much better after a weekend digital detox." },
+    { word: "echo chamber",    meaning: "An environment where one's beliefs are reinforced only",  example: "Social media algorithms can trap users in an echo chamber." },
+  ],
+  questions: [
+    "How many hours a day do you spend on social media? Has that changed in the past year?",
+    "Do you think social media platforms have a responsibility to protect users' mental health?",
+    "Have you ever taken a digital detox? What was it like?",
+  ],
+  topic: "Social Media & Mental Health",
+  level: "CEFR B2 Upper Intermediate",
+  duration: "60 mins",
+};
+
 export default function Home() {
-  const [topic, setTopic] = useState("");
-  const [sourceType, setSourceType] = useState<'topic' | 'url' | 'text'>('topic');
-  const [level, setLevel] = useState("CEFR B1 Intermediate");
-  const [duration, setDuration] = useState("60 mins");
+  const [topic, setTopic]             = useState("");
+  const [sourceType, setSourceType]   = useState<"topic"|"url"|"text">("topic");
+  const [level, setLevel]             = useState("CEFR B1 Intermediate");
+  const [duration, setDuration]       = useState("60 mins");
   const [sessionType, setSessionType] = useState("Group Discussion");
-  const [tone, setTone] = useState("Standard");
+  const [tone, setTone]               = useState("Standard");
   const [isGenerating, setIsGenerating] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const [generatedMaterial, setGeneratedMaterial] = useState<any>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied]           = useState(false);
   const [isDocCopied, setIsDocCopied] = useState(false);
-  const [history, setHistory] = useState<any[]>([]);
+  const [history, setHistory]         = useState<any[]>([]);
   const [shareableLink, setShareableLink] = useState("");
-  const [shortLink, setShortLink] = useState("");
-  const [isDecoding, setIsDecoding] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [shortLink, setShortLink]     = useState("");
+  const [isDecoding, setIsDecoding]   = useState(false);
+  const [errorMsg, setErrorMsg]       = useState<string | null>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  const scrollToForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   useEffect(() => {
     const saved = localStorage.getItem("text2talk_history");
-    if (saved) {
-      try {
-        setHistory(JSON.parse(saved));
-      } catch (e) { }
-    }
-
-    if (typeof window !== "undefined") {
-      const searchParams = new URLSearchParams(window.location.search);
-      const dataParam = searchParams.get("data");
-      if (dataParam) {
-        setIsDecoding(true);
-        decompressFromEncodedURIComponent(dataParam)
-          .then((jsonString) => {
-            const decodedData = JSON.parse(jsonString);
-            setGeneratedMaterial(decodedData);
-            setTopic(decodedData.topic || "");
-            setLevel(decodedData.level || "CEFR B1 Intermediate");
-            setDuration(decodedData.duration || "60 mins");
-            setSessionType(decodedData.sessionType || "Group Discussion");
-            setTone(decodedData.tone || "Standard");
-          })
-          .catch((e) => {
-            console.error("Failed to decode URL data:", e);
-            setErrorMsg("Failed to load the shared material. The link might be invalid or broken.");
-          })
-          .finally(() => {
-            setIsDecoding(false);
-          });
-      }
+    if (saved) try { setHistory(JSON.parse(saved)); } catch {}
+    const dataParam = new URLSearchParams(window.location.search).get("data");
+    if (dataParam) {
+      setIsDecoding(true);
+      decompressFromEncodedURIComponent(dataParam)
+        .then(json => {
+          const d = JSON.parse(json);
+          setGeneratedMaterial(d);
+          setTopic(d.topic ?? ""); setLevel(d.level ?? "CEFR B1 Intermediate");
+          setDuration(d.duration ?? "60 mins"); setSessionType(d.sessionType ?? "Group Discussion");
+          setTone(d.tone ?? "Standard");
+        })
+        .catch(() => setErrorMsg("Couldn't load the shared material — the link may be broken."))
+        .finally(() => setIsDecoding(false));
     }
   }, []);
 
   useEffect(() => {
-    if (generatedMaterial) {
-      const short = generatedMaterial.id ? `${window.location.origin}/room/${generatedMaterial.id}` : "";
-      setShortLink(short);
-
-      compressToEncodedURIComponent(JSON.stringify(generatedMaterial))
-        .then((encoded) => {
-          setShareableLink(`${window.location.origin}/?data=${encoded}`);
-        })
-        .catch(() => {
-          if (short) {
-            setShareableLink(short);
-          }
-        });
-    } else {
-      setShareableLink("");
-      setShortLink("");
-    }
+    if (!generatedMaterial) { setShareableLink(""); setShortLink(""); return; }
+    const short = generatedMaterial.id ? `${window.location.origin}/room/${generatedMaterial.id}` : "";
+    setShortLink(short);
+    compressToEncodedURIComponent(JSON.stringify(generatedMaterial))
+      .then(enc => setShareableLink(`${window.location.origin}/?data=${enc}`))
+      .catch(() => { if (short) setShareableLink(short); });
   }, [generatedMaterial]);
 
   useEffect(() => {
     if (!isGenerating) { setLoadingStep(0); return; }
-    const id = setInterval(() => setLoadingStep(s => (s + 1) % LOADING_MESSAGES.length), 2000);
+    const id = setInterval(() => setLoadingStep(s => Math.min(s + 1, LOADING_STEPS.length - 1)), 2200);
     return () => clearInterval(id);
   }, [isGenerating]);
 
-  const saveToHistory = (material: any) => {
-    setHistory((prev) => {
-      const filtered = prev.filter(item => item.id !== material.id);
-      const newHistory = [material, ...filtered].slice(0, 10);
-      localStorage.setItem("text2talk_history", JSON.stringify(newHistory));
-      return newHistory;
-    });
-  };
+  const saveToHistory = (m: any) => setHistory(prev => {
+    const next = [m, ...prev.filter(i => i.id !== m.id)].slice(0, 10);
+    localStorage.setItem("text2talk_history", JSON.stringify(next));
+    return next;
+  });
 
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!topic) return;
-
-    setIsGenerating(true);
-    setGeneratedMaterial(null);
-    setErrorMsg(null);
-
+    setIsGenerating(true); setGeneratedMaterial(null); setErrorMsg(null);
     try {
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await fetch("/api/generate", {
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ topic, level, duration, sessionType, tone }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || "Failed to generate material");
+      const data = await res.json().catch(() => ({}));
+
+      if (res.status === 429) {
+        // Rate limit — show time remaining if available
+        if (data.error === "rate_limit") {
+          const resetMs  = data.reset as number | undefined;
+          const minutesLeft = resetMs ? Math.max(1, Math.ceil((resetMs - Date.now()) / 60_000)) : 60;
+          const limit = data.limit ?? 15;
+          throw new Error(
+            `You've reached the limit of ${limit} lesson plans per hour. Please try again in ${minutesLeft} minute${minutesLeft !== 1 ? "s" : ""}.`
+          );
+        }
+        throw new Error(data.error || "Too many requests. Please try again later.");
       }
 
-      const data = await response.json();
-      setGeneratedMaterial(data);
-      saveToHistory(data);
-    } catch (error: any) {
-      console.error(error);
-      setErrorMsg(error.message || "Something went wrong. Please try again.");
-    } finally {
-      setIsGenerating(false);
-    }
+      if (!res.ok) throw new Error(data.error || "Generation failed. Please try again.");
+
+      setGeneratedMaterial(data); saveToHistory(data);
+    } catch (err: any) {
+      setErrorMsg(err.message || "Something went wrong. Please try again.");
+    } finally { setIsGenerating(false); }
   };
 
-
-
-  const copyToClipboard = () => {
-    const linkToCopy = shortLink || shareableLink;
-    if (linkToCopy) {
-      navigator.clipboard.writeText(linkToCopy);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    }
+  const copyLink = () => {
+    const link = shortLink || shareableLink;
+    if (!link) return;
+    navigator.clipboard.writeText(link);
+    setCopied(true); setTimeout(() => setCopied(false), 2000);
   };
 
-  const copyDocumentToClipboard = () => {
+  const copyDocument = () => {
     if (!generatedMaterial) return;
-
     const { content, level, duration, topic } = generatedMaterial;
-    const displayTopic = content.topic || topic;
-
-    let md = `# Topic: ${displayTopic}\n`;
-    md += `Level: ${level} | Duration: ${duration}\n\n`;
-
-    if (content.ice_breakers && content.ice_breakers.length > 0) {
-      md += `## Ice Breakers\n`;
-      content.ice_breakers.forEach((item: string, idx: number) => {
-        md += `${idx + 1}. ${item}\n`;
-      });
-      md += `\n`;
-    }
-
-    if (content.vocabulary && content.vocabulary.length > 0) {
-      md += `## Key Vocabulary\n`;
-      content.vocabulary.forEach((v: any) => {
-        md += `- **${v.word}**: ${v.meaning}\n`;
-        if (v.example) md += `  *Example: "${v.example}"*\n`;
-      });
-      md += `\n`;
-    }
-
-    if (content.idioms && content.idioms.length > 0) {
-      md += `## Related Idioms\n`;
-      content.idioms.forEach((i: any) => {
-        md += `- **${i.idiom}**: ${i.meaning}\n`;
-        if (i.example) md += `  *Example: "${i.example}"*\n`;
-      });
-      md += `\n`;
-    }
-
-    if (content.discussion_questions && content.discussion_questions.length > 0) {
-      md += `## Discussion Questions\n`;
-      content.discussion_questions.forEach((q: string, idx: number) => {
-        md += `${idx + 1}. ${q}\n`;
-      });
-      md += `\n`;
-    }
-
-    if (content.role_play && content.role_play.scenario) {
-      md += `## Role Play\n`;
-      md += `Scenario: ${content.role_play.scenario}\n`;
-      if (content.role_play.roles && content.role_play.roles.length > 0) {
-        md += `Roles: ${content.role_play.roles.join(", ")}\n`;
-      }
-    }
-
+    let md = `# ${content.topic || topic}\nLevel: ${level} | Duration: ${duration}\n\n`;
+    if (content.ice_breakers?.length) md += `## Ice Breakers\n${content.ice_breakers.map((q: string, i: number) => `${i+1}. ${q}`).join("\n")}\n\n`;
+    if (content.vocabulary?.length)   md += `## Vocabulary\n${content.vocabulary.map((v: any) => `- **${v.word}**: ${v.meaning}`).join("\n")}\n\n`;
+    if (content.discussion_questions?.length) md += `## Discussion Questions\n${content.discussion_questions.map((q: string, i: number) => `${i+1}. ${q}`).join("\n")}`;
     navigator.clipboard.writeText(md.trim());
-    setIsDocCopied(true);
-    setTimeout(() => setIsDocCopied(false), 2000);
+    setIsDocCopied(true); setTimeout(() => setIsDocCopied(false), 2000);
   };
 
-  if (isDecoding) {
-    return (
-      <main className="min-h-screen flex flex-col items-center justify-center bg-[#FFDE59]">
-        <Sparkles className="w-12 h-12 text-black animate-pulse mb-6" />
-        <h2 className="text-2xl font-black uppercase tracking-tighter text-black mb-2">Unpacking Shared Material...</h2>
-        <p className="text-black/70">Please wait a moment</p>
-      </main>
-    );
-  }
+  const reset = () => { setGeneratedMaterial(null); setTopic(""); setErrorMsg(null); };
 
-  return (
-    <main className="min-h-screen bg-[#FFDE59] pt-8 md:pt-12 pb-16 px-4 print:bg-white print:py-0 print:px-0">
-      <div className="w-full max-w-4xl mx-auto print:max-w-none print:w-full">
-        <div className="text-center space-y-0 mb-4 print:hidden">
-          <Image
-            src="/logo.png?v=3"
-            alt="LingoSpark - AI ESL Lesson Planner"
-            width={1448}
-            height={1086}
-            className="block w-full max-w-[80%] md:max-w-md h-auto mx-auto object-contain"
-            priority
-          />
-          <p className="text-2xl md:text-4xl font-black uppercase tracking-tighter text-black max-w-2xl mx-auto px-4 mt-[-10px] md:mt-[-15px] leading-tight">
-            <span className="bg-[#00D1FF] px-4 py-2 border-2 border-black inline-block">Instantly generate</span> ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.
-          </p>
+  /* ── Decoding ───────────────────────────────────────────────── */
+  if (isDecoding) return (
+    <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center gap-3">
+      <div className="w-11 h-11 rounded-2xl bg-orange-500/15 border border-orange-500/20 flex items-center justify-center">
+        <Sparkles className="w-5 h-5 text-orange-400 animate-pulse" />
+      </div>
+      <p className="text-sm text-zinc-500">Loading shared lesson…</p>
+    </div>
+  );
+
+  /* ── Results ────────────────────────────────────────────────── */
+  if (generatedMaterial) return (
+    <div className="min-h-screen bg-slate-50 flex flex-col print:bg-white">
+      <header className="bg-white border-b border-slate-200 print:hidden">
+        <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center shadow-sm shadow-orange-500/30">
+              <Sparkles className="w-3.5 h-3.5 text-white" />
+            </div>
+            <span className="font-bold text-sm text-slate-800 tracking-tight">LingoSpark</span>
+          </div>
+          <button onClick={reset} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 font-medium transition-colors">
+            <RotateCcw className="w-3.5 h-3.5" /> New lesson
+          </button>
         </div>
+      </header>
 
-        {!generatedMaterial ? (
-          <>
-            <div className="max-w-2xl mx-auto bg-white border-4 border-black rounded-xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-8">
+      <div className="flex-1 max-w-6xl mx-auto w-full px-4 py-6 print:p-0 print:max-w-none">
+        <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-lg shadow-slate-900/5 animate-in fade-in slide-in-from-bottom-4 duration-500 md:grid md:grid-cols-[320px,1fr] print:block print:border-none print:shadow-none">
+          <aside className="bg-zinc-950 p-7 flex flex-col gap-5 print:hidden">
+            <div className="text-center">
+              <div className="w-11 h-11 rounded-2xl bg-green-500/15 border border-green-500/25 flex items-center justify-center mx-auto mb-3">
+                <Check className="w-5 h-5 text-green-400" />
+              </div>
+              <p className="text-base font-bold text-white">Ready to share!</p>
+              <p className="text-xs text-zinc-500 mt-1 leading-relaxed">Share with students via QR or link.</p>
+            </div>
+            <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-center">
+              <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-0.5">Topic</p>
+              <p className="text-sm text-zinc-300 font-medium truncate">{generatedMaterial.topic || topic}</p>
+            </div>
+            {shortLink ? (
+              <div className="bg-white rounded-2xl p-4 mx-auto shadow-sm"><QRCodeSVG value={shortLink} size={152} /></div>
+            ) : (
+              <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs text-center p-3 rounded-xl leading-relaxed">
+                QR unavailable — material not saved to database.
+              </div>
+            )}
+            <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+              <LinkIcon className="w-3.5 h-3.5 text-zinc-600 shrink-0 ml-3" />
+              <input readOnly type="text" value={shortLink || shareableLink}
+                className="w-full min-w-0 py-2.5 px-2 bg-transparent text-zinc-400 text-xs outline-none truncate" />
+              <button onClick={copyLink} className="shrink-0 px-3 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition-colors flex items-center gap-1">
+                {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copied ? "Done" : "Copy"}
+              </button>
+            </div>
+            <div className="flex flex-col gap-2 mt-auto">
+              <button onClick={copyDocument} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
+                {isDocCopied ? <Check className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
+                {isDocCopied ? "Copied!" : "Copy as text"}
+              </button>
+              <button onClick={() => window.print()} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
+                <Printer className="w-3.5 h-3.5" /> Print / PDF
+              </button>
+            </div>
+          </aside>
+          <div className="bg-white overflow-auto">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-2 print:hidden">
+              <Eye className="w-3.5 h-3.5 text-slate-400" />
+              <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Student View</span>
+            </div>
+            <div className="p-5 sm:p-8 print:p-0">
+              <MaterialPreview topic={generatedMaterial.topic || topic} level={generatedMaterial.level || level} duration={generatedMaterial.duration || duration} content={generatedMaterial.content} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer className="text-center py-5 border-t border-slate-100 print:hidden">
+        <p className="text-xs text-slate-400">Made with <span className="text-orange-500 font-semibold">LingoSpark</span> · AI ESL Lesson Planner</p>
+      </footer>
+    </div>
+  );
+
+  /* ── Landing + Form ─────────────────────────────────────────── */
+  return (
+    <div className="min-h-screen bg-white">
+
+      {/* ══════════════ HERO ══════════════════════════════════════ */}
+      <div className="relative bg-zinc-950 overflow-hidden">
+        <div className="bg-dot-grid absolute inset-0" />
+        <div className="animate-float pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-orange-500/[0.15] blur-[120px]" />
+        <div className="animate-float-delayed pointer-events-none absolute top-10 right-[5%] w-[350px] h-[350px] rounded-full bg-amber-400/[0.08] blur-[90px]" />
+
+        <nav className="relative z-10 max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/40">
+              <Sparkles className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-white font-bold tracking-tight">LingoSpark</span>
+          </div>
+          <button
+            onClick={scrollToForm}
+            className="hidden sm:flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl transition-colors shadow-lg shadow-orange-500/30"
+          >
+            Try it free <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </nav>
+
+        <div className="relative z-10 max-w-3xl mx-auto px-6 pt-12 pb-28 text-center">
+          <div className="inline-flex items-center gap-2 bg-zinc-900/70 border border-zinc-700/50 backdrop-blur-sm rounded-full px-4 py-1.5 mb-8">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
+            <span className="text-xs text-zinc-400 font-medium">Free · No sign-up required</span>
+          </div>
+
+          <h1 className="text-5xl md:text-[62px] font-extrabold text-white leading-[1.06] tracking-tight mb-5">
+            Your next ESL lesson,
+            <br />
+            <span className="bg-gradient-to-r from-orange-400 via-orange-300 to-amber-300 bg-clip-text text-transparent">
+              ready in seconds.
+            </span>
+          </h1>
+
+          <p className="text-base text-zinc-400 max-w-md mx-auto leading-relaxed mb-10">
+            Enter a topic, choose your settings, and get a complete discussion plan — vocabulary, ice breakers, questions, and role play.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-12">
+            <button
+              onClick={scrollToForm}
+              className="flex items-center gap-2 px-6 py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-xl shadow-orange-500/30 hover:shadow-orange-500/40 transition-all text-sm"
+            >
+              <Sparkles className="w-4 h-4" /> Generate a lesson plan free
+            </button>
+            <a
+              href="#how-it-works"
+              onClick={e => { e.preventDefault(); document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" }); }}
+              className="flex items-center gap-2 px-6 py-3.5 bg-zinc-800/60 hover:bg-zinc-800 text-zinc-300 font-medium rounded-2xl border border-zinc-700/60 transition-all text-sm"
+            >
+              See how it works
+            </a>
+          </div>
+
+          <div className="flex items-center justify-center divide-x divide-zinc-800">
+            {[
+              { val: "< 10s",  lbl: "to generate"    },
+              { val: "5",      lbl: "lesson sections" },
+              { val: "Free",   lbl: "no subscription" },
+            ].map(({ val, lbl }) => (
+              <div key={lbl} className="px-6 md:px-10 first:pl-0 last:pr-0 flex flex-col items-center gap-1">
+                <span className="text-2xl font-extrabold text-white tracking-tight">{val}</span>
+                <span className="text-xs text-zinc-500">{lbl}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════ HOW IT WORKS ══════════════════════════════ */}
+      <div id="how-it-works" className="bg-white py-24 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-16">
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">How it works</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Three steps to a lesson plan
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              {
+                n: "01", title: "Enter your topic",
+                desc: "Type any subject, paste a news article URL, or drop in a reading text. LingoSpark works with anything.",
+                icon: <MessageCircle className="w-5 h-5 text-orange-500" />,
+              },
+              {
+                n: "02", title: "Customize the session",
+                desc: "Choose the CEFR level, duration, session type (group or 1-on-1), and tone of voice.",
+                icon: <Sparkles className="w-5 h-5 text-orange-500" />,
+              },
+              {
+                n: "03", title: "Teach it today",
+                desc: "Get a complete plan in seconds. Share via QR code, copy the link, or print as a PDF handout.",
+                icon: <Users className="w-5 h-5 text-orange-500" />,
+              },
+            ].map(({ n, title, desc, icon }) => (
+              <div key={n} className="relative">
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-4xl font-black text-slate-100 leading-none select-none">{n}</span>
+                  <div className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center">{icon}</div>
+                </div>
+                <h3 className="font-bold text-slate-800 text-lg mb-2">{title}</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════ FEATURES ══════════════════════════════════ */}
+      <div className="bg-slate-50 py-24 px-4 border-y border-slate-100">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-14">
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Everything you need</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+              Built for the classroom
+            </h2>
+          </div>
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-5">
+            {FEATURES.map(({ icon, color, title, desc }) => (
+              <div key={title} className="bg-white rounded-2xl border border-slate-100 p-6 hover:shadow-md hover:border-orange-100 transition-all duration-200">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-4 ${color}`}>{icon}</div>
+                <h3 className="font-bold text-slate-800 text-sm mb-1.5">{title}</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════ EXAMPLE OUTPUT ════════════════════════════ */}
+      <div className="bg-white py-24 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-14">
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Example output</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+              See what gets generated
+            </h2>
+            <p className="text-slate-500 text-sm max-w-md mx-auto">
+              Here's a real example for the topic <span className="font-semibold text-slate-700">"Social Media & Mental Health"</span> at B2 level.
+            </p>
+          </div>
+
+          {/* example preview card */}
+          <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+            {/* header */}
+            <div className="bg-zinc-900 px-6 py-5 flex items-center justify-between">
+              <div>
+                <h3 className="text-white font-extrabold text-xl">{EXAMPLE.topic}</h3>
+                <div className="flex gap-2 mt-2">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{EXAMPLE.level}</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{EXAMPLE.duration}</span>
+                </div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/30">
+                <Sparkles className="w-4 h-4 text-white" />
+              </div>
+            </div>
+
+            <div className="p-6 bg-white space-y-8">
+              {/* vocab */}
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-8 h-8 rounded-xl bg-orange-50 flex items-center justify-center">
+                    <BookOpen className="w-4 h-4 text-orange-500" />
+                  </div>
+                  <span className="font-bold text-slate-800">Key Vocabulary</span>
+                </div>
+                <div className="grid sm:grid-cols-3 gap-3">
+                  {EXAMPLE.vocab.map(v => (
+                    <div key={v.word} className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="font-bold text-orange-500 text-sm">{v.word}</span>
+                        <Volume2 className="w-3.5 h-3.5 text-slate-300" />
+                      </div>
+                      <p className="text-slate-600 text-xs leading-relaxed mb-2">{v.meaning}</p>
+                      <p className="text-slate-400 text-xs italic border-t border-slate-100 pt-2">"{v.example}"</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* questions */}
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center">
+                    <MessageCircle className="w-4 h-4 text-emerald-500" />
+                  </div>
+                  <span className="font-bold text-slate-800">Discussion Questions</span>
+                </div>
+                <div className="space-y-2.5">
+                  {EXAMPLE.questions.map((q, i) => (
+                    <div key={i} className="flex gap-3 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
+                      <span className="shrink-0 w-6 h-6 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 text-xs font-bold flex items-center justify-center">{i + 1}</span>
+                      <p className="text-slate-700 text-sm leading-relaxed">{q}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* role play teaser */}
+              <div className="bg-orange-50/60 border border-orange-100 rounded-2xl p-5 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-xl bg-orange-100 flex items-center justify-center">
+                    <UserRound className="w-4 h-4 text-orange-500" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-slate-700 text-sm">Role Play scenario included</p>
+                    <p className="text-slate-400 text-xs mt-0.5">+ Ice breakers · Idioms · Shareable QR link</p>
+                  </div>
+                </div>
+                <button onClick={scrollToForm} className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-colors">
+                  Generate yours <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════ FORM ══════════════════════════════════════ */}
+      <div ref={formRef} className="bg-slate-50 border-t border-slate-100 py-20 px-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center mb-10">
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Free, no sign-up</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+              Generate your first lesson
+            </h2>
+            <p className="text-slate-500 text-sm">Enter a topic and get a complete lesson plan in under 10 seconds.</p>
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-xl shadow-zinc-900/8 border border-slate-100 overflow-hidden">
+            <div className="h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-400" />
+            <div className="p-7 sm:p-9">
               {errorMsg && (
-                <div className="mb-6 p-4 bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-start text-black text-sm">
-                  <span className="text-xl mr-3">⚠️</span>
-                  <p>{errorMsg}</p>
+                <div className="mb-6 flex items-start gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-600">
+                  <span className="shrink-0 mt-0.5">⚠️</span><p>{errorMsg}</p>
                 </div>
               )}
               <form onSubmit={handleGenerate} className="space-y-6">
-                <div className="space-y-4">
-                  <div className="flex border-2 border-black">
-                    <button
-                      type="button"
-                      onClick={() => setSourceType('topic')}
-                      className={`flex-1 py-2 text-sm font-black uppercase tracking-tighter transition-all duration-100 border-r-2 border-black ${sourceType === 'topic' ? 'bg-[#FFDE59] text-black' : 'bg-white text-black hover:bg-[#FFDE59]'}`}
-                    >
-                      Topic
+                <div className="flex bg-slate-100 rounded-2xl p-1 gap-1">
+                  {SOURCE_TABS.map(({ id, label }) => (
+                    <button key={id} type="button" onClick={() => setSourceType(id)}
+                      className={`flex-1 py-2 text-sm font-medium rounded-xl transition-all duration-150 ${sourceType === id ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+                      {label}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setSourceType('url')}
-                      className={`flex-1 py-2 text-sm font-black uppercase tracking-tighter transition-all duration-100 border-r-2 border-black ${sourceType === 'url' ? 'bg-[#FFDE59] text-black' : 'bg-white text-black hover:bg-[#FFDE59]'}`}
-                    >
-                      News Link
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSourceType('text')}
-                      className={`flex-1 py-2 text-sm font-black uppercase tracking-tighter transition-all duration-100 ${sourceType === 'text' ? 'bg-[#FFDE59] text-black' : 'bg-white text-black hover:bg-[#FFDE59]'}`}
-                    >
-                      Paste Text
-                    </button>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <label htmlFor="topic" className="block text-sm font-black uppercase tracking-tighter text-black">
-                      {sourceType === 'topic' && 'What would you like to discuss?'}
-                      {sourceType === 'url' && 'Paste an article URL'}
-                      {sourceType === 'text' && 'Paste your text here'}
-                    </label>
-                    {sourceType === 'text' ? (
-                      <textarea
-                        id="topic"
-                        placeholder="Paste article, text, or transcript..."
-                        value={topic}
-                        onChange={(e) => setTopic(e.target.value)}
-                        required
-                        rows={4}
-                        className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 resize-none"
-                      />
-                    ) : (
-                      <input
-                        id="topic"
-                        type={sourceType === 'url' ? 'url' : 'text'}
-                        placeholder={sourceType === 'topic' ? 'e.g., Artificial Intelligence, Climate Change' : 'https://...'}
-                        value={topic}
-                        onChange={(e) => setTopic(e.target.value)}
-                        required
-                        className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100"
-                      />
-                    )}
-                  </div>
+                  ))}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <label htmlFor="sessionType" className="block text-sm font-black uppercase tracking-tighter text-black">
-                      Session Type
-                    </label>
-                    <select
-                      id="sessionType"
-                      value={sessionType}
-                      onChange={(e) => setSessionType(e.target.value)}
-                      className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 appearance-none cursor-pointer"
-                    >
-                      <option value="Group Discussion">Group Discussion</option>
-                      <option value="1-on-1 Tutoring">1-on-1 Tutoring</option>
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="level" className="block text-sm font-black uppercase tracking-tighter text-black">
-                      Level
-                    </label>
-                    <select
-                      id="level"
-                      value={level}
-                      onChange={(e) => setLevel(e.target.value)}
-                      className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 appearance-none cursor-pointer"
-                    >
-                      <option value="CEFR A1 Beginner">CEFR A1 Beginner</option>
-                      <option value="CEFR A2 Beginner">CEFR A2 Beginner</option>
-                      <option value="CEFR B1 Intermediate">CEFR B1 Intermediate</option>
-                      <option value="CEFR B2 Upper Intermediate">CEFR B2 Upper Intermediate</option>
-                      <option value="CEFR C1 Advanced">CEFR C1 Advanced</option>
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="duration" className="block text-sm font-black uppercase tracking-tighter text-black">
-                      Duration
-                    </label>
-                    <select
-                      id="duration"
-                      value={duration}
-                      onChange={(e) => setDuration(e.target.value)}
-                      className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 appearance-none cursor-pointer"
-                    >
-                      <option value="60 mins">60 mins</option>
-                      <option value="90 mins">90 mins</option>
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="tone" className="block text-sm font-black uppercase tracking-tighter text-black">
-                      Tone of Voice
-                    </label>
-                    <select
-                      id="tone"
-                      value={tone}
-                      onChange={(e) => setTone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 appearance-none cursor-pointer"
-                    >
-                      <option value="Standard">Standard</option>
-                      <option value="Humorous">Humorous</option>
-                      <option value="Business/Corporate">Business/Corporate</option>
-                      <option value="Academic">Academic</option>
-                    </select>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isGenerating || !topic}
-                  className="w-full py-4 px-6 bg-[#FF5733] text-white text-xl font-black uppercase tracking-tighter border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[6px] hover:translate-y-[6px] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-100 flex items-center justify-center group cursor-pointer"
-                >
-                  {isGenerating ? (
-                    <span className="flex items-center">
-                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      {LOADING_MESSAGES[loadingStep]}
-                    </span>
+                <div className="space-y-1.5">
+                  <label htmlFor="topic" className="block text-sm font-semibold text-slate-700">
+                    {sourceType === "topic" && "What topic would you like to discuss?"}
+                    {sourceType === "url"   && "Paste a news article URL"}
+                    {sourceType === "text"  && "Paste your reading text"}
+                  </label>
+                  {sourceType === "text" ? (
+                    <textarea id="topic" required rows={4} value={topic} onChange={e => setTopic(e.target.value)}
+                      placeholder="Paste an article, transcript, or any reading text…"
+                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all resize-none" />
                   ) : (
-                    <span className="flex items-center">
-                      Generate Material
-                      <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
-                    </span>
+                    <input id="topic" required type={sourceType === "url" ? "url" : "text"} value={topic}
+                      onChange={e => setTopic(e.target.value)}
+                      placeholder={sourceType === "topic" ? "e.g., Social Media, Climate Change, AI in Education…" : "https://…"}
+                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all" />
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 h-px bg-slate-100" />
+                  <span className="text-xs text-slate-400 font-medium">Session settings</span>
+                  <div className="flex-1 h-px bg-slate-100" />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {([
+                    { id: "sessionType", label: "Session",  value: sessionType, set: setSessionType, opts: ["Group Discussion","1-on-1 Tutoring"] },
+                    { id: "level",       label: "Level",    value: level,        set: setLevel,       opts: ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] },
+                    { id: "duration",    label: "Duration", value: duration,     set: setDuration,    opts: ["60 mins","90 mins"] },
+                    { id: "tone",        label: "Tone",     value: tone,         set: setTone,        opts: ["Standard","Humorous","Business/Corporate","Academic"] },
+                  ] as const).map(({ id, label, value, set, opts }) => (
+                    <div key={id} className="space-y-1.5">
+                      <label htmlFor={id} className="block text-[11px] font-bold uppercase tracking-widest text-slate-400">{label}</label>
+                      <div className="relative">
+                        <select id={id} value={value} onChange={e => (set as (v: string) => void)(e.target.value)}
+                          className="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all appearance-none cursor-pointer">
+                          {opts.map(o => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <button type="submit" disabled={isGenerating || !topic}
+                  className={`w-full py-4 px-6 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-sm font-bold rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2.5 group cursor-pointer ${!isGenerating && topic ? "cta-glow" : ""}`}>
+                  {isGenerating ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      <div className="flex flex-col items-center gap-1 w-full">
+                        <span className="text-sm">{LOADING_STEPS[loadingStep].msg}</span>
+                        <div className="w-full max-w-[200px] h-1 bg-orange-400/30 rounded-full overflow-hidden">
+                          <div className="h-full bg-white/70 rounded-full transition-all duration-700" style={{ width: `${LOADING_STEPS[loadingStep].pct}%` }} />
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4 shrink-0" />
+                      Generate Lesson Plan
+                      <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                    </>
                   )}
                 </button>
               </form>
             </div>
-
-            {history.length > 0 && (
-              <div className="max-w-2xl mx-auto mt-4">
-                <h3 className="text-sm font-black uppercase tracking-tighter text-black mb-4 px-2">Recent Materials</h3>
-                <div className="space-y-3">
-                  {history.map((item, idx) => (
-                    <button
-                      key={item.id || idx}
-                      onClick={() => {
-                        setTopic(item.topic);
-                        setLevel(item.level);
-                        setDuration(item.duration);
-                        setSessionType(item.sessionType || "Group Discussion");
-                        setTone(item.tone || "Standard");
-                        setGeneratedMaterial(item);
-                      }}
-                      className="w-full text-left bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] p-4 transition-all duration-100 flex justify-between items-center group"
-                    >
-                      <div>
-                        <div className="font-black uppercase tracking-tighter text-black">{item.topic}</div>
-                        <div className="text-xs font-bold text-black/60 mt-1">{item.level} • {item.duration}</div>
-                      </div>
-                      <div className="bg-[#FFDE59] border-2 border-black p-2">
-                        <ArrowRight className="w-4 h-4 text-black" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500 print:space-y-0">
-            {/* Share Tools */}
-            <div className="max-w-2xl mx-auto bg-white border-4 border-black rounded-xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-8 text-center print:hidden">
-              <div className="w-16 h-16 bg-[#FFDE59] border-4 border-black flex items-center justify-center mx-auto mb-6">
-                <Check className="w-8 h-8 text-black" />
-              </div>
-              <h2 className="text-2xl font-black uppercase tracking-tighter text-black mb-2">Material Ready!</h2>
-              <p className="text-black/70 mb-8">
-                Scan the QR code or copy the link below to share with your members.
-              </p>
-
-              {shortLink ? (
-                <div className="bg-white p-4 inline-block border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-8">
-                  <QRCodeSVG value={shortLink} size={220} />
-                </div>
-              ) : (
-                <div className="bg-[#FFDE59] text-black p-4 inline-block border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-8 max-w-xs text-sm font-bold">
-                  ⚠️ QR Code unavailable (Material not saved to database).
-                </div>
-              )}
-
-              <div className="flex items-center max-w-sm mx-auto bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden mb-8">
-                <div className="px-4 text-black/50">
-                  <LinkIcon className="w-5 h-5" />
-                </div>
-                <input
-                  type="text"
-                  readOnly
-                  value={shortLink || shareableLink}
-                  className="w-full py-3 bg-transparent text-sm text-black outline-none font-bold"
-                />
-                <button
-                  onClick={copyToClipboard}
-                  className="px-4 py-3 bg-[#FFDE59] text-black font-black uppercase tracking-tighter hover:bg-[#00D1FF] transition-colors flex items-center border-l-2 border-black"
-                >
-                  {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
-                  {copied ? "Copied" : "Copy"}
-                </button>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
-                <button
-                  onClick={copyDocumentToClipboard}
-                  className="px-6 py-3 bg-[#00D1FF] text-black font-black uppercase tracking-tighter border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-100 flex items-center print:hidden"
-                >
-                  {isDocCopied ? <Check className="w-5 h-5 mr-2" /> : <FileText className="w-5 h-5 mr-2" />}
-                  {isDocCopied ? "Copied!" : "Copy as Text"}
-                </button>
-
-                <button
-                  onClick={() => window.print()}
-                  className="px-6 py-3 bg-white text-black font-black uppercase tracking-tighter border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-100 flex items-center print:hidden"
-                >
-                  <Printer className="w-5 h-5 mr-2" />
-                  Print / PDF
-                </button>
-
-                <button
-                  onClick={() => {
-                    setGeneratedMaterial(null);
-                    setTopic("");
-                  }}
-                  className="px-6 py-3 text-sm font-black uppercase tracking-tighter text-black underline underline-offset-4 hover:text-black/60 transition-colors"
-                >
-                  Create another material
-                </button>
-              </div>
-            </div>
-
-            {/* Live Preview Section */}
-            <div className="max-w-3xl mx-auto pt-8 print:max-w-none print:w-full print:pt-0">
-              <div className="flex items-center gap-3 mb-6 px-4 print:hidden">
-                <Eye className="w-6 h-6 text-indigo-500" />
-                <h3 className="text-2xl font-black uppercase tracking-tighter text-black">
-                  Live Preview <span className="text-black/50 text-lg font-bold ml-2">(What your members will see)</span>
-                </h3>
-              </div>
-              <div className="p-2 sm:p-8 rounded-[2rem] bg-slate-100 dark:bg-slate-900/50 border-4 border-dashed border-slate-200 dark:border-slate-800 print:w-full print:max-w-none print:overflow-visible print:border-none print:shadow-none print:m-0 print:p-0 print:bg-transparent print:rounded-none">
-                <MaterialPreview
-                  topic={generatedMaterial.topic || topic}
-                  level={generatedMaterial.level || level}
-                  duration={generatedMaterial.duration || duration}
-                  content={generatedMaterial.content}
-                />
-              </div>
-            </div>
-
           </div>
-        )}
+
+          {history.length > 0 && (
+            <div className="mt-8">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3 px-1">Recent lessons</p>
+              <div className="space-y-2">
+                {history.map((item, idx) => (
+                  <button key={item.id || idx}
+                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setGeneratedMaterial(item); }}
+                    className="w-full text-left bg-white border border-slate-200 rounded-2xl hover:border-orange-300 hover:shadow-md hover:shadow-orange-500/5 p-4 transition-all duration-200 flex justify-between items-center group">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-700 text-sm truncate">{item.topic}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">{item.level} · {item.duration}</p>
+                    </div>
+                    <div className="shrink-0 w-7 h-7 ml-3 rounded-xl bg-slate-50 group-hover:bg-orange-50 flex items-center justify-center transition-colors">
+                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-orange-500 transition-colors" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-    </main>
+
+      {/* ══════════════ FOOTER ════════════════════════════════════ */}
+      <footer className="bg-zinc-950 border-t border-zinc-900 py-10 px-4">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center">
+              <Sparkles className="w-3.5 h-3.5 text-white" />
+            </div>
+            <span className="text-white font-bold text-sm tracking-tight">LingoSpark</span>
+            <span className="text-zinc-600 text-sm">— AI ESL Lesson Planner</span>
+          </div>
+          <div className="flex items-center gap-6 text-xs text-zinc-600">
+            <span>Free to use</span>
+            <span>·</span>
+            <span>No sign-up</span>
+            <span>·</span>
+            <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-orange-500" /> Powered by Gemini AI</span>
+          </div>
+        </div>
+      </footer>
+
+    </div>
   );
 }
-
 
 async function compressToEncodedURIComponent(str: string): Promise<string> {
   try {
     const stream = new Blob([str]).stream().pipeThrough(new CompressionStream("deflate-raw"));
-    const buffer = await new Response(stream).arrayBuffer();
-    let binary = '';
-    const bytes = new Uint8Array(buffer);
-    for (let i = 0; i < bytes.byteLength; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  } catch (e) {
-    // Fallback if CompressionStream fails
-    return btoa(encodeURIComponent(str));
-  }
+    const buf = await new Response(stream).arrayBuffer();
+    let bin = ""; new Uint8Array(buf).forEach(b => (bin += String.fromCharCode(b)));
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  } catch { return btoa(encodeURIComponent(str)); }
 }
 
-async function decompressFromEncodedURIComponent(encodedStr: string): Promise<string> {
+async function decompressFromEncodedURIComponent(enc: string): Promise<string> {
   try {
-    // If it looks like old format or simple base64
-    if (!encodedStr.includes('-') && !encodedStr.includes('_') && encodedStr.includes('%')) {
-      return decodeURIComponent(atob(encodedStr));
-    }
-    let base64 = encodedStr.replace(/-/g, '+').replace(/_/g, '/');
-    while (base64.length % 4) {
-      base64 += '=';
-    }
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
+    if (!enc.includes("-") && !enc.includes("_") && enc.includes("%")) return decodeURIComponent(atob(enc));
+    let b64 = enc.replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
     return await new Response(stream).text();
-  } catch (e) {
-    // Fallback attempt
-    return decodeURIComponent(atob(encodedStr));
-  }
+  } catch { return decodeURIComponent(atob(enc)); }
 }
