@@ -213,14 +213,7 @@ export default function Home() {
       <div className="w-full max-w-4xl mx-auto print:max-w-none print:w-full">
         <div className="text-center mb-10 print:hidden">
           <div className="flex items-center justify-center mb-4">
-            <Image
-              src="/logo.png"
-              alt="LingoSpark"
-              width={240}
-              height={60}
-              className="h-10 w-auto md:h-12 object-contain"
-              priority
-            />
+            <Image src="/logo.png" alt="LingoSpark" width={180} height={50} className="h-10 w-auto object-contain" priority />
           </div>
           <p className="text-lg text-slate-600 dark:text-slate-400">
             Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.
