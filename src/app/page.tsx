@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { Sparkles, Copy, Check, Link as LinkIcon, ArrowRight, Eye, Download, FileText, Printer, Loader2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
@@ -211,14 +212,18 @@ export default function Home() {
     <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-slate-950 dark:to-slate-900 py-16 px-4 print:bg-white print:bg-none print:py-0 print:px-0">
       <div className="w-full max-w-4xl mx-auto print:max-w-none print:w-full">
         <div className="text-center mb-10 print:hidden">
-          <div className="inline-flex items-center justify-center p-3 mb-4 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
-            <Sparkles className="w-8 h-8" />
+          <div className="flex items-center justify-center mb-4">
+            <Image
+              src="/logo.png"
+              alt="LingoSpark"
+              width={240}
+              height={60}
+              className="h-10 w-auto md:h-12 object-contain"
+              priority
+            />
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-2">
-            Text2Talk
-          </h1>
           <p className="text-lg text-slate-600 dark:text-slate-400">
-            Instantly generate engaging English Club discussion materials.
+            Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.
           </p>
         </div>
 

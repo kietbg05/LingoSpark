@@ -6,8 +6,13 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Text2Talk | AI Discussion Material Generator",
-  description: "Frictionless AI-powered discussion material generation for English Clubs.",
+  title: "LingoSpark | AI ESL Lesson Planner",
+  description: "Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.",
+  icons: {
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
+  },
 };
 
 export default function RootLayout({
