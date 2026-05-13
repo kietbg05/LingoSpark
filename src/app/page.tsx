@@ -211,20 +211,23 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-slate-950 dark:to-slate-900 py-16 px-4 print:bg-white print:bg-none print:py-0 print:px-0">
       <div className="w-full max-w-4xl mx-auto print:max-w-none print:w-full">
-        <div className="text-center mb-0 leading-none print:hidden">
+        <div className="text-center print:hidden">
           <Image
             src="/logo.png"
             alt="LingoSpark - AI ESL Lesson Planner"
             width={1448}
             height={1086}
-            className="block w-full max-w-[96%] md:max-w-2xl h-auto mx-auto pt-8 md:pt-12 object-contain"
+            className="block w-full max-w-[80%] md:max-w-md h-auto mx-auto pt-8 mb-4 object-contain"
             priority
           />
+          <p className="text-center text-sm md:text-base text-slate-500 max-w-sm md:max-w-md mx-auto mb-6 px-4">
+            Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.
+          </p>
         </div>
 
         {!generatedMaterial ? (
           <>
-            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 mt-[-10px] md:mt-[-120px]">
+            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 mt-4">
               {errorMsg && (
                 <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 flex items-start text-red-600 dark:text-red-400 text-sm animate-in fade-in slide-in-from-top-2">
                   <span className="text-xl mr-3">⚠️</span>
@@ -404,7 +407,7 @@ export default function Home() {
         ) : (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500 print:space-y-0">
             {/* Share Tools */}
-            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 text-center print:hidden mt-[-10px] md:mt-[-120px]">
+            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 text-center print:hidden mt-4">
               <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Check className="w-8 h-8" />
               </div>
