@@ -1,7 +1,8 @@
 {
-  "name": "text2talk",
+  "name": "lingospark",
   "version": "0.1.0",
   "private": true,
+  "description": "Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

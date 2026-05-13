@@ -13,6 +13,18 @@ export const metadata: Metadata = {
     shortcut: "/icon.png?v=2",
     apple: "/icon.png?v=2",
   },
+  openGraph: {
+    title: "LingoSpark | AI ESL Lesson Planner",
+    description: "Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.",
+    siteName: "LingoSpark",
+    images: ["/logo.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LingoSpark | AI ESL Lesson Planner",
+    description: "Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.",
+    images: ["/logo.png"],
+  },
 };
 
 export default function RootLayout({
