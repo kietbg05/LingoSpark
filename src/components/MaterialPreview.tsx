@@ -186,6 +186,18 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
 
       <div className="space-y-10">
 
+        {/* ── Intro ───────────────────────────────────────── */}
+        {content.intro && (
+          <section>
+            <p
+              className="text-slate-600 leading-relaxed text-base outline-none hover:bg-slate-50 rounded px-1 -ml-1 transition-colors"
+              contentEditable suppressContentEditableWarning
+            >
+              {content.intro}
+            </p>
+          </section>
+        )}
+
         {/* ── Ice Breakers ─────────────────────────────────── */}
         {content.ice_breakers?.length > 0 && (
           <section>
