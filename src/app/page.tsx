@@ -211,7 +211,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-blue-50/50 to-white dark:from-slate-950 dark:to-slate-900 pt-8 md:pt-12 pb-16 px-4 print:bg-white print:bg-none print:py-0 print:px-0">
       <div className="w-full max-w-4xl mx-auto print:max-w-none print:w-full">
-        <div className="text-center space-y-2 mb-4 print:hidden">
+        <div className="text-center space-y-0 mb-4 print:hidden">
           <Image
             src="/logo.png?v=3"
             alt="LingoSpark - AI ESL Lesson Planner"
@@ -220,7 +220,7 @@ export default function Home() {
             className="block w-full max-w-[80%] md:max-w-md h-auto mx-auto object-contain"
             priority
           />
-          <p className="text-sm font-medium text-slate-500 max-w-md mx-auto px-4">
+          <p className="text-sm font-medium text-slate-500 max-w-md mx-auto px-4 mt-[-8px] md:mt-[-12px] leading-tight">
             Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.
           </p>
         </div>
