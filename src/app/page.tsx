@@ -200,19 +200,17 @@ export default function Home() {
 
   if (isDecoding) {
     return (
-      <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-b from-blue-50 to-white dark:from-slate-950 dark:to-slate-900">
-        <Sparkles className="w-12 h-12 text-blue-500 animate-pulse mb-6" />
-        <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-200 mb-2">Unpacking Shared Material...</h2>
-        <p className="text-slate-500 dark:text-slate-400">Please wait a moment</p>
+      <main className="min-h-screen flex flex-col items-center justify-center bg-[#FFDE59]">
+        <Sparkles className="w-12 h-12 text-black animate-pulse mb-6" />
+        <h2 className="text-2xl font-black uppercase tracking-tighter text-black mb-2">Unpacking Shared Material...</h2>
+        <p className="text-black/70">Please wait a moment</p>
       </main>
     );
   }
 
   return (
-    <main className="relative min-h-screen bg-[radial-gradient(at_top_left,_var(--tw-gradient-stops))] from-blue-50 via-white to-indigo-50/40 dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 pt-8 md:pt-12 pb-16 px-4 print:bg-white print:bg-none print:py-0 print:px-0 overflow-hidden">
-      {/* Decorative glow blob */}
-      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-blue-400/20 blur-[100px] z-0 print:hidden" />
-      <div className="relative z-10 w-full max-w-4xl mx-auto print:max-w-none print:w-full">
+    <main className="min-h-screen bg-[#FFDE59] pt-8 md:pt-12 pb-16 px-4 print:bg-white print:py-0 print:px-0">
+      <div className="w-full max-w-4xl mx-auto print:max-w-none print:w-full">
         <div className="text-center space-y-0 mb-4 print:hidden">
           <Image
             src="/logo.png?v=3"
@@ -222,48 +220,48 @@ export default function Home() {
             className="block w-full max-w-[80%] md:max-w-md h-auto mx-auto object-contain"
             priority
           />
-          <p className="text-xl md:text-3xl font-extrabold bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500 bg-clip-text text-transparent max-w-2xl mx-auto px-4 mt-[-10px] md:mt-[-15px] leading-tight animate-in fade-in slide-in-from-top-4 duration-1000">
-            Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.
+          <p className="text-2xl md:text-4xl font-black uppercase tracking-tighter text-black max-w-2xl mx-auto px-4 mt-[-10px] md:mt-[-15px] leading-tight">
+            <span className="bg-[#00D1FF] px-4 py-2 border-2 border-black inline-block">Instantly generate</span> ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.
           </p>
         </div>
 
         {!generatedMaterial ? (
           <>
-            <div className="max-w-2xl mx-auto bg-white/70 dark:bg-slate-800/80 backdrop-blur-xl rounded-[2rem] shadow-[0_20px_50px_rgba(8,_112,_184,_0.07)] border border-white/40 dark:border-slate-700 p-8">
+            <div className="max-w-2xl mx-auto bg-white border-4 border-black rounded-xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-8">
               {errorMsg && (
-                <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 flex items-start text-red-600 dark:text-red-400 text-sm animate-in fade-in slide-in-from-top-2">
+                <div className="mb-6 p-4 bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-start text-black text-sm">
                   <span className="text-xl mr-3">⚠️</span>
                   <p>{errorMsg}</p>
                 </div>
               )}
               <form onSubmit={handleGenerate} className="space-y-6">
                 <div className="space-y-4">
-                  <div className="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+                  <div className="flex border-2 border-black">
                     <button
                       type="button"
                       onClick={() => setSourceType('topic')}
-                      className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${sourceType === 'topic' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+                      className={`flex-1 py-2 text-sm font-black uppercase tracking-tighter transition-all duration-100 border-r-2 border-black ${sourceType === 'topic' ? 'bg-[#FFDE59] text-black' : 'bg-white text-black hover:bg-[#FFDE59]'}`}
                     >
                       Topic
                     </button>
                     <button
                       type="button"
                       onClick={() => setSourceType('url')}
-                      className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${sourceType === 'url' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+                      className={`flex-1 py-2 text-sm font-black uppercase tracking-tighter transition-all duration-100 border-r-2 border-black ${sourceType === 'url' ? 'bg-[#FFDE59] text-black' : 'bg-white text-black hover:bg-[#FFDE59]'}`}
                     >
                       News Link
                     </button>
                     <button
                       type="button"
                       onClick={() => setSourceType('text')}
-                      className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${sourceType === 'text' ? 'bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`}
+                      className={`flex-1 py-2 text-sm font-black uppercase tracking-tighter transition-all duration-100 ${sourceType === 'text' ? 'bg-[#FFDE59] text-black' : 'bg-white text-black hover:bg-[#FFDE59]'}`}
                     >
                       Paste Text
                     </button>
                   </div>
                   
                   <div className="space-y-2">
-                    <label htmlFor="topic" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    <label htmlFor="topic" className="block text-sm font-black uppercase tracking-tighter text-black">
                       {sourceType === 'topic' && 'What would you like to discuss?'}
                       {sourceType === 'url' && 'Paste an article URL'}
                       {sourceType === 'text' && 'Paste your text here'}
@@ -276,7 +274,7 @@ export default function Home() {
                         onChange={(e) => setTopic(e.target.value)}
                         required
                         rows={4}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none resize-none"
+                        className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 resize-none"
                       />
                     ) : (
                       <input
@@ -286,7 +284,7 @@ export default function Home() {
                         value={topic}
                         onChange={(e) => setTopic(e.target.value)}
                         required
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none"
+                        className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100"
                       />
                     )}
                   </div>
@@ -294,28 +292,28 @@ export default function Home() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label htmlFor="sessionType" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    <label htmlFor="sessionType" className="block text-sm font-black uppercase tracking-tighter text-black">
                       Session Type
                     </label>
                     <select
                       id="sessionType"
                       value={sessionType}
                       onChange={(e) => setSessionType(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none appearance-none cursor-pointer"
+                      className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 appearance-none cursor-pointer"
                     >
                       <option value="Group Discussion">Group Discussion</option>
                       <option value="1-on-1 Tutoring">1-on-1 Tutoring</option>
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="level" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    <label htmlFor="level" className="block text-sm font-black uppercase tracking-tighter text-black">
                       Level
                     </label>
                     <select
                       id="level"
                       value={level}
                       onChange={(e) => setLevel(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none appearance-none cursor-pointer"
+                      className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 appearance-none cursor-pointer"
                     >
                       <option value="CEFR A1 Beginner">CEFR A1 Beginner</option>
                       <option value="CEFR A2 Beginner">CEFR A2 Beginner</option>
@@ -325,28 +323,28 @@ export default function Home() {
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="duration" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    <label htmlFor="duration" className="block text-sm font-black uppercase tracking-tighter text-black">
                       Duration
                     </label>
                     <select
                       id="duration"
                       value={duration}
                       onChange={(e) => setDuration(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none appearance-none cursor-pointer"
+                      className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 appearance-none cursor-pointer"
                     >
                       <option value="60 mins">60 mins</option>
                       <option value="90 mins">90 mins</option>
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="tone" className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                    <label htmlFor="tone" className="block text-sm font-black uppercase tracking-tighter text-black">
                       Tone of Voice
                     </label>
                     <select
                       id="tone"
                       value={tone}
                       onChange={(e) => setTone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none appearance-none cursor-pointer"
+                      className="w-full px-4 py-3 rounded-none border-2 border-black bg-white text-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus:shadow-none focus:translate-x-[2px] focus:translate-y-[2px] focus:ring-0 focus:outline-none transition-all duration-100 appearance-none cursor-pointer"
                     >
                       <option value="Standard">Standard</option>
                       <option value="Humorous">Humorous</option>
@@ -359,7 +357,7 @@ export default function Home() {
                 <button
                   type="submit"
                   disabled={isGenerating || !topic}
-                  className="w-full py-4 px-6 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-lg transition-all shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center group"
+                  className="w-full py-4 px-6 bg-[#FF5733] text-white text-xl font-black uppercase tracking-tighter border-4 border-black shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[6px] hover:translate-y-[6px] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-100 flex items-center justify-center group cursor-pointer"
                 >
                   {isGenerating ? (
                     <span className="flex items-center">
@@ -378,7 +376,7 @@ export default function Home() {
 
             {history.length > 0 && (
               <div className="max-w-2xl mx-auto mt-4">
-                <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4 px-2">Recent Materials</h3>
+                <h3 className="text-sm font-black uppercase tracking-tighter text-black mb-4 px-2">Recent Materials</h3>
                 <div className="space-y-3">
                   {history.map((item, idx) => (
                     <button
@@ -391,14 +389,14 @@ export default function Home() {
                         setTone(item.tone || "Standard");
                         setGeneratedMaterial(item);
                       }}
-                      className="w-full text-left bg-white/70 dark:bg-slate-800/80 backdrop-blur-sm p-4 rounded-2xl shadow-sm border border-white/40 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md hover:-translate-y-0.5 transition-all flex justify-between items-center group"
+                      className="w-full text-left bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] p-4 transition-all duration-100 flex justify-between items-center group"
                     >
                       <div>
-                        <div className="font-semibold text-slate-800 dark:text-slate-200">{item.topic}</div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">{item.level} • {item.duration}</div>
+                        <div className="font-black uppercase tracking-tighter text-black">{item.topic}</div>
+                        <div className="text-xs font-bold text-black/60 mt-1">{item.level} • {item.duration}</div>
                       </div>
-                      <div className="bg-slate-50 dark:bg-slate-900 p-2 rounded-full group-hover:bg-blue-50 dark:group-hover:bg-blue-900/50 transition-colors">
-                        <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
+                      <div className="bg-[#FFDE59] border-2 border-black p-2">
+                        <ArrowRight className="w-4 h-4 text-black" />
                       </div>
                     </button>
                   ))}
@@ -409,38 +407,38 @@ export default function Home() {
         ) : (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500 print:space-y-0">
             {/* Share Tools */}
-            <div className="max-w-2xl mx-auto bg-white/70 dark:bg-slate-800/80 backdrop-blur-xl rounded-[2rem] shadow-[0_20px_50px_rgba(8,_112,_184,_0.07)] border border-white/40 dark:border-slate-700 p-8 text-center print:hidden">
-              <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Check className="w-8 h-8" />
+            <div className="max-w-2xl mx-auto bg-white border-4 border-black rounded-xl shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] p-8 text-center print:hidden">
+              <div className="w-16 h-16 bg-[#FFDE59] border-4 border-black flex items-center justify-center mx-auto mb-6">
+                <Check className="w-8 h-8 text-black" />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Material Ready!</h2>
-              <p className="text-slate-600 dark:text-slate-400 mb-8">
+              <h2 className="text-2xl font-black uppercase tracking-tighter text-black mb-2">Material Ready!</h2>
+              <p className="text-black/70 mb-8">
                 Scan the QR code or copy the link below to share with your members.
               </p>
 
               {shortLink ? (
-                <div className="bg-white p-4 inline-block rounded-2xl shadow-sm border border-slate-100 mb-8">
+                <div className="bg-white p-4 inline-block border-4 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-8">
                   <QRCodeSVG value={shortLink} size={220} />
                 </div>
               ) : (
-                <div className="bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 p-4 inline-block rounded-2xl shadow-sm border border-amber-200 dark:border-amber-800 mb-8 max-w-xs text-sm">
+                <div className="bg-[#FFDE59] text-black p-4 inline-block border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] mb-8 max-w-xs text-sm font-bold">
                   ⚠️ QR Code unavailable (Material not saved to database).
                 </div>
               )}
 
-              <div className="flex items-center max-w-sm mx-auto bg-slate-50 dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden mb-8">
-                <div className="px-4 text-slate-400">
+              <div className="flex items-center max-w-sm mx-auto bg-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] overflow-hidden mb-8">
+                <div className="px-4 text-black/50">
                   <LinkIcon className="w-5 h-5" />
                 </div>
                 <input
                   type="text"
                   readOnly
                   value={shortLink || shareableLink}
-                  className="w-full py-3 bg-transparent text-sm text-slate-700 dark:text-slate-300 outline-none"
+                  className="w-full py-3 bg-transparent text-sm text-black outline-none font-bold"
                 />
                 <button
                   onClick={copyToClipboard}
-                  className="px-4 py-3 bg-blue-50 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 font-medium hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors flex items-center border-l border-slate-200 dark:border-slate-700"
+                  className="px-4 py-3 bg-[#FFDE59] text-black font-black uppercase tracking-tighter hover:bg-[#00D1FF] transition-colors flex items-center border-l-2 border-black"
                 >
                   {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
                   {copied ? "Copied" : "Copy"}
@@ -450,7 +448,7 @@ export default function Home() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
                 <button
                   onClick={copyDocumentToClipboard}
-                  className="px-6 py-3 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-medium rounded-xl transition-colors flex items-center shadow-sm print:hidden"
+                  className="px-6 py-3 bg-[#00D1FF] text-black font-black uppercase tracking-tighter border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-100 flex items-center print:hidden"
                 >
                   {isDocCopied ? <Check className="w-5 h-5 mr-2" /> : <FileText className="w-5 h-5 mr-2" />}
                   {isDocCopied ? "Copied!" : "Copy as Text"}
@@ -458,7 +456,7 @@ export default function Home() {
 
                 <button
                   onClick={() => window.print()}
-                  className="px-6 py-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 font-medium rounded-xl transition-colors flex items-center shadow-sm print:hidden"
+                  className="px-6 py-3 bg-white text-black font-black uppercase tracking-tighter border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all duration-100 flex items-center print:hidden"
                 >
                   <Printer className="w-5 h-5 mr-2" />
                   Print / PDF
@@ -469,7 +467,7 @@ export default function Home() {
                     setGeneratedMaterial(null);
                     setTopic("");
                   }}
-                  className="px-6 py-3 text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline underline-offset-4"
+                  className="px-6 py-3 text-sm font-black uppercase tracking-tighter text-black underline underline-offset-4 hover:text-black/60 transition-colors"
                 >
                   Create another material
                 </button>
@@ -480,8 +478,8 @@ export default function Home() {
             <div className="max-w-3xl mx-auto pt-8 print:max-w-none print:w-full print:pt-0">
               <div className="flex items-center gap-3 mb-6 px-4 print:hidden">
                 <Eye className="w-6 h-6 text-indigo-500" />
-                <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
-                  Live Preview <span className="text-slate-500 text-lg font-normal ml-2">(What your members will see)</span>
+                <h3 className="text-2xl font-black uppercase tracking-tighter text-black">
+                  Live Preview <span className="text-black/50 text-lg font-bold ml-2">(What your members will see)</span>
                 </h3>
               </div>
               <div className="p-2 sm:p-8 rounded-[2rem] bg-slate-100 dark:bg-slate-900/50 border-4 border-dashed border-slate-200 dark:border-slate-800 print:w-full print:max-w-none print:overflow-visible print:border-none print:shadow-none print:m-0 print:p-0 print:bg-transparent print:rounded-none">
