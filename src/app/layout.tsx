@@ -9,9 +9,9 @@ export const metadata: Metadata = {
   title: "LingoSpark | AI ESL Lesson Planner",
   description: "Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.",
   icons: {
-    icon: "/icon.png",
-    shortcut: "/icon.png",
-    apple: "/icon.png",
+    icon: "/icon.png?v=2",
+    shortcut: "/icon.png?v=2",
+    apple: "/icon.png?v=2",
   },
 };
 
