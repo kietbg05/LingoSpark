@@ -209,8 +209,10 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-blue-50/50 to-white dark:from-slate-950 dark:to-slate-900 pt-8 md:pt-12 pb-16 px-4 print:bg-white print:bg-none print:py-0 print:px-0">
-      <div className="w-full max-w-4xl mx-auto print:max-w-none print:w-full">
+    <main className="relative min-h-screen bg-[radial-gradient(at_top_left,_var(--tw-gradient-stops))] from-blue-50 via-white to-indigo-50/40 dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 pt-8 md:pt-12 pb-16 px-4 print:bg-white print:bg-none print:py-0 print:px-0 overflow-hidden">
+      {/* Decorative glow blob */}
+      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-blue-400/20 blur-[100px] z-0 print:hidden" />
+      <div className="relative z-10 w-full max-w-4xl mx-auto print:max-w-none print:w-full">
         <div className="text-center space-y-0 mb-4 print:hidden">
           <Image
             src="/logo.png?v=3"
@@ -220,14 +222,14 @@ export default function Home() {
             className="block w-full max-w-[80%] md:max-w-md h-auto mx-auto object-contain"
             priority
           />
-          <p className="text-xl md:text-2xl font-extrabold bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-500 bg-clip-text text-transparent max-w-2xl mx-auto px-4 mt-[-10px] md:mt-[-15px] leading-tight animate-in fade-in slide-in-from-top-4 duration-1000">
+          <p className="text-xl md:text-3xl font-extrabold bg-gradient-to-r from-blue-600 via-indigo-500 to-cyan-500 bg-clip-text text-transparent max-w-2xl mx-auto px-4 mt-[-10px] md:mt-[-15px] leading-tight animate-in fade-in slide-in-from-top-4 duration-1000">
             Instantly generate ready-to-teach ESL lesson plans for full classes or 1-on-1 sessions.
           </p>
         </div>
 
         {!generatedMaterial ? (
           <>
-            <div className="max-w-2xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-md border border-slate-200/60 dark:border-slate-700 p-8">
+            <div className="max-w-2xl mx-auto bg-white/70 dark:bg-slate-800/80 backdrop-blur-xl rounded-[2rem] shadow-[0_20px_50px_rgba(8,_112,_184,_0.07)] border border-white/40 dark:border-slate-700 p-8">
               {errorMsg && (
                 <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 flex items-start text-red-600 dark:text-red-400 text-sm animate-in fade-in slide-in-from-top-2">
                   <span className="text-xl mr-3">⚠️</span>
@@ -274,7 +276,7 @@ export default function Home() {
                         onChange={(e) => setTopic(e.target.value)}
                         required
                         rows={4}
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none resize-none"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none resize-none"
                       />
                     ) : (
                       <input
@@ -284,7 +286,7 @@ export default function Home() {
                         value={topic}
                         onChange={(e) => setTopic(e.target.value)}
                         required
-                        className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none"
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none"
                       />
                     )}
                   </div>
@@ -299,7 +301,7 @@ export default function Home() {
                       id="sessionType"
                       value={sessionType}
                       onChange={(e) => setSessionType(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none appearance-none cursor-pointer"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none appearance-none cursor-pointer"
                     >
                       <option value="Group Discussion">Group Discussion</option>
                       <option value="1-on-1 Tutoring">1-on-1 Tutoring</option>
@@ -313,7 +315,7 @@ export default function Home() {
                       id="level"
                       value={level}
                       onChange={(e) => setLevel(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none appearance-none cursor-pointer"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none appearance-none cursor-pointer"
                     >
                       <option value="CEFR A1 Beginner">CEFR A1 Beginner</option>
                       <option value="CEFR A2 Beginner">CEFR A2 Beginner</option>
@@ -330,7 +332,7 @@ export default function Home() {
                       id="duration"
                       value={duration}
                       onChange={(e) => setDuration(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none appearance-none cursor-pointer"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none appearance-none cursor-pointer"
                     >
                       <option value="60 mins">60 mins</option>
                       <option value="90 mins">90 mins</option>
@@ -344,7 +346,7 @@ export default function Home() {
                       id="tone"
                       value={tone}
                       onChange={(e) => setTone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all outline-none appearance-none cursor-pointer"
+                      className="w-full px-4 py-3 rounded-xl border border-slate-200/60 dark:border-slate-600 bg-slate-50/50 dark:bg-slate-900 text-slate-900 dark:text-white focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-300 hover:border-slate-300 transition-all outline-none appearance-none cursor-pointer"
                     >
                       <option value="Standard">Standard</option>
                       <option value="Humorous">Humorous</option>
@@ -357,7 +359,7 @@ export default function Home() {
                 <button
                   type="submit"
                   disabled={isGenerating || !topic}
-                  className="w-full py-4 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold text-lg transition-all shadow-lg shadow-blue-500/30 flex items-center justify-center"
+                  className="w-full py-4 px-6 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-lg transition-all shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center group"
                 >
                   {isGenerating ? (
                     <span className="flex items-center">
@@ -367,7 +369,7 @@ export default function Home() {
                   ) : (
                     <span className="flex items-center">
                       Generate Material
-                      <ArrowRight className="w-5 h-5 ml-2" />
+                      <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                     </span>
                   )}
                 </button>
@@ -389,7 +391,7 @@ export default function Home() {
                         setTone(item.tone || "Standard");
                         setGeneratedMaterial(item);
                       }}
-                      className="w-full text-left bg-white dark:bg-slate-800 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all flex justify-between items-center group"
+                      className="w-full text-left bg-white/70 dark:bg-slate-800/80 backdrop-blur-sm p-4 rounded-2xl shadow-sm border border-white/40 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md hover:-translate-y-0.5 transition-all flex justify-between items-center group"
                     >
                       <div>
                         <div className="font-semibold text-slate-800 dark:text-slate-200">{item.topic}</div>
@@ -407,7 +409,7 @@ export default function Home() {
         ) : (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500 print:space-y-0">
             {/* Share Tools */}
-            <div className="max-w-2xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-md border border-slate-200/60 dark:border-slate-700 p-8 text-center print:hidden">
+            <div className="max-w-2xl mx-auto bg-white/70 dark:bg-slate-800/80 backdrop-blur-xl rounded-[2rem] shadow-[0_20px_50px_rgba(8,_112,_184,_0.07)] border border-white/40 dark:border-slate-700 p-8 text-center print:hidden">
               <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Check className="w-8 h-8" />
               </div>
@@ -498,6 +500,7 @@ export default function Home() {
     </main>
   );
 }
+
 
 async function compressToEncodedURIComponent(str: string): Promise<string> {
   try {
