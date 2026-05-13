@@ -212,13 +212,13 @@ export default function Home() {
     <main className="min-h-screen bg-gradient-to-b from-blue-50 to-white dark:from-slate-950 dark:to-slate-900 py-16 px-4 print:bg-white print:bg-none print:py-0 print:px-0">
       <div className="w-full max-w-4xl mx-auto print:max-w-none print:w-full">
         <div className="text-center mb-10 print:hidden">
-          <div className="flex items-center justify-center mb-4 px-4">
+          <div className="flex items-center justify-center mb-6">
             <Image
               src="/logo.png"
               alt="LingoSpark - AI ESL Lesson Planner"
               width={1448}
               height={1086}
-              className="h-10 w-auto md:h-12 object-contain"
+              className="h-20 w-auto md:h-24 object-contain"
               priority
             />
           </div>
