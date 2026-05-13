@@ -5,9 +5,13 @@ import {
   Sparkles, Copy, Check, Link as LinkIcon, ArrowRight,
   Eye, FileText, Printer, Loader2, Zap, RotateCcw, ChevronDown,
   BookOpen, MessageCircle, Users, UserRound, Volume2, QrCode, Pencil,
+  LogOut,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
+import { AuthModal } from "@/components/AuthModal";
+import { supabaseClient } from "@/lib/supabase-client";
+import type { User } from "@supabase/supabase-js";
 
 const LOADING_STEPS = [
   { msg: "Analyzing topic...",               pct: 15 },
@@ -65,6 +69,10 @@ export default function Home() {
   const [shortLink, setShortLink]     = useState("");
   const [isDecoding, setIsDecoding]   = useState(false);
   const [errorMsg, setErrorMsg]       = useState<string | null>(null);
+  const [user, setUser]               = useState<User | null>(null);
+  const [showAuthModal, setShowAuthModal]     = useState(false);
+  const [authModalReason, setAuthModalReason] = useState<"trial_limit" | "usage_limit" | undefined>();
+  const [usageRemaining, setUsageRemaining]   = useState<number | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
   const scrollToForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -98,6 +106,14 @@ export default function Home() {
   }, [generatedMaterial]);
 
   useEffect(() => {
+    supabaseClient.auth.getUser().then(({ data }) => setUser(data.user));
+    const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((_, session) => {
+      setUser(session?.user ?? null);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
     if (!isGenerating) { setLoadingStep(0); return; }
     const id = setInterval(() => setLoadingStep(s => Math.min(s + 1, LOADING_STEPS.length - 1)), 2200);
     return () => clearInterval(id);
@@ -114,19 +130,25 @@ export default function Home() {
     if (!topic) return;
     setIsGenerating(true); setGeneratedMaterial(null); setErrorMsg(null);
     try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const token = session?.access_token;
+
       const res = await fetch("/api/generate", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ topic, level, duration, sessionType, tone }),
       });
 
       const data = await res.json().catch(() => ({}));
 
       if (res.status === 429) {
-        // Rate limit — show time remaining if available
         if (data.error === "rate_limit") {
-          const resetMs  = data.reset as number | undefined;
+          const resetMs     = data.reset as number | undefined;
           const minutesLeft = resetMs ? Math.max(1, Math.ceil((resetMs - Date.now()) / 60_000)) : 60;
-          const limit = data.limit ?? 15;
+          const limit       = data.limit ?? 15;
           throw new Error(
             `You've reached the limit of ${limit} lesson plans per hour. Please try again in ${minutesLeft} minute${minutesLeft !== 1 ? "s" : ""}.`
           );
@@ -134,12 +156,28 @@ export default function Home() {
         throw new Error(data.error || "Too many requests. Please try again later.");
       }
 
+      if (res.status === 403) {
+        if (data.error === "trial_limit" || data.error === "usage_limit") {
+          setAuthModalReason(data.error);
+          setShowAuthModal(true);
+        }
+        return;
+      }
+
       if (!res.ok) throw new Error(data.error || "Generation failed. Please try again.");
 
-      setGeneratedMaterial(data); saveToHistory(data);
+      setGeneratedMaterial(data);
+      saveToHistory(data);
+      if (typeof data.remaining === "number") setUsageRemaining(data.remaining);
     } catch (err: any) {
       setErrorMsg(err.message || "Something went wrong. Please try again.");
     } finally { setIsGenerating(false); }
+  };
+
+  const handleLogout = async () => {
+    await supabaseClient.auth.signOut();
+    setUser(null);
+    setUsageRemaining(null);
   };
 
   const copyLink = () => {
@@ -264,12 +302,32 @@ export default function Home() {
             </div>
             <span className="text-white font-bold tracking-tight">LingoSpark</span>
           </div>
-          <button
-            onClick={scrollToForm}
-            className="hidden sm:flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl transition-colors shadow-lg shadow-orange-500/30"
-          >
-            Try it free <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          {user ? (
+            <div className="hidden sm:flex items-center gap-3">
+              <span className="text-xs text-zinc-400 truncate max-w-[160px]">{user.email}</span>
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-1.5 px-3 py-2 text-zinc-400 hover:text-white text-sm font-medium transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" /> Log out
+              </button>
+            </div>
+          ) : (
+            <div className="hidden sm:flex items-center gap-2">
+              <button
+                onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
+                className="px-4 py-2 text-zinc-300 hover:text-white text-sm font-medium transition-colors"
+              >
+                Sign in
+              </button>
+              <button
+                onClick={scrollToForm}
+                className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl transition-colors shadow-lg shadow-orange-500/30"
+              >
+                Try it free <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </nav>
 
         <div className="relative z-10 max-w-3xl mx-auto px-6 pt-12 pb-28 text-center">
@@ -482,6 +540,13 @@ export default function Home() {
               Generate your first lesson
             </h2>
             <p className="text-slate-500 text-sm">Enter a topic and get a complete lesson plan in under 10 seconds.</p>
+            {usageRemaining !== null && (
+              <p className={`text-xs mt-2 font-medium ${usageRemaining <= 1 ? "text-orange-500" : "text-slate-400"}`}>
+                {user
+                  ? `${usageRemaining} lesson${usageRemaining !== 1 ? "s" : ""} remaining this month`
+                  : `${usageRemaining} free lesson${usageRemaining !== 1 ? "s" : ""} remaining — sign up for 10/month`}
+              </p>
+            )}
           </div>
 
           <div className="bg-white rounded-3xl shadow-xl shadow-zinc-900/8 border border-slate-100 overflow-hidden">
@@ -592,6 +657,19 @@ export default function Home() {
           )}
         </div>
       </div>
+
+      {/* ══════════════ AUTH MODAL ════════════════════════════════ */}
+      {showAuthModal && (
+        <AuthModal
+          reason={authModalReason}
+          onClose={() => setShowAuthModal(false)}
+          onSuccess={async () => {
+            setShowAuthModal(false);
+            const { data } = await supabaseClient.auth.getUser();
+            setUser(data.user);
+          }}
+        />
+      )}
 
       {/* ══════════════ FOOTER ════════════════════════════════════ */}
       <footer className="bg-zinc-950 border-t border-zinc-900 py-10 px-4">

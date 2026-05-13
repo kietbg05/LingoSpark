@@ -2,10 +2,19 @@ import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { supabase } from "@/lib/supabase";
 import { ratelimit } from "@/lib/ratelimit";
+import { Redis } from "@upstash/redis";
 
 export const maxDuration = 60;
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+
+const redis =
+  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+    ? Redis.fromEnv()
+    : null;
+
+const GUEST_LIMIT = 2;
+const USER_LIMIT  = 10;
 
 const VALID_LEVELS        = ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] as const;
 const VALID_DURATIONS     = ["60 mins","90 mins"] as const;
@@ -42,14 +51,63 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    if (!VALID_LEVELS.includes(level))        return NextResponse.json({ error: "Invalid level" },        { status: 400 });
-    if (!VALID_DURATIONS.includes(duration))  return NextResponse.json({ error: "Invalid duration" },     { status: 400 });
-    if (!VALID_SESSION_TYPES.includes(sessionType)) return NextResponse.json({ error: "Invalid session type" }, { status: 400 });
-    if (!VALID_TONES.includes(tone))          return NextResponse.json({ error: "Invalid tone" },         { status: 400 });
+    if (!VALID_LEVELS.includes(level))               return NextResponse.json({ error: "Invalid level" },        { status: 400 });
+    if (!VALID_DURATIONS.includes(duration))         return NextResponse.json({ error: "Invalid duration" },     { status: 400 });
+    if (!VALID_SESSION_TYPES.includes(sessionType))  return NextResponse.json({ error: "Invalid session type" }, { status: 400 });
+    if (!VALID_TONES.includes(tone))                 return NextResponse.json({ error: "Invalid tone" },         { status: 400 });
+
+    /* ── Auth check ──────────────────────────────────────────── */
+    const cookieHeader = req.headers.get("cookie") ?? "";
+    const deviceId     = cookieHeader.match(/device-id=([^;]+)/)?.[1] ?? "anonymous";
+    const authHeader   = req.headers.get("authorization");
+    const token        = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
+
+    let userId: string | null = null;
+
+    if (token && supabase) {
+      const { data: { user } } = await supabase.auth.getUser(token);
+      if (user) userId = user.id;
+    }
+
+    /* ── Usage / trial limit ─────────────────────────────────── */
+    let currentCount = 0;
+
+    if (userId && supabase) {
+      // Logged-in user — check usage table
+      let { data: usage } = await supabase
+        .from("usage")
+        .select("count, reset_at")
+        .eq("user_id", userId)
+        .single();
+
+      if (!usage) {
+        // Trigger should have created this, but fallback just in case
+        await supabase.from("usage").insert({ user_id: userId, count: 0 });
+        usage = { count: 0, reset_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() };
+      }
+
+      // Monthly reset
+      if (new Date(usage.reset_at) < new Date()) {
+        const newResetAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        await supabase.from("usage").update({ count: 0, reset_at: newResetAt }).eq("user_id", userId);
+        usage.count = 0;
+      }
+
+      currentCount = usage.count;
+      if (currentCount >= USER_LIMIT) {
+        return NextResponse.json({ error: "usage_limit", remaining: 0 }, { status: 403 });
+      }
+    } else {
+      // Guest — check Redis trial count
+      currentCount = redis ? ((await redis.get<number>(`trial:${deviceId}`)) ?? 0) : 0;
+      if (currentCount >= GUEST_LIMIT) {
+        return NextResponse.json({ error: "trial_limit", remaining: 0 }, { status: 403 });
+      }
+    }
 
     // Normalize topic: trim + lowercase for cache key, preserve original for display
     const topicRaw = String(rawTopic).trim().slice(0, 15000);
-    const topicKey = topicRaw.toLowerCase(); // used for cache lookup & storage
+    const topicKey = topicRaw.toLowerCase();
 
     /* ── Supabase cache (case-insensitive) ───────────────────── */
     if (supabase) {
@@ -57,7 +115,7 @@ export async function POST(req: Request) {
         const { data: cached } = await supabase
           .from("materials")
           .select("id, content, topic, level, duration")
-          .eq("topic", topicKey)   // normalized key
+          .eq("topic", topicKey)
           .eq("level", level)
           .eq("duration", duration)
           .eq("session_type", sessionType)
@@ -66,7 +124,9 @@ export async function POST(req: Request) {
 
         if (cached && cached.length > 0) {
           const m = cached[0];
-          return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone });
+          await incrementUsage(userId, deviceId, currentCount, supabase, redis);
+          const remaining = userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
+          return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone, remaining });
         }
       } catch {
         // Cache miss — continue to Gemini
@@ -75,9 +135,9 @@ export async function POST(req: Request) {
 
     /* ── Build Gemini prompt ─────────────────────────────────── */
     const isOnToOne = sessionType === "1-on-1 Tutoring";
-    const systemRole    = isOnToOne ? "expert private ESL tutor" : "expert English teacher";
-    const taskDesc      = isOnToOne ? "Create a private tutoring lesson material." : "Create a discussion material for an English club.";
-    const sessionNotes  = isOnToOne
+    const systemRole   = isOnToOne ? "expert private ESL tutor" : "expert English teacher";
+    const taskDesc     = isOnToOne ? "Create a private tutoring lesson material." : "Create a discussion material for an English club.";
+    const sessionNotes = isOnToOne
       ? `- Ice breakers should be personal warm-up questions.
          - Discussion questions should be deep, open-ended prompts for a single student to speak extensively.
          - Role_play must be designed for exactly two people (Tutor and Student).`
@@ -149,7 +209,11 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
       }
     }
 
-    return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone });
+    /* ── Increment usage ─────────────────────────────────────── */
+    await incrementUsage(userId, deviceId, currentCount, supabase, redis);
+    const remaining = userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
+
+    return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, remaining });
 
   } catch (err: any) {
     console.error("API route error:", err);
@@ -167,10 +231,27 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
       );
     }
 
-    // Generic — never expose internal error details to the client
     return NextResponse.json(
       { error: "Something went wrong. Please try again." },
       { status: 500 }
     );
+  }
+}
+
+async function incrementUsage(
+  userId: string | null,
+  deviceId: string,
+  currentCount: number,
+  supabaseInstance: typeof supabase,
+  redisInstance: typeof redis,
+) {
+  if (userId && supabaseInstance) {
+    await supabaseInstance
+      .from("usage")
+      .update({ count: currentCount + 1 })
+      .eq("user_id", userId);
+  } else if (redisInstance) {
+    await redisInstance.incr(`trial:${deviceId}`);
+    await redisInstance.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
   }
 }
