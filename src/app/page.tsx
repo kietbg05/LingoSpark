@@ -217,14 +217,14 @@ export default function Home() {
             alt="LingoSpark - AI ESL Lesson Planner"
             width={1448}
             height={1086}
-            className="block w-full max-w-xs md:max-w-2xl h-auto mx-auto pt-8 md:pt-12 object-contain"
+            className="block w-full max-w-[90%] md:max-w-2xl h-auto mx-auto pt-10 md:pt-12 object-contain"
             priority
           />
         </div>
 
         {!generatedMaterial ? (
           <>
-            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 mt-[-40px] md:mt-[-120px]">
+            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 mt-[-20px] md:mt-[-120px]">
               {errorMsg && (
                 <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 flex items-start text-red-600 dark:text-red-400 text-sm animate-in fade-in slide-in-from-top-2">
                   <span className="text-xl mr-3">⚠️</span>
@@ -404,7 +404,7 @@ export default function Home() {
         ) : (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-500 print:space-y-0">
             {/* Share Tools */}
-            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 text-center print:hidden mt-[-40px] md:mt-[-120px]">
+            <div className="max-w-xl mx-auto bg-white dark:bg-slate-800 rounded-3xl shadow-xl border border-slate-100 dark:border-slate-700 p-8 text-center print:hidden mt-[-20px] md:mt-[-120px]">
               <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Check className="w-8 h-8" />
               </div>
