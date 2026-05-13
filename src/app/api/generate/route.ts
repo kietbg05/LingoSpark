@@ -94,10 +94,12 @@ ${sessionNotes}
 VOCABULARY RULES:
 - Key Vocabulary: NO MORE THAN 7 words, appropriate for the exact CEFR level.
 - Related Idioms: AT LEAST 3 to 5 idioms or phrasal verbs related to the topic, matched to CEFR level.
+- Intro: A short 2–3 sentence paragraph that sets the stage for the session — briefly introduce the topic and hint at what participants will discuss and practice. Match vocabulary to the CEFR level.
 
 Output ONLY a raw minified JSON object with this exact structure — no markdown, no code blocks:
 {
   "topic": "string",
+  "intro": "string",
   "ice_breakers": ["string","string","string"],
   "vocabulary": [{ "word": "string", "meaning": "string", "example": "string" }],
   "idioms": [{ "idiom": "string", "meaning": "string", "example": "string" }],
