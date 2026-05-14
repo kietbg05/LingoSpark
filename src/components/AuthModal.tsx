@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { X, Sparkles, Loader2, Mail, Lock, ArrowLeft, RefreshCw } from "lucide-react";
+import { useState } from "react";
+import { X, Sparkles, Loader2, Mail, Lock, ArrowLeft, Check } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 
 interface AuthModalProps {
@@ -29,21 +29,12 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
   const [loading, setLoading]     = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError]         = useState<string | null>(null);
-  const [emailSent, setEmailSent] = useState(false);
-  const [sentTo, setSentTo]       = useState("");
-  const [cooldown, setCooldown]   = useState(0);
+  const [signupSuccess, setSignupSuccess] = useState(false);
   const [forgotPassword, setForgotPassword] = useState(false);
   const [resetSent, setResetSent] = useState(false);
 
-  /* ── Resend cooldown timer ───────────────────────────────────── */
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const t = setTimeout(() => setCooldown(c => c - 1), 1000);
-    return () => clearTimeout(t);
-  }, [cooldown]);
-
   const switchTab = (t: "signup" | "signin") => {
-    setTab(t); setError(null); setEmailSent(false); setForgotPassword(false); setResetSent(false);
+    setTab(t); setError(null); setSignupSuccess(false); setForgotPassword(false); setResetSent(false);
   };
 
   const handleForgotPassword = async (e: React.FormEvent) => {
@@ -73,14 +64,20 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
     setLoading(true); setError(null);
 
     if (tab === "signup") {
-      const { error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) {
-        setError(error.message);
-      } else {
-        setSentTo(email);
-        setEmailSent(true);
-        setCooldown(60);
+      const { error: signUpError } = await supabaseClient.auth.signUp({ email, password });
+      if (signUpError) {
+        setError(signUpError.message);
+        setLoading(false);
+        return;
       }
+      const { error: signInError } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (signInError) {
+        setError(signInError.message);
+        setLoading(false);
+        return;
+      }
+      setSignupSuccess(true);
+      setTimeout(() => onSuccess(), 2000);
     } else {
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) {
@@ -97,15 +94,6 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
     setLoading(false);
   };
 
-  /* ── Resend verification email ───────────────────────────────── */
-  const handleResend = async () => {
-    if (cooldown > 0) return;
-    setLoading(true);
-    await supabaseClient.auth.resend({ type: "signup", email: sentTo });
-    setLoading(false);
-    setCooldown(60);
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
@@ -113,57 +101,19 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
       <div className="relative w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-400" />
 
-        {/* ── "Check your inbox" screen ──────────────────────── */}
-        {emailSent ? (
+        {/* ── Signup success screen ──────────────────────────── */}
+        {signupSuccess ? (
           <div className="p-7 text-center">
-            <button onClick={onClose} className="absolute top-5 right-5 text-zinc-600 hover:text-zinc-400 transition-colors">
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="w-16 h-16 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center mx-auto mb-5">
-              <Mail className="w-8 h-8 text-orange-400" />
+            <div className="w-16 h-16 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-center mx-auto mb-5">
+              <Check className="w-8 h-8 text-green-400" />
             </div>
-
-            <h2 className="text-xl font-bold text-white mb-2">Check your inbox</h2>
-            <p className="text-sm text-zinc-400 leading-relaxed mb-1">
-              We sent a verification link to
+            <h2 className="text-xl font-bold text-white mb-2">Đăng ký thành công!</h2>
+            <p className="text-sm text-zinc-400 leading-relaxed">
+              Chào mừng bạn đến với LingoSpark 🎉
             </p>
-            <p className="text-sm font-semibold text-white mb-6 break-all">{sentTo}</p>
-
-            <div className="bg-zinc-800/60 rounded-2xl p-4 text-left mb-6 space-y-2">
-              <p className="text-xs text-zinc-400 flex items-start gap-2">
-                <span className="text-orange-400 font-bold shrink-0">1.</span>
-                Open the email from <span className="text-white font-medium">noreply@lingospark.us</span>
-              </p>
-              <p className="text-xs text-zinc-400 flex items-start gap-2">
-                <span className="text-orange-400 font-bold shrink-0">2.</span>
-                Click <span className="text-white font-medium">"Confirm your email"</span>
-              </p>
-              <p className="text-xs text-zinc-400 flex items-start gap-2">
-                <span className="text-orange-400 font-bold shrink-0">3.</span>
-                Come back and sign in below
-              </p>
+            <div className="mt-6 flex justify-center">
+              <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
             </div>
-
-            <button
-              onClick={handleResend}
-              disabled={cooldown > 0 || loading}
-              className="w-full py-3 mb-3 flex items-center justify-center gap-2 text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-all"
-            >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-              {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend email"}
-            </button>
-
-            <button
-              onClick={() => switchTab("signin")}
-              className="w-full py-3 flex items-center justify-center gap-2 text-sm font-medium text-zinc-500 hover:text-zinc-300 transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back to sign in
-            </button>
-
-            <p className="text-xs text-zinc-600 mt-4">
-              Can't find it? Check your spam folder.
-            </p>
           </div>
         ) : forgotPassword ? (
           /* ── Forgot password screen ──────────────────────────── */
