@@ -71,31 +71,37 @@ export async function POST(req: Request) {
 
     /* ── Usage / trial limit ─────────────────────────────────── */
     let currentCount = 0;
+    let isPro = false;
 
     if (userId && supabase) {
       // Logged-in user — check usage table
       let { data: usage } = await supabase
         .from("usage")
-        .select("count, reset_at")
+        .select("count, reset_at, plan")
         .eq("user_id", userId)
         .single();
 
       if (!usage) {
-        // Trigger should have created this, but fallback just in case
         await supabase.from("usage").insert({ user_id: userId, count: 0 });
-        usage = { count: 0, reset_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() };
+        usage = { count: 0, reset_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), plan: "free" };
       }
 
-      // Monthly reset
-      if (new Date(usage.reset_at) < new Date()) {
-        const newResetAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-        await supabase.from("usage").update({ count: 0, reset_at: newResetAt }).eq("user_id", userId);
-        usage.count = 0;
-      }
+      // Pro users skip all limits
+      if (usage.plan === "pro") {
+        isPro = true;
+        currentCount = 0;
+      } else {
+        // Monthly reset
+        if (new Date(usage.reset_at) < new Date()) {
+          const newResetAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+          await supabase.from("usage").update({ count: 0, reset_at: newResetAt }).eq("user_id", userId);
+          usage.count = 0;
+        }
 
-      currentCount = usage.count;
-      if (currentCount >= USER_LIMIT) {
-        return NextResponse.json({ error: "usage_limit", remaining: 0 }, { status: 403 });
+        currentCount = usage.count;
+        if (currentCount >= USER_LIMIT) {
+          return NextResponse.json({ error: "usage_limit", remaining: 0 }, { status: 403 });
+        }
       }
     } else {
       // Guest — check Redis trial count
@@ -125,7 +131,7 @@ export async function POST(req: Request) {
         if (cached && cached.length > 0) {
           const m = cached[0];
           await incrementUsage(userId, deviceId, currentCount, supabase, redis);
-          const remaining = userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
+          const remaining = isPro ? -1 : userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
           return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone, remaining });
         }
       } catch {
@@ -211,7 +217,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
 
     /* ── Increment usage ─────────────────────────────────────── */
     await incrementUsage(userId, deviceId, currentCount, supabase, redis);
-    const remaining = userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
+    const remaining = isPro ? -1 : userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
 
     /* ── Save to user lesson history (fire-and-forget) ──────── */
     if (userId && supabase) {

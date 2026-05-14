@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Sparkles, ArrowRight, BookOpen, Clock, Users, UserRound,
-  LayoutDashboard, LogOut, Plus,
+  LayoutDashboard, LogOut, Plus, Zap, Crown,
 } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
+import { PricingModal } from "@/components/PricingModal";
 import type { User } from "@supabase/supabase-js";
 
 type Lesson = {
@@ -39,7 +40,8 @@ export default function Dashboard() {
   const [user, setUser]       = useState<User | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
-  const [usage, setUsage]     = useState<{ count: number; reset_at: string } | null>(null);
+  const [usage, setUsage]     = useState<{ count: number; reset_at: string; plan: string } | null>(null);
+  const [showPricing, setShowPricing] = useState(false);
 
   useEffect(() => {
     supabaseClient.auth.getUser().then(async ({ data }) => {
@@ -54,7 +56,7 @@ export default function Dashboard() {
           .order("created_at", { ascending: false }),
         supabaseClient
           .from("usage")
-          .select("count, reset_at")
+          .select("count, reset_at, plan")
           .eq("user_id", data.user.id)
           .single(),
       ]);
@@ -83,7 +85,8 @@ export default function Dashboard() {
     );
   }
 
-  const remaining = usage ? Math.max(0, 10 - usage.count) : 10;
+  const isPro     = usage?.plan === "pro";
+  const remaining = isPro ? -1 : usage ? Math.max(0, 4 - usage.count) : 4;
   const resetDate = usage ? formatDate(usage.reset_at) : "—";
 
   return (
@@ -121,13 +124,29 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            {/* Usage pill */}
-            <div className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-sm font-medium ${
-              remaining <= 2 ? "bg-orange-50 border-orange-200 text-orange-700" : "bg-white border-slate-200 text-slate-700"
-            }`}>
-              <span className={`w-2 h-2 rounded-full ${remaining <= 2 ? "bg-orange-400" : "bg-green-400"}`} />
-              <span>{remaining}/10 lessons left · resets {resetDate}</span>
-            </div>
+            {/* Usage / Plan pill */}
+            {isPro ? (
+              <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl border bg-orange-500/10 border-orange-400/30 text-orange-400 text-sm font-medium">
+                <Crown className="w-4 h-4" />
+                <span>Pro · Unlimited lessons</span>
+              </div>
+            ) : (
+              <div className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-sm font-medium ${
+                remaining <= 1 ? "bg-orange-50 border-orange-200 text-orange-700" : "bg-white border-slate-200 text-slate-700"
+              }`}>
+                <span className={`w-2 h-2 rounded-full ${remaining <= 1 ? "bg-orange-400" : "bg-green-400"}`} />
+                <span>{remaining}/4 lessons left · resets {resetDate}</span>
+              </div>
+            )}
+
+            {!isPro && (
+              <button
+                onClick={() => setShowPricing(true)}
+                className="flex items-center gap-2 px-4 py-2.5 bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-bold rounded-2xl transition-colors border border-zinc-700"
+              >
+                <Zap className="w-4 h-4 text-orange-400" /> Upgrade to Pro
+              </button>
+            )}
 
             <a
               href="/"
@@ -198,6 +217,14 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      {showPricing && user && (
+        <PricingModal
+          userId={user.id}
+          email={user.email ?? ""}
+          onClose={() => setShowPricing(false)}
+        />
+      )}
     </div>
   );
 }

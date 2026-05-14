@@ -10,6 +10,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
 import { AuthModal } from "@/components/AuthModal";
+import { PricingModal } from "@/components/PricingModal";
 import { supabaseClient } from "@/lib/supabase-client";
 import type { User } from "@supabase/supabase-js";
 
@@ -72,6 +73,7 @@ export default function Home() {
   const [user, setUser]               = useState<User | null>(null);
   const [showAuthModal, setShowAuthModal]     = useState(false);
   const [authModalReason, setAuthModalReason] = useState<"trial_limit" | "usage_limit" | undefined>();
+  const [showPricing, setShowPricing]         = useState(false);
   const [usageRemaining, setUsageRemaining]   = useState<number | null>(null);
   const [loginToast, setLoginToast]           = useState<string | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -169,9 +171,12 @@ export default function Home() {
       }
 
       if (res.status === 403) {
-        if (data.error === "trial_limit" || data.error === "usage_limit") {
-          setAuthModalReason(data.error);
+        if (data.error === "trial_limit") {
+          setAuthModalReason("trial_limit");
           setShowAuthModal(true);
+        } else if (data.error === "usage_limit") {
+          // Logged-in free user hit limit → show pricing
+          setShowPricing(true);
         }
         return;
       }
@@ -688,6 +693,15 @@ export default function Home() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* ══════════════ PRICING MODAL ═════════════════════════════ */}
+      {showPricing && user && (
+        <PricingModal
+          userId={user.id}
+          email={user.email ?? ""}
+          onClose={() => setShowPricing(false)}
+        />
       )}
 
       {/* ══════════════ AUTH MODAL ════════════════════════════════ */}
