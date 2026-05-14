@@ -364,7 +364,7 @@ export default function Home() {
             <span className="text-xs text-zinc-400 font-medium">2 free lessons · No credit card required</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-white leading-[1.08] tracking-tight mb-5 sm:mb-6">
+          <h1 className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-white leading-[1.08] tracking-tight mb-4 sm:mb-5">
             Your next ESL lesson,
             <br />
             <span className="bg-gradient-to-r from-orange-400 via-orange-300 to-amber-300 bg-clip-text text-transparent">
@@ -372,8 +372,8 @@ export default function Home() {
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg font-medium text-zinc-300 max-w-sm mx-auto mb-2">
-            Lead class discussions with humor and confidence!
+          <p className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-zinc-300 leading-[1.08] tracking-tight mb-6 sm:mb-8">
+            Lead class discussions with focus and confidence!
           </p>
 
 
