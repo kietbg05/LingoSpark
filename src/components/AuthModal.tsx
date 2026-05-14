@@ -221,12 +221,12 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                 {reason === "trial_limit" && (
                   <p className="text-sm text-zinc-400 leading-relaxed">
                     You've used your 2 free lessons. Sign up for{" "}
-                    <span className="text-orange-400 font-semibold">10 lessons/month free</span>.
+                    <span className="text-orange-400 font-semibold">4 lessons/month free</span>.
                   </p>
                 )}
                 {reason === "usage_limit" && (
                   <p className="text-sm text-zinc-400 leading-relaxed">
-                    You've reached your monthly limit of 10 lessons.
+                    You've reached your monthly limit of 4 lessons.
                   </p>
                 )}
                 {!reason && (
@@ -335,7 +335,7 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
 
             {tab === "signup" && (
               <p className="text-center text-xs text-zinc-600 mt-4">
-                10 lessons/month free · No credit card required
+                4 lessons/month free · No credit card required
               </p>
             )}
           </div>

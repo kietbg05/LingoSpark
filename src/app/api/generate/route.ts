@@ -14,7 +14,7 @@ const redis =
     : null;
 
 const GUEST_LIMIT = 2;
-const USER_LIMIT  = 10;
+const USER_LIMIT  = 4;
 
 const VALID_LEVELS        = ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] as const;
 const VALID_DURATIONS     = ["60 mins","90 mins"] as const;
