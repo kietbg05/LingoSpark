@@ -213,6 +213,19 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
     await incrementUsage(userId, deviceId, currentCount, supabase, redis);
     const remaining = userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
 
+    /* ── Save to user lesson history (fire-and-forget) ──────── */
+    if (userId && supabase) {
+      supabase.from("user_lessons").insert({
+        user_id: userId,
+        material_id: dbId,
+        topic: topicRaw,
+        level,
+        duration,
+        session_type: sessionType,
+        tone,
+      }).then(() => {});
+    }
+
     return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, remaining });
 
   } catch (err: any) {

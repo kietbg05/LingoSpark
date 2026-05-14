@@ -303,14 +303,20 @@ export default function Home() {
             <span className="text-white font-bold tracking-tight text-sm sm:text-base">LingoSpark</span>
           </div>
           {user ? (
-            <div className="flex items-center gap-1 sm:gap-3 min-w-0">
-              <span className="hidden sm:block text-xs text-zinc-400 truncate max-w-[140px]">{user.email}</span>
+            <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+              <a
+                href="/dashboard"
+                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-zinc-400 hover:text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+              >
+                <span className="hidden sm:inline">Dashboard</span>
+                <span className="sm:hidden">📋</span>
+              </a>
               <button
                 onClick={handleLogout}
                 className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-zinc-400 hover:text-white text-xs sm:text-sm font-medium transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span>Log out</span>
+                <span className="hidden sm:inline">Log out</span>
               </button>
             </div>
           ) : (
