@@ -552,7 +552,7 @@ export default function Home() {
       <div ref={formRef} className="bg-slate-50 border-t border-slate-100 py-20 px-4">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">2 free lessons · Sign up for 10/month</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">2 free lessons · Sign up for 4/month free</p>
             <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
               Generate your first lesson
             </h2>
