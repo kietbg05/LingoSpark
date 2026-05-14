@@ -6,12 +6,15 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  // Replace GOOGLE_VERIFICATION_CODE with the code from Google Search Console
+  // (Property → Settings → Ownership verification → HTML tag → content="...")
+  verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
   title: "LingoSpark — AI ESL Lesson Planner for Teachers",
   description: "Generate a complete ESL lesson plan in seconds. Vocabulary, ice breakers, discussion questions, and role play — structured and ready to teach. Free, no sign-up required.",
   keywords: "ESL lesson plan generator, English lesson planner, discussion questions ESL, CEFR lesson plan, AI English teacher tool, ESL materials generator, conversation class planner",
   authors: [{ name: "LingoSpark" }],
   creator: "LingoSpark",
-  metadataBase: new URL("https://lingospark.app"),
+  metadataBase: new URL("https://www.lingospark.us"),
   alternates: { canonical: "/" },
   openGraph: {
     title: "LingoSpark — AI ESL Lesson Planner",
