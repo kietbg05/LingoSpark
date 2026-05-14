@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   keywords: "ESL lesson plan generator, English lesson planner, discussion questions ESL, CEFR lesson plan, AI English teacher tool, ESL materials generator, conversation class planner",
   authors: [{ name: "LingoSpark" }],
   creator: "LingoSpark",
-  metadataBase: new URL("https://lingospark.app"),
+  metadataBase: new URL("https://www.lingospark.us"),
   alternates: { canonical: "/" },
   openGraph: {
     title: "LingoSpark — AI ESL Lesson Planner",

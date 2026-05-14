@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/api/", "/auth/", "/dashboard/"],
     },
-    sitemap: "https://lingospark.app/sitemap.xml",
+    sitemap: "https://www.lingospark.us/sitemap.xml",
   };
 }
