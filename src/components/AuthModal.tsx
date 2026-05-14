@@ -50,7 +50,7 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
     e.preventDefault();
     setLoading(true); setError(null);
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/callback?next=/`,
+      redirectTo: `${window.location.origin}/auth/reset-password`,
     });
     if (error) setError(error.message);
     else setResetSent(true);
