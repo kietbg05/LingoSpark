@@ -376,9 +376,6 @@ export default function Home() {
             Lead class discussions with humor and confidence!
           </p>
 
-          <p className="text-sm text-zinc-500 max-w-md mx-auto leading-relaxed mb-8 sm:mb-10">
-            Enter a topic, choose your settings, and get a complete discussion plan — vocabulary, ice breakers, questions, and role play.
-          </p>
 
           <div className="flex flex-col items-center gap-3 mb-4">
             <button
