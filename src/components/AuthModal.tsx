@@ -107,9 +107,9 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
             <div className="w-16 h-16 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-center mx-auto mb-5">
               <Check className="w-8 h-8 text-green-400" />
             </div>
-            <h2 className="text-xl font-bold text-white mb-2">Đăng ký thành công!</h2>
+            <h2 className="text-xl font-bold text-white mb-2">Account created successfully!</h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              Chào mừng bạn đến với LingoSpark 🎉
+              Welcome to LingoSpark 🎉
             </p>
             <div className="mt-6 flex justify-center">
               <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
