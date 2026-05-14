@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Sparkles, ArrowRight, BookOpen, Clock, Users, UserRound,
-  LayoutDashboard, LogOut, Plus,
+  LayoutDashboard, LogOut, Plus, Trash2, AlertTriangle, X,
 } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 import type { User } from "@supabase/supabase-js";
@@ -40,6 +40,9 @@ export default function Dashboard() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
   const [usage, setUsage]     = useState<{ count: number; reset_at: string } | null>(null);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   useEffect(() => {
     supabaseClient.auth.getUser().then(async ({ data }) => {
@@ -66,6 +69,20 @@ export default function Dashboard() {
   }, [router]);
 
   const handleLogout = async () => {
+    await supabaseClient.auth.signOut();
+    router.replace("/");
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleting(true);
+    setDeleteError(null);
+    const res = await fetch("/api/delete-account", { method: "DELETE" });
+    if (!res.ok) {
+      const body = await res.json();
+      setDeleteError(body.error ?? "Something went wrong. Please try again.");
+      setDeleting(false);
+      return;
+    }
     await supabaseClient.auth.signOut();
     router.replace("/");
   };
@@ -99,6 +116,12 @@ export default function Dashboard() {
           </a>
           <div className="flex items-center gap-4">
             <span className="text-xs text-zinc-500 hidden sm:block truncate max-w-[180px]">{user?.email}</span>
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="flex items-center gap-1.5 text-xs text-zinc-600 hover:text-red-400 transition-colors"
+            >
+              <Trash2 className="w-3.5 h-3.5" /> Delete account
+            </button>
             <button
               onClick={handleLogout}
               className="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white transition-colors"
@@ -198,6 +221,62 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      {/* ── Delete account confirmation modal ──────────────────── */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowDeleteConfirm(false)} />
+          <div className="relative w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl p-7 animate-in fade-in zoom-in-95 duration-200">
+            <button
+              onClick={() => setShowDeleteConfirm(false)}
+              className="absolute top-5 right-5 text-zinc-600 hover:text-zinc-400 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-5">
+              <AlertTriangle className="w-7 h-7 text-red-400" />
+            </div>
+
+            <h2 className="text-lg font-bold text-white mb-2">Delete your account?</h2>
+            <p className="text-sm text-zinc-400 leading-relaxed mb-2">
+              This will permanently delete your account and all your lesson history.
+              <span className="text-white font-medium"> This cannot be undone.</span>
+            </p>
+            <p className="text-xs text-zinc-500 mb-6">
+              Signed in as <span className="text-zinc-300">{user?.email}</span>
+            </p>
+
+            {deleteError && (
+              <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400">
+                {deleteError}
+              </div>
+            )}
+
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowDeleteConfirm(false)}
+                disabled={deleting}
+                className="flex-1 py-3 text-sm font-medium text-zinc-300 bg-zinc-800 hover:bg-zinc-700 rounded-xl transition-colors disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteAccount}
+                disabled={deleting}
+                className="flex-1 py-3 text-sm font-bold text-white bg-red-500 hover:bg-red-600 rounded-xl transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {deleting ? (
+                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
+                {deleting ? "Deleting…" : "Yes, delete account"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
