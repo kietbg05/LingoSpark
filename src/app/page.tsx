@@ -358,17 +358,13 @@ export default function Home() {
           )}
         </nav>
 
-        <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-6 pt-8 sm:pt-12 pb-20 sm:pb-28 text-center">
-          <div className="inline-flex items-center gap-2 bg-zinc-900/70 border border-zinc-700/50 backdrop-blur-sm rounded-full px-4 py-1.5 mb-5 sm:mb-6">
+        <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-20 sm:pb-28 text-center">
+          <div className="inline-flex items-center gap-2 bg-zinc-900/70 border border-zinc-700/50 backdrop-blur-sm rounded-full px-4 py-1.5 mb-6 sm:mb-8">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             <span className="text-xs text-zinc-400 font-medium">2 free lessons · No credit card required</span>
           </div>
 
-          <p className="text-xl sm:text-2xl font-bold text-orange-400 tracking-wide mb-3 sm:mb-4">
-            Lead class discussions with humor and confidence!
-          </p>
-
-          <h1 className="text-4xl sm:text-5xl md:text-[62px] font-extrabold text-white leading-[1.06] tracking-tight mb-4 sm:mb-5">
+          <h1 className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-white leading-[1.08] tracking-tight mb-5 sm:mb-6">
             Your next ESL lesson,
             <br />
             <span className="bg-gradient-to-r from-orange-400 via-orange-300 to-amber-300 bg-clip-text text-transparent">
@@ -376,23 +372,27 @@ export default function Home() {
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-zinc-400 max-w-md mx-auto leading-relaxed mb-8 sm:mb-10">
+          <p className="text-base sm:text-lg font-medium text-zinc-300 max-w-sm mx-auto mb-2">
+            Lead class discussions with humor and confidence!
+          </p>
+
+          <p className="text-sm text-zinc-500 max-w-md mx-auto leading-relaxed mb-8 sm:mb-10">
             Enter a topic, choose your settings, and get a complete discussion plan — vocabulary, ice breakers, questions, and role play.
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-12">
+          <div className="flex flex-col items-center gap-3 mb-4">
             <button
               onClick={scrollToForm}
-              className="flex items-center gap-2 px-6 py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-xl shadow-orange-500/30 hover:shadow-orange-500/40 transition-all text-sm"
+              className="flex items-center gap-2 px-7 py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-xl shadow-orange-500/30 hover:shadow-orange-500/40 transition-all text-sm w-full sm:w-auto"
             >
               <Sparkles className="w-4 h-4" /> Generate a lesson plan free
             </button>
             <a
               href="#how-it-works"
               onClick={e => { e.preventDefault(); document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" }); }}
-              className="flex items-center gap-2 px-6 py-3.5 bg-zinc-800/60 hover:bg-zinc-800 text-zinc-300 font-medium rounded-2xl border border-zinc-700/60 transition-all text-sm"
+              className="text-sm text-zinc-500 hover:text-zinc-300 transition-colors flex items-center gap-1"
             >
-              See how it works
+              See how it works <ChevronDown className="w-3.5 h-3.5" />
             </a>
           </div>
 
