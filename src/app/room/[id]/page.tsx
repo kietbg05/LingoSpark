@@ -36,7 +36,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
 
       {/* top bar */}
       <div className="bg-zinc-950 border-b border-zinc-800 print:hidden">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+        <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center shadow-md shadow-orange-500/30">
               <Sparkles className="w-3.5 h-3.5 text-white" />
@@ -51,7 +51,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
       </div>
 
       {/* content */}
-      <main className="flex-1 max-w-3xl mx-auto w-full px-4 py-8 pb-16">
+      <main className="flex-1 max-w-lg mx-auto w-full px-4 py-8 pb-16">
         <MaterialPreview topic={topic} level={level} duration={duration} content={content} />
       </main>
 
