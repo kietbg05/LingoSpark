@@ -73,6 +73,7 @@ export default function Home() {
   const [showAuthModal, setShowAuthModal]     = useState(false);
   const [authModalReason, setAuthModalReason] = useState<"trial_limit" | "usage_limit" | undefined>();
   const [usageRemaining, setUsageRemaining]   = useState<number | null>(null);
+  const [loginToast, setLoginToast]           = useState<string | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
   const scrollToForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -107,8 +108,19 @@ export default function Home() {
 
   useEffect(() => {
     supabaseClient.auth.getUser().then(({ data }) => setUser(data.user));
-    const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((_, session) => {
-      setUser(session?.user ?? null);
+    const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((event, session) => {
+      const newUser = session?.user ?? null;
+      setUser(prev => {
+        if (event === "SIGNED_IN" && !prev && newUser) {
+          const name = newUser.user_metadata?.full_name
+            || newUser.user_metadata?.name
+            || newUser.email?.split("@")[0]
+            || "there";
+          setLoginToast(name);
+          setTimeout(() => setLoginToast(null), 4000);
+        }
+        return newUser;
+      });
     });
     return () => subscription.unsubscribe();
   }, []);
@@ -664,6 +676,21 @@ export default function Home() {
           )}
         </div>
       </div>
+
+      {/* ══════════════ LOGIN TOAST ═══════════════════════════════ */}
+      {loginToast && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in fade-in slide-in-from-bottom-4 duration-300">
+          <div className="flex items-center gap-3 bg-zinc-900 border border-zinc-700 rounded-2xl px-5 py-3.5 shadow-2xl">
+            <div className="w-8 h-8 rounded-xl bg-green-500/15 border border-green-500/25 flex items-center justify-center shrink-0">
+              <Check className="w-4 h-4 text-green-400" />
+            </div>
+            <div>
+              <p className="text-white text-sm font-semibold">Welcome, {loginToast}! 👋</p>
+              <p className="text-zinc-400 text-xs mt-0.5">You're signed in successfully.</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ══════════════ AUTH MODAL ════════════════════════════════ */}
       {showAuthModal && (
