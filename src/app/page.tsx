@@ -29,7 +29,7 @@ const SOURCE_TABS = [
 
 const FEATURES = [
   { icon: <Zap className="w-4 h-4" />,           color: "bg-orange-50 text-orange-500",  title: "Under 10 seconds",   desc: "From topic to full lesson plan in seconds, not hours of prep work." },
-  { icon: <BookOpen className="w-4 h-4" />,       color: "bg-blue-50 text-blue-500",      title: "5 lesson sections",  desc: "Vocabulary, idioms, ice breakers, discussion questions, and role play." },
+  { icon: <BookOpen className="w-4 h-4" />,       color: "bg-blue-50 text-blue-500",      title: "6 lesson sections",  desc: "Introduction, vocabulary, idioms, ice breakers, discussion questions, and role play." },
   { icon: <QrCode className="w-4 h-4" />,         color: "bg-violet-50 text-violet-500",  title: "QR code sharing",    desc: "Students scan to follow along on their phones. No app required." },
   { icon: <Pencil className="w-4 h-4" />,         color: "bg-emerald-50 text-emerald-500",title: "Fully editable",     desc: "Click any word or question to customize before teaching." },
   { icon: <Printer className="w-4 h-4" />,        color: "bg-slate-100 text-slate-500",   title: "Print-ready",        desc: "Generate a clean PDF or print directly. Works great for handouts." },
