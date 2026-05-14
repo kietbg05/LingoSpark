@@ -100,7 +100,8 @@ export default function Dashboard() {
     );
   }
 
-  const remaining = usage ? Math.max(0, 10 - usage.count) : 10;
+  const USER_LIMIT = 4;
+  const remaining = usage ? Math.max(0, USER_LIMIT - usage.count) : USER_LIMIT;
   const resetDate = usage ? formatDate(usage.reset_at) : "—";
 
   return (
@@ -149,7 +150,7 @@ export default function Dashboard() {
               remaining <= 2 ? "bg-orange-50 border-orange-200 text-orange-700" : "bg-white border-slate-200 text-slate-700"
             }`}>
               <span className={`w-2 h-2 rounded-full ${remaining <= 2 ? "bg-orange-400" : "bg-green-400"}`} />
-              <span>{remaining}/10 lessons left · resets {resetDate}</span>
+              <span>{remaining}/{USER_LIMIT} lessons left · resets {resetDate}</span>
             </div>
 
             <a
