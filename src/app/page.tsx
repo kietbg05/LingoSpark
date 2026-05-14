@@ -38,16 +38,16 @@ const FEATURES = [
 
 const EXAMPLE = {
   vocab: [
-    { word: "routine",   meaning: "Things you do regularly every day",              example: "My morning routine starts with a cup of coffee." },
-    { word: "hobby",     meaning: "An activity you enjoy in your free time",        example: "My favourite hobby is drawing animals." },
-    { word: "schedule",  meaning: "A plan that shows when things will happen",      example: "I have a busy schedule this week." },
+    { word: "wave",       meaning: "A line of water that moves across the sea",          example: "The children jumped over the waves." },
+    { word: "sunscreen",  meaning: "A cream you put on your skin to protect from the sun", example: "Always wear sunscreen at the beach." },
+    { word: "sandy",      meaning: "Covered with sand",                                  example: "We sat on the sandy shore." },
   ],
   questions: [
-    "What time do you usually wake up? Do you consider yourself a morning person?",
-    "What is your favourite part of the day and why?",
-    "Do you have a hobby you do every week? Tell us about it!",
+    "Do you like going to the beach? Why or why not?",
+    "What do you usually bring with you to the beach?",
+    "What is your favourite thing to do at the beach?",
   ],
-  topic: "My Daily Routine",
+  topic: "A Day at the Beach",
   level: "CEFR A2 Beginner",
   duration: "60 mins",
 };
@@ -294,7 +294,7 @@ export default function Home() {
               <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Student View</span>
             </div>
             <div className="p-5 sm:p-8 print:p-0">
-              <MaterialPreview topic={generatedMaterial.topic || topic} level={generatedMaterial.level || level} duration={generatedMaterial.duration || duration} content={generatedMaterial.content} />
+              <MaterialPreview topic={generatedMaterial.topic || topic} level={generatedMaterial.level || level} duration={generatedMaterial.duration || duration} tone={generatedMaterial.tone || tone} content={generatedMaterial.content} />
             </div>
           </div>
         </div>
@@ -467,7 +467,7 @@ export default function Home() {
               See what gets generated
             </h2>
             <p className="text-slate-500 text-sm max-w-md mx-auto">
-              Here's a real example for the topic <span className="font-semibold text-slate-700">"My Daily Routine"</span> at A2 level.
+              Here's a real example for the topic <span className="font-semibold text-slate-700">"A Day at the Beach"</span> at A2 level.
             </p>
           </div>
 

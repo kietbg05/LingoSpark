@@ -7,6 +7,7 @@ interface MaterialPreviewProps {
   topic: string;
   level: string;
   duration: string;
+  tone?: string;
   content: any;
 }
 
@@ -110,7 +111,7 @@ const IdiomCard = memo(({ idiom, idx, isPlaying, onSpeak }: {
 IdiomCard.displayName = "IdiomCard";
 
 /* ── Main component ──────────────────────────────────────────── */
-export function MaterialPreview({ topic, level, duration, content }: MaterialPreviewProps) {
+export function MaterialPreview({ topic, level, duration, tone, content }: MaterialPreviewProps) {
   const displayTopic = content?.topic ?? topic;
   const [playingId, setPlayingId]   = useState<string | null>(null);
   const playingIdRef                = useRef<string | null>(null);
@@ -171,6 +172,11 @@ export function MaterialPreview({ topic, level, duration, content }: MaterialPre
               <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full print:text-black print:bg-slate-100">
                 {duration}
               </span>
+              {tone && tone !== "Standard" && (
+                <span className="text-[11px] font-bold uppercase tracking-wider text-orange-400 bg-orange-500/10 px-2.5 py-1 rounded-full print:text-black print:bg-slate-100">
+                  {tone}
+                </span>
+              )}
             </div>
           </div>
           <div className="shrink-0 w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/30 print:hidden">
