@@ -38,17 +38,17 @@ const FEATURES = [
 
 const EXAMPLE = {
   vocab: [
-    { word: "doom-scrolling",  meaning: "Compulsively scrolling through bad news online",          example: "Many students engage in doom-scrolling before bed." },
-    { word: "digital detox",   meaning: "A period of time away from screens and social media",     example: "She felt much better after a weekend digital detox." },
-    { word: "echo chamber",    meaning: "An environment where one's beliefs are reinforced only",  example: "Social media algorithms can trap users in an echo chamber." },
+    { word: "routine",   meaning: "Things you do regularly every day",              example: "My morning routine starts with a cup of coffee." },
+    { word: "hobby",     meaning: "An activity you enjoy in your free time",        example: "My favourite hobby is drawing animals." },
+    { word: "schedule",  meaning: "A plan that shows when things will happen",      example: "I have a busy schedule this week." },
   ],
   questions: [
-    "How many hours a day do you spend on social media? Has that changed in the past year?",
-    "Do you think social media platforms have a responsibility to protect users' mental health?",
-    "Have you ever taken a digital detox? What was it like?",
+    "What time do you usually wake up? Do you consider yourself a morning person?",
+    "What is your favourite part of the day and why?",
+    "Do you have a hobby you do every week? Tell us about it!",
   ],
-  topic: "Social Media & Mental Health",
-  level: "CEFR B2 Upper Intermediate",
+  topic: "My Daily Routine",
+  level: "CEFR A2 Beginner",
   duration: "60 mins",
 };
 
@@ -192,10 +192,19 @@ export default function Home() {
     setUsageRemaining(null);
   };
 
-  const copyLink = () => {
+  const copyLink = async () => {
     const link = shortLink || shareableLink;
     if (!link) return;
-    navigator.clipboard.writeText(link);
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      // Fallback for browsers that block clipboard API
+      const el = document.createElement("textarea");
+      el.value = link; el.style.position = "fixed"; el.style.opacity = "0";
+      document.body.appendChild(el); el.select();
+      document.execCommand("copy");
+      document.body.removeChild(el);
+    }
     setCopied(true); setTimeout(() => setCopied(false), 2000);
   };
 
@@ -269,7 +278,7 @@ export default function Home() {
                 {copied ? "Done" : "Copy"}
               </button>
             </div>
-            <div className="flex flex-col gap-2 mt-auto">
+            <div className="flex flex-col gap-2">
               <button onClick={copyDocument} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
                 {isDocCopied ? <Check className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
                 {isDocCopied ? "Copied!" : "Copy as text"}
@@ -349,13 +358,17 @@ export default function Home() {
           )}
         </nav>
 
-        <div className="relative z-10 max-w-3xl mx-auto px-6 pt-12 pb-28 text-center">
-          <div className="inline-flex items-center gap-2 bg-zinc-900/70 border border-zinc-700/50 backdrop-blur-sm rounded-full px-4 py-1.5 mb-8">
+        <div className="relative z-10 max-w-3xl mx-auto px-5 sm:px-6 pt-8 sm:pt-12 pb-20 sm:pb-28 text-center">
+          <div className="inline-flex items-center gap-2 bg-zinc-900/70 border border-zinc-700/50 backdrop-blur-sm rounded-full px-4 py-1.5 mb-5 sm:mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             <span className="text-xs text-zinc-400 font-medium">2 free lessons · No credit card required</span>
           </div>
 
-          <h1 className="text-5xl md:text-[62px] font-extrabold text-white leading-[1.06] tracking-tight mb-5">
+          <p className="text-sm sm:text-base font-semibold text-orange-400 tracking-wide mb-3 sm:mb-4">
+            Lead class discussions with humor and confidence!
+          </p>
+
+          <h1 className="text-4xl sm:text-5xl md:text-[62px] font-extrabold text-white leading-[1.06] tracking-tight mb-4 sm:mb-5">
             Your next ESL lesson,
             <br />
             <span className="bg-gradient-to-r from-orange-400 via-orange-300 to-amber-300 bg-clip-text text-transparent">
@@ -363,7 +376,7 @@ export default function Home() {
             </span>
           </h1>
 
-          <p className="text-base text-zinc-400 max-w-md mx-auto leading-relaxed mb-10">
+          <p className="text-sm sm:text-base text-zinc-400 max-w-md mx-auto leading-relaxed mb-8 sm:mb-10">
             Enter a topic, choose your settings, and get a complete discussion plan — vocabulary, ice breakers, questions, and role play.
           </p>
 
@@ -469,7 +482,7 @@ export default function Home() {
               See what gets generated
             </h2>
             <p className="text-slate-500 text-sm max-w-md mx-auto">
-              Here's a real example for the topic <span className="font-semibold text-slate-700">"Social Media & Mental Health"</span> at B2 level.
+              Here's a real example for the topic <span className="font-semibold text-slate-700">"My Daily Routine"</span> at A2 level.
             </p>
           </div>
 
