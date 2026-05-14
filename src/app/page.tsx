@@ -719,6 +719,8 @@ export default function Home() {
             <span>No sign-up</span>
             <span>·</span>
             <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-orange-500" /> Powered by Gemini AI</span>
+            <span>·</span>
+            <a href="/privacy" className="hover:text-zinc-400 transition-colors">Privacy Policy</a>
           </div>
         </div>
       </footer>
