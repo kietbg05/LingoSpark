@@ -352,7 +352,7 @@ export default function Home() {
         <div className="relative z-10 max-w-3xl mx-auto px-6 pt-12 pb-28 text-center">
           <div className="inline-flex items-center gap-2 bg-zinc-900/70 border border-zinc-700/50 backdrop-blur-sm rounded-full px-4 py-1.5 mb-8">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-xs text-zinc-400 font-medium">Free · No sign-up required</span>
+            <span className="text-xs text-zinc-400 font-medium">2 free lessons · No credit card required</span>
           </div>
 
           <h1 className="text-5xl md:text-[62px] font-extrabold text-white leading-[1.06] tracking-tight mb-5">
@@ -554,7 +554,7 @@ export default function Home() {
       <div ref={formRef} className="bg-slate-50 border-t border-slate-100 py-20 px-4">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Free, no sign-up</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">2 free lessons · Sign up for 10/month</p>
             <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
               Generate your first lesson
             </h2>

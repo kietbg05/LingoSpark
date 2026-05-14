@@ -32,6 +32,8 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
   const [emailSent, setEmailSent] = useState(false);
   const [sentTo, setSentTo]       = useState("");
   const [cooldown, setCooldown]   = useState(0);
+  const [forgotPassword, setForgotPassword] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   /* ── Resend cooldown timer ───────────────────────────────────── */
   useEffect(() => {
@@ -41,7 +43,18 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
   }, [cooldown]);
 
   const switchTab = (t: "signup" | "signin") => {
-    setTab(t); setError(null); setEmailSent(false);
+    setTab(t); setError(null); setEmailSent(false); setForgotPassword(false); setResetSent(false);
+  };
+
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true); setError(null);
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/callback?next=/`,
+    });
+    if (error) setError(error.message);
+    else setResetSent(true);
+    setLoading(false);
   };
 
   /* ── Google OAuth ────────────────────────────────────────────── */
@@ -152,6 +165,47 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
               Can't find it? Check your spam folder.
             </p>
           </div>
+        ) : forgotPassword ? (
+          /* ── Forgot password screen ──────────────────────────── */
+          <div className="p-7">
+            <button onClick={onClose} className="absolute top-5 right-5 text-zinc-600 hover:text-zinc-400 transition-colors">
+              <X className="w-5 h-5" />
+            </button>
+            {resetSent ? (
+              <div className="text-center">
+                <div className="w-16 h-16 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center mx-auto mb-5">
+                  <Mail className="w-8 h-8 text-orange-400" />
+                </div>
+                <h2 className="text-xl font-bold text-white mb-2">Check your inbox</h2>
+                <p className="text-sm text-zinc-400 mb-1">We sent a password reset link to</p>
+                <p className="text-sm font-semibold text-white mb-6">{email}</p>
+                <button onClick={() => switchTab("signin")} className="w-full py-3 flex items-center justify-center gap-2 text-sm font-medium text-zinc-500 hover:text-zinc-300 transition-colors">
+                  <ArrowLeft className="w-4 h-4" /> Back to sign in
+                </button>
+              </div>
+            ) : (
+              <>
+                <button onClick={() => { setForgotPassword(false); setError(null); }} className="flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-300 transition-colors mb-5">
+                  <ArrowLeft className="w-4 h-4" /> Back
+                </button>
+                <h2 className="text-lg font-bold text-white mb-1">Reset your password</h2>
+                <p className="text-sm text-zinc-500 mb-5">Enter your email and we'll send you a reset link.</p>
+                {error && <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400">{error}</div>}
+                <form onSubmit={handleForgotPassword} className="space-y-4">
+                  <div className="relative">
+                    <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+                    <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com"
+                      className="w-full pl-10 pr-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm placeholder:text-zinc-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 focus:outline-none transition-all" />
+                  </div>
+                  <button type="submit" disabled={loading}
+                    className="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2">
+                    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    Send reset link
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
         ) : (
           /* ── Login / Signup form ─────────────────────────────── */
           <div className="p-7">
@@ -259,6 +313,15 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                   />
                 </div>
               </div>
+
+              {tab === "signin" && (
+                <div className="flex justify-end -mt-1">
+                  <button type="button" onClick={() => { setForgotPassword(true); setError(null); }}
+                    className="text-xs text-zinc-500 hover:text-orange-400 transition-colors">
+                    Forgot password?
+                  </button>
+                </div>
+              )}
 
               <button
                 type="submit"
