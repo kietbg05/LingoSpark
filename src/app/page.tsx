@@ -364,7 +364,7 @@ export default function Home() {
             <span className="text-xs text-zinc-400 font-medium">2 free lessons · No credit card required</span>
           </div>
 
-          <p className="text-sm sm:text-base font-semibold text-orange-400 tracking-wide mb-3 sm:mb-4">
+          <p className="text-xl sm:text-2xl font-bold text-orange-400 tracking-wide mb-3 sm:mb-4">
             Lead class discussions with humor and confidence!
           </p>
 
@@ -396,18 +396,6 @@ export default function Home() {
             </a>
           </div>
 
-          <div className="flex items-center justify-center divide-x divide-zinc-800">
-            {[
-              { val: "< 10s",  lbl: "to generate"    },
-              { val: "5",      lbl: "lesson sections" },
-              { val: "Free",   lbl: "no subscription" },
-            ].map(({ val, lbl }) => (
-              <div key={lbl} className="px-6 md:px-10 first:pl-0 last:pr-0 flex flex-col items-center gap-1">
-                <span className="text-2xl font-extrabold text-white tracking-tight">{val}</span>
-                <span className="text-xs text-zinc-500">{lbl}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
