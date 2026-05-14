@@ -1,0 +1,183 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Sparkles } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Terms of Service — LingoSpark",
+  description: "Terms and conditions for using LingoSpark.",
+};
+
+export default function TermsOfService() {
+  return (
+    <div className="min-h-screen bg-zinc-950 text-zinc-300">
+      {/* Nav */}
+      <header className="border-b border-zinc-900 px-4 py-4">
+        <div className="max-w-3xl mx-auto">
+          <Link href="/" className="flex items-center gap-2.5 w-fit">
+            <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center">
+              <Sparkles className="w-3.5 h-3.5 text-white" />
+            </div>
+            <span className="text-white font-bold text-sm tracking-tight">LingoSpark</span>
+          </Link>
+        </div>
+      </header>
+
+      {/* Content */}
+      <main className="max-w-3xl mx-auto px-4 py-14">
+        <h1 className="text-3xl font-bold text-white mb-2">Terms of Service</h1>
+        <p className="text-sm text-zinc-500 mb-10">Last updated: May 15, 2025</p>
+
+        <div className="space-y-10 text-sm leading-relaxed">
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">1. Acceptance of Terms</h2>
+            <p>
+              By accessing or using LingoSpark at{" "}
+              <span className="text-orange-400">lingospark.app</span> ("the Service"), you agree to
+              be bound by these Terms of Service. If you do not agree, please do not use the Service.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">2. Description of Service</h2>
+            <p>
+              LingoSpark is an AI-powered lesson planning tool for ESL (English as a Second Language)
+              teachers and tutors. It generates lesson materials including vocabulary lists, ice
+              breakers, discussion questions, and role-play scenarios from a topic you provide.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">3. Free Tier and Usage Limits</h2>
+            <p className="mb-3">
+              The Service is provided free of charge subject to the following usage limits:
+            </p>
+            <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-4 space-y-2">
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-400">Guest (no account)</span>
+                <span className="text-zinc-300 font-medium">2 lessons total</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-400">Registered user</span>
+                <span className="text-zinc-300 font-medium">4 lessons per month</span>
+              </div>
+            </div>
+            <p className="mt-3 text-zinc-400">
+              We reserve the right to modify these limits at any time. Continued use of the Service
+              after any change constitutes acceptance of the new limits.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">4. User Accounts</h2>
+            <p className="mb-2 text-zinc-400">When creating an account, you agree to:</p>
+            <ul className="list-disc list-inside space-y-1 text-zinc-400 ml-2">
+              <li>Provide accurate and complete information.</li>
+              <li>Keep your password secure and not share it with others.</li>
+              <li>Notify us immediately of any unauthorized use of your account.</li>
+              <li>Be responsible for all activity that occurs under your account.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">5. Acceptable Use</h2>
+            <p className="mb-2 text-zinc-400">You agree not to:</p>
+            <ul className="list-disc list-inside space-y-1 text-zinc-400 ml-2">
+              <li>Use the Service for any unlawful purpose.</li>
+              <li>Attempt to reverse-engineer, scrape, or systematically extract content from the Service.</li>
+              <li>Use automated tools (bots, scripts) to generate lessons at scale.</li>
+              <li>Resell or redistribute generated content as your own product.</li>
+              <li>Submit prompts that contain harmful, abusive, or illegal content.</li>
+            </ul>
+            <p className="mt-3 text-zinc-400">
+              We reserve the right to suspend or terminate accounts that violate these terms.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">6. AI-Generated Content</h2>
+            <p className="mb-2 text-zinc-400">
+              Lesson content is generated by Google Gemini AI. You acknowledge that:
+            </p>
+            <ul className="list-disc list-inside space-y-1 text-zinc-400 ml-2">
+              <li>AI-generated content may contain errors, inaccuracies, or inappropriate language.</li>
+              <li>You are responsible for reviewing content before using it in a classroom.</li>
+              <li>LingoSpark makes no guarantee about the accuracy or pedagogical suitability of generated materials.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">7. Intellectual Property</h2>
+            <p className="mb-2 text-zinc-400">
+              The LingoSpark name, logo, and interface design are our intellectual property.
+            </p>
+            <p className="text-zinc-400">
+              Lesson content generated through the Service based on your topic input may be used
+              freely for personal and classroom purposes. You may not resell generated content or
+              incorporate it into a competing product without our written permission.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">8. Disclaimer of Warranties</h2>
+            <p className="text-zinc-400">
+              The Service is provided{" "}
+              <span className="text-white font-medium">"as is"</span> without warranties of any kind,
+              express or implied. We do not warrant that the Service will be uninterrupted, error-free,
+              or free of harmful components. Your use of the Service is at your own risk.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">9. Limitation of Liability</h2>
+            <p className="text-zinc-400">
+              To the fullest extent permitted by law, LingoSpark and its operators shall not be
+              liable for any indirect, incidental, special, consequential, or punitive damages arising
+              from your use of or inability to use the Service.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">10. Termination</h2>
+            <p className="text-zinc-400">
+              We reserve the right to suspend or terminate your access to the Service at any time, for
+              any reason, including violation of these Terms. You may delete your account at any time
+              from your dashboard.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">11. Changes to These Terms</h2>
+            <p className="text-zinc-400">
+              We may update these Terms at any time. When we do, we will update the "Last updated"
+              date above. Continued use of the Service after changes constitutes acceptance of the
+              updated Terms.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-white mb-3">12. Contact</h2>
+            <p className="text-zinc-400">
+              For questions about these Terms, contact us at{" "}
+              <a href="mailto:support@lingospark.app" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
+                support@lingospark.app
+              </a>.
+            </p>
+          </section>
+
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-zinc-900 py-8 px-4 mt-10">
+        <div className="max-w-3xl mx-auto flex items-center justify-between text-xs text-zinc-600">
+          <span>© {new Date().getFullYear()} LingoSpark. All rights reserved.</span>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy" className="hover:text-zinc-400 transition-colors">Privacy Policy</Link>
+            <Link href="/" className="hover:text-zinc-400 transition-colors">← Back to app</Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

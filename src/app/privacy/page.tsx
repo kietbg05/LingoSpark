@@ -182,7 +182,10 @@ export default function PrivacyPolicy() {
       <footer className="border-t border-zinc-900 py-8 px-4 mt-10">
         <div className="max-w-3xl mx-auto flex items-center justify-between text-xs text-zinc-600">
           <span>© {new Date().getFullYear()} LingoSpark. All rights reserved.</span>
-          <Link href="/" className="hover:text-zinc-400 transition-colors">← Back to app</Link>
+          <div className="flex items-center gap-4">
+            <Link href="/terms" className="hover:text-zinc-400 transition-colors">Terms of Service</Link>
+            <Link href="/" className="hover:text-zinc-400 transition-colors">← Back to app</Link>
+          </div>
         </div>
       </footer>
     </div>

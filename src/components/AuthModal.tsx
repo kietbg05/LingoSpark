@@ -30,11 +30,12 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError]         = useState<string | null>(null);
   const [signupSuccess, setSignupSuccess] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [forgotPassword, setForgotPassword] = useState(false);
   const [resetSent, setResetSent] = useState(false);
 
   const switchTab = (t: "signup" | "signin") => {
-    setTab(t); setError(null); setSignupSuccess(false); setForgotPassword(false); setResetSent(false);
+    setTab(t); setError(null); setSignupSuccess(false); setAgreedToTerms(false); setForgotPassword(false); setResetSent(false);
   };
 
   const handleForgotPassword = async (e: React.FormEvent) => {
@@ -273,9 +274,30 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                 </div>
               )}
 
+              {tab === "signup" && (
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreedToTerms}
+                    onChange={e => setAgreedToTerms(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-orange-500 accent-orange-500 shrink-0 cursor-pointer"
+                  />
+                  <span className="text-xs text-zinc-500 leading-relaxed">
+                    I agree to the{" "}
+                    <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-zinc-300 hover:text-orange-400 underline underline-offset-2 transition-colors">
+                      Terms of Service
+                    </a>{" "}
+                    and{" "}
+                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-zinc-300 hover:text-orange-400 underline underline-offset-2 transition-colors">
+                      Privacy Policy
+                    </a>
+                  </span>
+                </label>
+              )}
+
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || (tab === "signup" && !agreedToTerms)}
                 className="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
