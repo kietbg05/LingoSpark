@@ -6,10 +6,12 @@ import { Sparkles } from "lucide-react";
 export const revalidate = 3600;
 
 interface RoomPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default async function RoomPage({ params }: RoomPageProps) {
+  const { id } = await params;
+
   if (!supabase) {
     return (
       <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
@@ -21,7 +23,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
   const { data, error } = await supabase
     .from("materials")
     .select("id, topic, level, duration, content")
-    .eq("id", params.id)
+    .eq("id", id)
     .single();
 
   if (error || !data) notFound();
