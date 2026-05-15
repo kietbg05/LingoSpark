@@ -12,7 +12,7 @@ const nextConfig = {
           // Only send the origin (no path) in Referer headers to third parties
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // Disable browser features the app doesn't use
-          { key: "Permissions-Policy", value: "camera=(), geolocation=(), payment=()" },
+          { key: "Permissions-Policy", value: "camera=(), geolocation=()" },
           // Force HTTPS for 1 year (browsers won't downgrade to HTTP)
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
           // Basic XSS filter for older browsers
@@ -23,14 +23,14 @@ const nextConfig = {
             value: [
               "default-src 'self'",
               // Next.js requires unsafe-inline for its runtime scripts/styles
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://js.stripe.com",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",
               // Allow Supabase, Google OAuth, and Vercel Analytics connections
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com https://accounts.google.com",
-              // Google OAuth popup/redirect
-              "frame-src https://accounts.google.com",
+              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com https://accounts.google.com https://api.stripe.com",
+              // Google OAuth and Stripe popups/redirects
+              "frame-src https://accounts.google.com https://js.stripe.com https://hooks.stripe.com",
               "object-src 'none'",
               "base-uri 'self'",
               "form-action 'self' https://accounts.google.com",

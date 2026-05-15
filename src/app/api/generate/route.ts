@@ -71,31 +71,44 @@ export async function POST(req: Request) {
 
     /* ── Usage / trial limit ─────────────────────────────────── */
     let currentCount = 0;
+    let isPro        = false;
 
     if (userId && supabase) {
-      // Logged-in user — check usage table
-      let { data: usage } = await supabase
-        .from("usage")
-        .select("count, reset_at")
+      // Check Pro subscription — active Pro users have unlimited lessons
+      const { data: sub } = await supabase
+        .from("subscriptions")
+        .select("status, current_period_end")
         .eq("user_id", userId)
         .single();
 
-      if (!usage) {
-        // Trigger should have created this, but fallback just in case
-        await supabase.from("usage").insert({ user_id: userId, count: 0 });
-        usage = { count: 0, reset_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() };
-      }
+      isPro =
+        sub?.status === "active" &&
+        !!sub?.current_period_end &&
+        new Date(sub.current_period_end) > new Date();
 
-      // Monthly reset
-      if (new Date(usage.reset_at) < new Date()) {
-        const newResetAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-        await supabase.from("usage").update({ count: 0, reset_at: newResetAt }).eq("user_id", userId);
-        usage.count = 0;
-      }
+      if (!isPro) {
+        // Free user — enforce monthly lesson limit
+        let { data: usage } = await supabase
+          .from("usage")
+          .select("count, reset_at")
+          .eq("user_id", userId)
+          .single();
 
-      currentCount = usage.count;
-      if (currentCount >= USER_LIMIT) {
-        return NextResponse.json({ error: "usage_limit", remaining: 0 }, { status: 403 });
+        if (!usage) {
+          await supabase.from("usage").insert({ user_id: userId, count: 0 });
+          usage = { count: 0, reset_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() };
+        }
+
+        if (new Date(usage.reset_at) < new Date()) {
+          const newResetAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+          await supabase.from("usage").update({ count: 0, reset_at: newResetAt }).eq("user_id", userId);
+          usage.count = 0;
+        }
+
+        currentCount = usage.count;
+        if (currentCount >= USER_LIMIT) {
+          return NextResponse.json({ error: "usage_limit", remaining: 0 }, { status: 403 });
+        }
       }
     } else {
       // Guest — check Redis trial count
@@ -124,8 +137,8 @@ export async function POST(req: Request) {
 
         if (cached && cached.length > 0) {
           const m = cached[0];
-          await incrementUsage(userId, deviceId, currentCount, supabase, redis);
-          const remaining = userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
+          await incrementUsage(userId, deviceId, currentCount, supabase, redis, isPro);
+          const remaining = remainingCount(userId, isPro, currentCount);
           return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone, remaining });
         }
       } catch {
@@ -210,8 +223,8 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
     }
 
     /* ── Increment usage ─────────────────────────────────────── */
-    await incrementUsage(userId, deviceId, currentCount, supabase, redis);
-    const remaining = userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
+    await incrementUsage(userId, deviceId, currentCount, supabase, redis, isPro);
+    const remaining = remainingCount(userId, isPro, currentCount);
 
     /* ── Save to user lesson history (fire-and-forget) ──────── */
     if (userId && supabase) {
@@ -257,7 +270,9 @@ async function incrementUsage(
   currentCount: number,
   supabaseInstance: typeof supabase,
   redisInstance: typeof redis,
+  isPro = false,
 ) {
+  if (isPro) return; // Pro users — no usage tracking needed
   if (userId && supabaseInstance) {
     await supabaseInstance
       .from("usage")
@@ -267,4 +282,9 @@ async function incrementUsage(
     await redisInstance.incr(`trial:${deviceId}`);
     await redisInstance.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
   }
+}
+
+function remainingCount(userId: string | null, isPro: boolean, currentCount: number): number {
+  if (isPro) return -1; // -1 = unlimited, client treats this as "Pro"
+  return userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
 }
