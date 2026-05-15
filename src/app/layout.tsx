@@ -53,6 +53,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <head>
+        {/* Disable right-click, Ctrl+U (view source), F12 as basic deterrents */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){if(typeof window==='undefined')return;document.addEventListener('contextmenu',function(e){e.preventDefault();});document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='u'||e.key==='s'))e.preventDefault();if(e.key==='F12')e.preventDefault();});})();` }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
