@@ -33,7 +33,7 @@ export default function TermsOfService() {
             <h2 className="text-base font-semibold text-white mb-3">1. Acceptance of Terms</h2>
             <p>
               By accessing or using LingoSpark at{" "}
-              <span className="text-orange-400">lingospark.app</span> ("the Service"), you agree to
+              <span className="text-orange-400">lingospark.us</span> ("the Service"), you agree to
               be bound by these Terms of Service. If you do not agree, please do not use the Service.
             </p>
           </section>
@@ -159,8 +159,8 @@ export default function TermsOfService() {
             <h2 className="text-base font-semibold text-white mb-3">12. Contact</h2>
             <p className="text-zinc-400">
               For questions about these Terms, contact us at{" "}
-              <a href="mailto:support@lingospark.app" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
-                support@lingospark.app
+              <a href="mailto:support@lingospark.us" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
+                support@lingospark.us
               </a>.
             </p>
           </section>

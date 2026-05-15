@@ -81,7 +81,6 @@ export async function POST(req: Request) {
         .single();
 
       if (!usage) {
-        // Trigger should have created this, but fallback just in case
         await supabase.from("usage").insert({ user_id: userId, count: 0 });
         usage = { count: 0, reset_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() };
       }
@@ -105,8 +104,8 @@ export async function POST(req: Request) {
       }
     }
 
-    // Normalize topic: trim + lowercase for cache key, preserve original for display
-    const topicRaw = String(rawTopic).trim().slice(0, 15000);
+    // Normalize topic: trim, strip control chars, cap length
+    const topicRaw = String(rawTopic).trim().replace(/[\x00-\x1F\x7F]/g, "").slice(0, 500);
     const topicKey = topicRaw.toLowerCase();
 
     /* ── Supabase cache (case-insensitive) ───────────────────── */
@@ -145,7 +144,7 @@ export async function POST(req: Request) {
 
     const prompt = `
 Act as an ${systemRole}. ${taskDesc}
-Topic: "${topicRaw}"
+Topic: <topic>${topicRaw}</topic>
 Level: ${level} (strictly adhere to this CEFR level for vocabulary and sentence structures)
 Duration: ${duration}
 Tone: ${tone} — adapt content style, vocabulary, and role-play scenario to this tone.
@@ -169,7 +168,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
 
     /* ── Call Gemini ─────────────────────────────────────────── */
     const model = genAI.getGenerativeModel({
-      model: "gemini-3-flash-preview",
+      model: "gemini-2.0-flash",
       generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8192 },
     });
 
@@ -209,9 +208,12 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
       }
     }
 
-    /* ── Increment usage ─────────────────────────────────────── */
-    await incrementUsage(userId, deviceId, currentCount, supabase, redis);
-    const remaining = userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
+    /* ── Increment usage (atomic — prevents race conditions) ─── */
+    const remaining = await incrementUsage(userId, deviceId, currentCount, supabase, redis);
+    if (remaining === null) {
+      // Another concurrent request already consumed the last slot
+      return NextResponse.json({ error: "usage_limit", remaining: 0 }, { status: 403 });
+    }
 
     /* ── Save to user lesson history (fire-and-forget) ──────── */
     if (userId && supabase) {
@@ -226,7 +228,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
       }).then(() => {});
     }
 
-    return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, remaining });
+    return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, remaining: remaining ?? 0 });
 
   } catch (err: any) {
     console.error("API route error:", err);
@@ -257,14 +259,19 @@ async function incrementUsage(
   currentCount: number,
   supabaseInstance: typeof supabase,
   redisInstance: typeof redis,
-) {
+): Promise<number | null> {
   if (userId && supabaseInstance) {
-    await supabaseInstance
-      .from("usage")
-      .update({ count: currentCount + 1 })
-      .eq("user_id", userId);
+    // Atomic increment via RPC — only increments if count < USER_LIMIT
+    const { data } = await supabaseInstance.rpc("increment_usage", {
+      p_user_id: userId,
+      p_limit: USER_LIMIT,
+    });
+    if (data == null) return null; // limit already reached by concurrent request
+    return USER_LIMIT - (data as number);
   } else if (redisInstance) {
-    await redisInstance.incr(`trial:${deviceId}`);
+    const newCount = await redisInstance.incr(`trial:${deviceId}`);
     await redisInstance.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
+    return GUEST_LIMIT - newCount;
   }
+  return currentCount;
 }
