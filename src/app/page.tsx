@@ -1,3 +1,4 @@
+// Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -728,6 +729,8 @@ export default function Home() {
             <a href="/privacy" className="hover:text-zinc-400 transition-colors">Privacy Policy</a>
             <span>·</span>
             <a href="/terms" className="hover:text-zinc-400 transition-colors">Terms of Service</a>
+            <span>·</span>
+            <span title="© 2024-2026 Gia-Kiet Bui. All Rights Reserved.">© 2026 Gia-Kiet Bui</span>
           </div>
         </div>
       </footer>

@@ -1,3 +1,4 @@
+// Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 "use client";
 
 import { useState, useRef, useCallback, memo } from "react";
