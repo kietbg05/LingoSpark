@@ -1,3 +1,4 @@
+// Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { supabase } from "@/lib/supabase";
@@ -118,8 +119,8 @@ export async function POST(req: Request) {
       }
     }
 
-    // Normalize topic: trim + lowercase for cache key, preserve original for display
-    const topicRaw = String(rawTopic).trim().slice(0, 15000);
+    // Normalize topic: trim, strip control chars, cap length
+    const topicRaw = String(rawTopic).trim().replace(/[\x00-\x1F\x7F]/g, "").slice(0, 500);
     const topicKey = topicRaw.toLowerCase();
 
     /* ── Supabase cache (case-insensitive) ───────────────────── */
@@ -139,7 +140,7 @@ export async function POST(req: Request) {
           const m = cached[0];
           await incrementUsage(userId, deviceId, currentCount, supabase, redis, isPro);
           const remaining = remainingCount(userId, isPro, currentCount);
-          return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone, remaining });
+          return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone, remaining, _owner: "lingospark.us" });
         }
       } catch {
         // Cache miss — continue to Gemini
@@ -158,7 +159,7 @@ export async function POST(req: Request) {
 
     const prompt = `
 Act as an ${systemRole}. ${taskDesc}
-Topic: "${topicRaw}"
+Topic: <topic>${topicRaw}</topic>
 Level: ${level} (strictly adhere to this CEFR level for vocabulary and sentence structures)
 Duration: ${duration}
 Tone: ${tone} — adapt content style, vocabulary, and role-play scenario to this tone.
@@ -239,7 +240,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
       }).then(() => {});
     }
 
-    return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, remaining });
+    return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, remaining, _owner: "lingospark.us" });
 
   } catch (err: any) {
     console.error("API route error:", err);

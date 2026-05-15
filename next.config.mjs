@@ -1,5 +1,12 @@
+// Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Never expose source maps to the browser in production
+  productionBrowserSourceMaps: false,
+
+  // Turbopack (Next.js 16 default) handles minification natively — no webpack config needed
+  turbopack: {},
+
   async headers() {
     return [
       {

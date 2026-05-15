@@ -1,3 +1,4 @@
+// Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";

@@ -1,3 +1,4 @@
+// Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -81,7 +82,12 @@ export default function Home() {
   useEffect(() => {
     const saved = localStorage.getItem("text2talk_history");
     if (saved) try { setHistory(JSON.parse(saved)); } catch {}
-    const dataParam = new URLSearchParams(window.location.search).get("data");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") === "auth_callback_failed") {
+      setErrorMsg("Sign-in failed. Please try again.");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+    const dataParam = params.get("data");
     if (dataParam) {
       setIsDecoding(true);
       decompressFromEncodedURIComponent(dataParam)
@@ -324,20 +330,19 @@ export default function Home() {
             <span className="text-white font-bold tracking-tight text-sm sm:text-base">LingoSpark</span>
           </div>
           {user ? (
-            <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <a
                 href="/dashboard"
-                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-zinc-400 hover:text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 hover:border-zinc-500 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all whitespace-nowrap"
               >
-                <span className="hidden sm:inline">Dashboard</span>
-                <span className="sm:hidden">📋</span>
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span>My Lessons</span>
               </a>
               <button
                 onClick={handleLogout}
-                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 text-zinc-400 hover:text-white text-xs sm:text-sm font-medium transition-colors"
+                className="flex items-center gap-1 px-2 sm:px-3 py-2 text-zinc-500 hover:text-white text-xs sm:text-sm transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">Log out</span>
               </button>
             </div>
           ) : (
@@ -364,34 +369,51 @@ export default function Home() {
             <span className="text-xs text-zinc-400 font-medium">2 free lessons · No credit card required</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-white leading-[1.08] tracking-tight mb-4 sm:mb-5">
-            Your next ESL lesson,
+          <h1 className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-white leading-[1.08] tracking-tight mb-4 sm:mb-6">
+            Lead class discussions with
             <br />
             <span className="bg-gradient-to-r from-orange-400 via-orange-300 to-amber-300 bg-clip-text text-transparent">
-              ready in seconds.
+              humor and confidence!
             </span>
           </h1>
 
-          <p className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-zinc-300 leading-[1.08] tracking-tight mb-6 sm:mb-8">
-            Lead class discussions with focus and confidence!
+          <p className="text-base sm:text-lg text-zinc-400 leading-relaxed mb-8 max-w-lg mx-auto">
+            Type any topic, paste a news URL, or drop in a reading text — get a full lesson plan in under 10 seconds.
           </p>
 
+          {/* ── Inline hero form ── */}
+          <form
+            onSubmit={handleGenerate}
+            className="w-full max-w-xl mx-auto mb-4"
+          >
+            <div className="flex flex-col sm:flex-row gap-2 bg-zinc-900/80 border border-zinc-700/60 backdrop-blur-sm rounded-2xl p-2">
+              <input
+                type="text"
+                value={topic}
+                onChange={e => setTopic(e.target.value)}
+                placeholder="e.g., Social Media, Climate Change, AI…"
+                className="flex-1 px-4 py-3 bg-transparent text-white placeholder:text-zinc-500 text-sm outline-none"
+              />
+              <button
+                type="submit"
+                disabled={isGenerating || !topic}
+                className="flex items-center justify-center gap-2 px-5 py-3 bg-orange-500 hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-orange-500/30 whitespace-nowrap"
+              >
+                {isGenerating
+                  ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating…</>
+                  : <><Sparkles className="w-4 h-4" /> Generate free</>
+                }
+              </button>
+            </div>
+          </form>
 
-          <div className="flex flex-col items-center gap-3 mb-4">
-            <button
-              onClick={scrollToForm}
-              className="flex items-center gap-2 px-7 py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl shadow-xl shadow-orange-500/30 hover:shadow-orange-500/40 transition-all text-sm w-full sm:w-auto"
-            >
-              <Sparkles className="w-4 h-4" /> Generate a lesson plan free
-            </button>
-            <a
-              href="#how-it-works"
-              onClick={e => { e.preventDefault(); document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" }); }}
-              className="text-sm text-zinc-500 hover:text-zinc-300 transition-colors flex items-center gap-1"
-            >
-              See how it works <ChevronDown className="w-3.5 h-3.5" />
-            </a>
-          </div>
+          <a
+            href="#how-it-works"
+            onClick={e => { e.preventDefault(); document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" }); }}
+            className="text-sm text-zinc-600 hover:text-zinc-400 transition-colors flex items-center justify-center gap-1"
+          >
+            See how it works <ChevronDown className="w-3.5 h-3.5" />
+          </a>
 
         </div>
       </div>
@@ -561,7 +583,7 @@ export default function Home() {
               <p className={`text-xs mt-2 font-medium ${usageRemaining <= 1 ? "text-orange-500" : "text-slate-400"}`}>
                 {user
                   ? `${usageRemaining} lesson${usageRemaining !== 1 ? "s" : ""} remaining this month`
-                  : `${usageRemaining} free lesson${usageRemaining !== 1 ? "s" : ""} remaining — sign up for 10/month`}
+                  : `${usageRemaining} free lesson${usageRemaining !== 1 ? "s" : ""} remaining — sign up for 4/month`}
               </p>
             )}
           </div>
@@ -570,8 +592,20 @@ export default function Home() {
             <div className="h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-400" />
             <div className="p-7 sm:p-9">
               {errorMsg && (
-                <div className="mb-6 flex items-start gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-600">
-                  <span className="shrink-0 mt-0.5">⚠️</span><p>{errorMsg}</p>
+                <div className="mb-6 flex items-start justify-between gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-600">
+                  <div className="flex items-start gap-3">
+                    <span className="shrink-0 mt-0.5">⚠️</span>
+                    <p>{errorMsg}</p>
+                  </div>
+                  {(errorMsg.includes("overloaded") || errorMsg.includes("unavailable") || errorMsg.includes("try again")) && topic && (
+                    <button
+                      type="button"
+                      onClick={handleGenerate as any}
+                      className="shrink-0 px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
+                    >
+                      Retry ↺
+                    </button>
+                  )}
                 </div>
               )}
               <form onSubmit={handleGenerate} className="space-y-6">
@@ -723,6 +757,8 @@ export default function Home() {
             <a href="/privacy" className="hover:text-zinc-400 transition-colors">Privacy Policy</a>
             <span>·</span>
             <a href="/terms" className="hover:text-zinc-400 transition-colors">Terms of Service</a>
+            <span>·</span>
+            <span title="© 2024-2026 Gia-Kiet Bui. All Rights Reserved.">© 2026 Gia-Kiet Bui</span>
           </div>
         </div>
       </footer>
