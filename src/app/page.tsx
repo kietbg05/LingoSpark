@@ -114,7 +114,22 @@ export default function Home() {
   }, [generatedMaterial]);
 
   useEffect(() => {
-    supabaseClient.auth.getUser().then(({ data }) => setUser(data.user));
+    supabaseClient.auth.getUser().then(async ({ data }) => {
+      setUser(data.user);
+      // Fetch usage + subscription on load so logged-in users see remaining count immediately
+      if (data.user) {
+        const [{ data: usageData }, { data: subData }] = await Promise.all([
+          supabaseClient.from("usage").select("count").eq("user_id", data.user.id).single(),
+          supabaseClient.from("subscriptions").select("status, current_period_end").eq("user_id", data.user.id).single(),
+        ]);
+        const isPro = subData?.status === "active" && subData?.current_period_end && new Date(subData.current_period_end) > new Date();
+        if (isPro) {
+          setUsageRemaining(-1);
+        } else if (usageData) {
+          setUsageRemaining(Math.max(0, 4 - usageData.count));
+        }
+      }
+    });
     const { data: { subscription } } = supabaseClient.auth.onAuthStateChange((event, session) => {
       const newUser = session?.user ?? null;
       setUser(prev => {
@@ -201,18 +216,22 @@ export default function Home() {
 
   const handleUpgrade = async (plan: "monthly" | "yearly") => {
     setUpgradingPlan(plan);
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    const res = await fetch("/api/stripe/checkout", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
-      },
-      body: JSON.stringify({ plan }),
-    });
-    const body = await res.json();
-    if (body.url) window.location.href = body.url;
-    else setUpgradingPlan(null);
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ plan }),
+      });
+      const body = await res.json();
+      if (body.url) window.location.href = body.url;
+      else setUpgradingPlan(null);
+    } catch {
+      setUpgradingPlan(null);
+    }
   };
 
   const copyLink = async () => {
@@ -839,9 +858,9 @@ export default function Home() {
       {/* ══════════════ UPGRADE MODAL (usage_limit) ══════════════ */}
       {showAuthModal && authModalReason === "usage_limit" && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowAuthModal(false)} />
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => { setShowAuthModal(false); setAuthModalReason(undefined); }} />
           <div className="relative w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl p-7 animate-in fade-in zoom-in-95 duration-200">
-            <button onClick={() => setShowAuthModal(false)} className="absolute top-5 right-5 text-zinc-600 hover:text-zinc-400 transition-colors">
+            <button onClick={() => { setShowAuthModal(false); setAuthModalReason(undefined); }} className="absolute top-5 right-5 text-zinc-600 hover:text-zinc-400 transition-colors">
               <X className="w-5 h-5" />
             </button>
 
@@ -882,7 +901,7 @@ export default function Home() {
       {showAuthModal && authModalReason !== "usage_limit" && (
         <AuthModal
           reason={authModalReason}
-          onClose={() => setShowAuthModal(false)}
+          onClose={() => { setShowAuthModal(false); setAuthModalReason(undefined); }}
           onSuccess={async () => {
             setShowAuthModal(false);
             const { data } = await supabaseClient.auth.getUser();

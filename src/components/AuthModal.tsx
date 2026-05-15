@@ -53,11 +53,20 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
   /* ── Google OAuth ────────────────────────────────────────────── */
   const handleGoogleSignIn = async () => {
     setGoogleLoading(true);
-    await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
-    });
-    // page redirects — no need to setGoogleLoading(false)
+    try {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (error) {
+        setError(error.message);
+        setGoogleLoading(false);
+      }
+      // on success, page redirects — no need to reset loading
+    } catch {
+      setError("Failed to sign in with Google. Please try again.");
+      setGoogleLoading(false);
+    }
   };
 
   /* ── Email / password ────────────────────────────────────────── */

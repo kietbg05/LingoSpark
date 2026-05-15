@@ -92,32 +92,40 @@ export default function Dashboard() {
 
   const handleUpgrade = async (plan: "monthly" | "yearly") => {
     setUpgradingPlan(plan);
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    const res = await fetch("/api/stripe/checkout", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
-      },
-      body: JSON.stringify({ plan }),
-    });
-    const body = await res.json();
-    if (body.url) window.location.href = body.url;
-    else setUpgradingPlan(null);
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        },
+        body: JSON.stringify({ plan }),
+      });
+      const body = await res.json();
+      if (body.url) window.location.href = body.url;
+      else setUpgradingPlan(null);
+    } catch {
+      setUpgradingPlan(null);
+    }
   };
 
   const [billingLoading, setBillingLoading] = useState(false);
 
   const handleManageBilling = async () => {
     setBillingLoading(true);
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    const res = await fetch("/api/stripe/portal", {
-      method: "POST",
-      headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
-    });
-    const body = await res.json();
-    if (body.url) window.location.href = body.url;
-    else setBillingLoading(false);
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const res = await fetch("/api/stripe/portal", {
+        method: "POST",
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+      });
+      const body = await res.json();
+      if (body.url) window.location.href = body.url;
+      else setBillingLoading(false);
+    } catch {
+      setBillingLoading(false);
+    }
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
@@ -137,15 +145,20 @@ export default function Dashboard() {
   const handleDeleteAccount = async () => {
     setDeleting(true);
     setDeleteError(null);
-    const res = await fetch("/api/delete-account", { method: "DELETE" });
-    if (!res.ok) {
-      const body = await res.json();
-      setDeleteError(body.error ?? "Something went wrong. Please try again.");
+    try {
+      const res = await fetch("/api/delete-account", { method: "DELETE" });
+      if (!res.ok) {
+        const body = await res.json();
+        setDeleteError(body.error ?? "Something went wrong. Please try again.");
+        setDeleting(false);
+        return;
+      }
+      await supabaseClient.auth.signOut();
+      router.replace("/");
+    } catch {
+      setDeleteError("Network error. Please try again.");
       setDeleting(false);
-      return;
     }
-    await supabaseClient.auth.signOut();
-    router.replace("/");
   };
 
   if (loading) {
