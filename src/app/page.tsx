@@ -12,6 +12,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
 import { AuthModal } from "@/components/AuthModal";
 import { supabaseClient } from "@/lib/supabase-client";
+import { track } from "@vercel/analytics";
 import type { User } from "@supabase/supabase-js";
 
 const LOADING_STEPS = [
@@ -192,6 +193,7 @@ export default function Home() {
 
       if (res.status === 403) {
         if (data.error === "trial_limit" || data.error === "usage_limit") {
+          track("limit_hit", { type: data.error });
           setAuthModalReason(data.error);
           setShowAuthModal(true);
         }
@@ -200,6 +202,7 @@ export default function Home() {
 
       if (!res.ok) throw new Error(data.error || "Generation failed. Please try again.");
 
+      track("lesson_generated", { level, duration, sessionType, tone, is_user: !!user });
       setGeneratedMaterial(data);
       saveToHistory(data);
       if (typeof data.remaining === "number") setUsageRemaining(data.remaining);
@@ -215,6 +218,7 @@ export default function Home() {
   };
 
   const handleUpgrade = async (plan: "monthly" | "yearly") => {
+    track("upgrade_clicked", { plan, source: "landing" });
     setUpgradingPlan(plan);
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
