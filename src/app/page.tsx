@@ -370,10 +370,10 @@ export default function Home() {
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-white leading-[1.08] tracking-tight mb-4 sm:mb-6">
-            Your next ESL lesson,
+            Lead class discussions with
             <br />
             <span className="bg-gradient-to-r from-orange-400 via-orange-300 to-amber-300 bg-clip-text text-transparent">
-              ready in seconds.
+              humor and confidence!
             </span>
           </h1>
 
