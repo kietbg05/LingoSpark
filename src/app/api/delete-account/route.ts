@@ -31,6 +31,7 @@ export async function DELETE() {
   await Promise.all([
     admin.from("user_lessons").delete().eq("user_id", user.id),
     admin.from("usage").delete().eq("user_id", user.id),
+    admin.from("subscriptions").delete().eq("user_id", user.id),
   ]);
 
   const { error } = await admin.auth.admin.deleteUser(user.id);

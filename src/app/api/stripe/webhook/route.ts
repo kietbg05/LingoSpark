@@ -53,6 +53,7 @@ export async function POST(req: Request) {
 
       case "customer.subscription.updated": {
         const subscription = event.data.object as Stripe.Subscription;
+        if (!subscription.customer) break;
         const interval = subscription.items.data[0]?.price.recurring?.interval;
 
         await supabase.from("subscriptions").update({
@@ -67,6 +68,7 @@ export async function POST(req: Request) {
 
       case "customer.subscription.deleted": {
         const subscription = event.data.object as Stripe.Subscription;
+        if (!subscription.customer) break;
 
         await supabase.from("subscriptions").update({
           status:     "canceled",

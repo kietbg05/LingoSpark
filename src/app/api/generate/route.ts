@@ -59,7 +59,8 @@ export async function POST(req: Request) {
 
     /* ── Auth check ──────────────────────────────────────────── */
     const cookieHeader = req.headers.get("cookie") ?? "";
-    const deviceId     = cookieHeader.match(/device-id=([^;]+)/)?.[1] ?? "anonymous";
+    const rawDeviceId  = cookieHeader.match(/device-id=([^;]+)/)?.[1] ?? "anonymous";
+    const deviceId     = /^[0-9a-f-]{36}$/i.test(rawDeviceId) ? rawDeviceId : "anonymous";
     const authHeader   = req.headers.get("authorization");
     const token        = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
 
@@ -237,7 +238,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
         duration,
         session_type: sessionType,
         tone,
-      }).then(() => {});
+      }).then(({ error }) => { if (error) console.error("Failed to save lesson history:", error); });
     }
 
     return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, remaining, _owner: "lingospark.us" });

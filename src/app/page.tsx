@@ -383,7 +383,7 @@ export default function Home() {
         <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-20 sm:pb-28 text-center">
           <div className="inline-flex items-center gap-2 bg-zinc-900/70 border border-zinc-700/50 backdrop-blur-sm rounded-full px-4 py-1.5 mb-6 sm:mb-8">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-xs text-zinc-400 font-medium">2 free lessons · No credit card required</span>
+            <span className="text-xs text-zinc-400 font-medium">2 free lessons · 4/month with free account</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-white leading-[1.08] tracking-tight mb-4 sm:mb-6">
@@ -742,9 +742,9 @@ export default function Home() {
                       className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all resize-none" />
                   ) : (
                     <input id="topic" required type={sourceType === "url" ? "url" : "text"} value={topic}
-                      onChange={e => setTopic(e.target.value)}
+                      onChange={e => setTopic(e.target.value)} disabled={isGenerating}
                       placeholder={sourceType === "topic" ? "e.g., Social Media, Climate Change, AI in Education…" : "https://…"}
-                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all" />
+                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed" />
                   )}
                 </div>
 
@@ -764,8 +764,8 @@ export default function Home() {
                     <div key={id} className="space-y-1.5">
                       <label htmlFor={id} className="block text-[11px] font-bold uppercase tracking-widest text-slate-400">{label}</label>
                       <div className="relative">
-                        <select id={id} value={value} onChange={e => (set as (v: string) => void)(e.target.value)}
-                          className="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all appearance-none cursor-pointer">
+                        <select id={id} value={value} onChange={e => (set as (v: string) => void)(e.target.value)} disabled={isGenerating}
+                          className="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                           {opts.map(o => <option key={o} value={o}>{o}</option>)}
                         </select>
                         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />

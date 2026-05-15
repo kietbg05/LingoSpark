@@ -106,7 +106,10 @@ export default function Dashboard() {
     else setUpgradingPlan(null);
   };
 
+  const [billingLoading, setBillingLoading] = useState(false);
+
   const handleManageBilling = async () => {
+    setBillingLoading(true);
     const { data: { session } } = await supabaseClient.auth.getSession();
     const res = await fetch("/api/stripe/portal", {
       method: "POST",
@@ -114,12 +117,15 @@ export default function Dashboard() {
     });
     const body = await res.json();
     if (body.url) window.location.href = body.url;
+    else setBillingLoading(false);
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
     setDeletingLesson(lessonId);
-    await supabaseClient.from("user_lessons").delete().eq("id", lessonId);
-    setLessons(prev => prev.filter(l => l.id !== lessonId));
+    const { error } = await supabaseClient.from("user_lessons").delete().eq("id", lessonId);
+    if (!error) {
+      setLessons(prev => prev.filter(l => l.id !== lessonId));
+    }
     setDeletingLesson(null);
   };
 
@@ -311,9 +317,11 @@ export default function Dashboard() {
             </div>
             <button
               onClick={handleManageBilling}
-              className="text-xs text-slate-400 hover:text-slate-700 transition-colors font-medium"
+              disabled={billingLoading}
+              className="text-xs text-slate-400 hover:text-slate-700 transition-colors font-medium disabled:opacity-50 flex items-center gap-1.5"
             >
-              Manage billing
+              {billingLoading && <span className="w-3 h-3 border-2 border-slate-300 border-t-slate-600 rounded-full animate-spin" />}
+              {billingLoading ? "Opening…" : "Manage billing"}
             </button>
           </div>
         )}
@@ -391,7 +399,7 @@ export default function Dashboard() {
                       View <ArrowRight className="w-3.5 h-3.5" />
                     </a>
                   ) : (
-                    <span className="text-xs text-slate-300 px-3">Expired</span>
+                    <span className="text-xs text-slate-300 px-3" title="Material no longer available — regenerate from home">Expired</span>
                   )}
                   <button
                     onClick={() => handleDeleteLesson(lesson.id)}
