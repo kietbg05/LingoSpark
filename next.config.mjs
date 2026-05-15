@@ -4,40 +4,8 @@ const nextConfig = {
   // Never expose source maps to the browser in production
   productionBrowserSourceMaps: false,
 
-  webpack(config, { isServer, dev }) {
-    if (!dev && !isServer) {
-      // Aggressive Terser minification to make reverse-engineering harder
-      config.optimization.minimizer?.forEach((plugin) => {
-        if (plugin.constructor.name === "TerserPlugin") {
-          plugin.options.terserOptions = {
-            ...plugin.options.terserOptions,
-            compress: {
-              drop_console: true,   // strip all console.* calls
-              drop_debugger: true,
-              passes: 3,            // 3 compression passes for maximum shrinkage
-            },
-            mangle: {
-              toplevel: true,       // rename top-level variables/functions
-            },
-            format: {
-              comments: false,      // strip all comments from output
-            },
-          };
-        }
-      });
-
-      // Obfuscate CSS module class names with a short hash (e.g. "_a3f2b")
-      config.module.rules.forEach((rule) => {
-        const uses = rule.use || rule.oneOf?.flatMap?.(r => r.use || []) || [];
-        uses.forEach?.((use) => {
-          if (use?.loader?.includes?.("css-loader") && use.options?.modules) {
-            use.options.modules.localIdentName = "[hash:base64:5]";
-          }
-        });
-      });
-    }
-    return config;
-  },
+  // Turbopack (Next.js 16 default) handles minification natively — no webpack config needed
+  turbopack: {},
 
   async headers() {
     return [
