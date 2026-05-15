@@ -1,3 +1,4 @@
+// Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { supabase } from "@/lib/supabase";
@@ -126,7 +127,7 @@ export async function POST(req: Request) {
           const m = cached[0];
           await incrementUsage(userId, deviceId, currentCount, supabase, redis);
           const remaining = userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
-          return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone, remaining });
+          return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone, remaining, _owner: "lingospark.us" });
         }
       } catch {
         // Cache miss — continue to Gemini
@@ -226,7 +227,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
       }).then(() => {});
     }
 
-    return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, remaining });
+    return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, remaining, _owner: "lingospark.us" });
 
   } catch (err: any) {
     console.error("API route error:", err);
