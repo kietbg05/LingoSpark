@@ -5,10 +5,16 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Sparkles, ArrowRight, BookOpen, Clock, Users, UserRound,
-  LayoutDashboard, LogOut, Plus, Trash2, AlertTriangle, X, Search,
+  LayoutDashboard, LogOut, Plus, Trash2, AlertTriangle, X, Crown, Search,
 } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 import type { User } from "@supabase/supabase-js";
+
+type Subscription = {
+  status: string;
+  plan: string | null;
+  current_period_end: string | null;
+};
 
 type Lesson = {
   id: string;
@@ -40,8 +46,10 @@ export default function Dashboard() {
   const [user, setUser]       = useState<User | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [loading, setLoading] = useState(true);
-  const [usage, setUsage]     = useState<{ count: number; reset_at: string } | null>(null);
-  const [search, setSearch] = useState("");
+  const [usage, setUsage]           = useState<{ count: number; reset_at: string } | null>(null);
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [upgradingPlan, setUpgradingPlan] = useState<"monthly" | "yearly" | null>(null);
+  const [search, setSearch]             = useState("");
   const [deletingLesson, setDeletingLesson] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -52,7 +60,7 @@ export default function Dashboard() {
       if (!data.user) { router.replace("/"); return; }
       setUser(data.user);
 
-      const [{ data: lessonsData }, { data: usageData }] = await Promise.all([
+      const [{ data: lessonsData }, { data: usageData }, { data: subData }] = await Promise.all([
         supabaseClient
           .from("user_lessons")
           .select("*")
@@ -63,13 +71,50 @@ export default function Dashboard() {
           .select("count, reset_at")
           .eq("user_id", data.user.id)
           .single(),
+        supabaseClient
+          .from("subscriptions")
+          .select("status, plan, current_period_end")
+          .eq("user_id", data.user.id)
+          .single(),
       ]);
 
       setLessons(lessonsData ?? []);
       setUsage(usageData);
+      setSubscription(subData);
       setLoading(false);
     });
   }, [router]);
+
+  const isPro =
+    subscription?.status === "active" &&
+    !!subscription?.current_period_end &&
+    new Date(subscription.current_period_end) > new Date();
+
+  const handleUpgrade = async (plan: "monthly" | "yearly") => {
+    setUpgradingPlan(plan);
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const res = await fetch("/api/stripe/checkout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+      },
+      body: JSON.stringify({ plan }),
+    });
+    const body = await res.json();
+    if (body.url) window.location.href = body.url;
+    else setUpgradingPlan(null);
+  };
+
+  const handleManageBilling = async () => {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const res = await fetch("/api/stripe/portal", {
+      method: "POST",
+      headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+    });
+    const body = await res.json();
+    if (body.url) window.location.href = body.url;
+  };
 
   const handleDeleteLesson = async (lessonId: string) => {
     setDeletingLesson(lessonId);
@@ -112,7 +157,10 @@ export default function Dashboard() {
 
   const USER_LIMIT = 4;
   const remaining = usage ? Math.max(0, USER_LIMIT - usage.count) : USER_LIMIT;
-  const resetDate = usage ? formatDate(usage.reset_at) : "—";
+  const resetDate  = usage ? formatDate(usage.reset_at) : "—";
+
+  const upgraded = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("upgraded") === "1";
+
   const filteredLessons = search.trim()
     ? lessons.filter(l => l.topic.toLowerCase().includes(search.toLowerCase()))
     : lessons;
@@ -158,13 +206,20 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            {/* Usage pill */}
-            <div className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-sm font-medium ${
-              remaining <= 2 ? "bg-orange-50 border-orange-200 text-orange-700" : "bg-white border-slate-200 text-slate-700"
-            }`}>
-              <span className={`w-2 h-2 rounded-full ${remaining <= 2 ? "bg-orange-400" : "bg-green-400"}`} />
-              <span>{remaining}/{USER_LIMIT} lessons left · resets {resetDate}</span>
-            </div>
+            {/* Usage / Plan pill */}
+            {isPro ? (
+              <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl border bg-orange-50 border-orange-200 text-orange-700 text-sm font-medium">
+                <Crown className="w-4 h-4 text-orange-500" />
+                <span>Pro · Unlimited lessons</span>
+              </div>
+            ) : (
+              <div className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-sm font-medium ${
+                remaining <= 2 ? "bg-orange-50 border-orange-200 text-orange-700" : "bg-white border-slate-200 text-slate-700"
+              }`}>
+                <span className={`w-2 h-2 rounded-full ${remaining <= 2 ? "bg-orange-400" : "bg-green-400"}`} />
+                <span>{remaining}/{USER_LIMIT} lessons left · resets {resetDate}</span>
+              </div>
+            )}
 
             <a
               href="/"
@@ -174,6 +229,68 @@ export default function Dashboard() {
             </a>
           </div>
         </div>
+
+        {/* ── Stripe success banner ──────────────────────────── */}
+        {upgraded && (
+          <div className="mb-6 flex items-center gap-3 p-4 bg-green-50 border border-green-200 rounded-2xl text-green-700 text-sm font-medium">
+            <Crown className="w-4 h-4 text-green-500 shrink-0" />
+            Welcome to Pro! You now have unlimited lessons.
+          </div>
+        )}
+
+        {/* ── Upgrade cards (free users only) ────────────────── */}
+        {!isPro && (
+          <div className="mb-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-slate-800">Monthly</span>
+                <span className="text-lg font-extrabold text-orange-500">$4.99<span className="text-xs font-medium text-slate-400">/mo</span></span>
+              </div>
+              <p className="text-xs text-slate-500">Unlimited lessons, cancel anytime.</p>
+              <button
+                onClick={() => handleUpgrade("monthly")}
+                disabled={upgradingPlan !== null}
+                className="w-full py-2.5 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
+              >
+                {upgradingPlan === "monthly" ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
+                {upgradingPlan === "monthly" ? "Redirecting…" : "Upgrade"}
+              </button>
+            </div>
+
+            <div className="bg-orange-500 rounded-2xl p-5 flex flex-col gap-3 relative overflow-hidden">
+              <div className="absolute top-3 right-3 bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">BEST VALUE</div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-white">Yearly</span>
+                <span className="text-lg font-extrabold text-white">$48<span className="text-xs font-medium text-orange-200">/yr</span></span>
+              </div>
+              <p className="text-xs text-orange-100">Save $11.88 vs monthly.</p>
+              <button
+                onClick={() => handleUpgrade("yearly")}
+                disabled={upgradingPlan !== null}
+                className="w-full py-2.5 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-500 text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
+              >
+                {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
+                {upgradingPlan === "yearly" ? "Redirecting…" : "Upgrade"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ── Manage billing (Pro users) ──────────────────────── */}
+        {isPro && (
+          <div className="mb-6 flex items-center justify-between p-4 bg-white border border-slate-100 rounded-2xl">
+            <div className="flex items-center gap-2 text-sm text-slate-600">
+              <Crown className="w-4 h-4 text-orange-400" />
+              <span>Pro · {subscription?.plan === "yearly" ? "Yearly" : "Monthly"} · renews {subscription?.current_period_end ? formatDate(subscription.current_period_end) : "—"}</span>
+            </div>
+            <button
+              onClick={handleManageBilling}
+              className="text-xs text-slate-400 hover:text-slate-700 transition-colors font-medium"
+            >
+              Manage billing
+            </button>
+          </div>
+        )}
 
         {/* ── Search bar ─────────────────────────────────────── */}
         {lessons.length > 0 && (
