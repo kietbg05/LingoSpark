@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
             <h2 className="text-base font-semibold text-white mb-3">1. Overview</h2>
             <p>
               LingoSpark ("we", "us", or "our") operates the website at{" "}
-              <span className="text-orange-400">lingospark.app</span>. We are committed to protecting
+              <span className="text-orange-400">lingospark.us</span>. We are committed to protecting
               your privacy. This policy explains what information we collect, why we collect it, and
               how we use it. We do not sell, trade, or rent your personal information to third parties.
             </p>
@@ -169,8 +169,8 @@ export default function PrivacyPolicy() {
             <p className="text-zinc-400">
               If you have any questions about this Privacy Policy or wish to exercise your data
               rights, please contact us at{" "}
-              <a href="mailto:support@lingospark.app" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
-                support@lingospark.app
+              <a href="mailto:support@lingospark.us" className="text-orange-400 hover:text-orange-300 underline underline-offset-2">
+                support@lingospark.us
               </a>.
             </p>
           </section>
