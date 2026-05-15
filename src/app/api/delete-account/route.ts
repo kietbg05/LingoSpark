@@ -24,7 +24,7 @@ export async function DELETE() {
 
   // 2. Use service role to delete all user data, then the auth account
   const admin = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   );
 

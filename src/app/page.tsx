@@ -81,7 +81,12 @@ export default function Home() {
   useEffect(() => {
     const saved = localStorage.getItem("text2talk_history");
     if (saved) try { setHistory(JSON.parse(saved)); } catch {}
-    const dataParam = new URLSearchParams(window.location.search).get("data");
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("error") === "auth_callback_failed") {
+      setErrorMsg("Sign-in failed. Please try again.");
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+    const dataParam = params.get("data");
     if (dataParam) {
       setIsDecoding(true);
       decompressFromEncodedURIComponent(dataParam)
@@ -561,7 +566,7 @@ export default function Home() {
               <p className={`text-xs mt-2 font-medium ${usageRemaining <= 1 ? "text-orange-500" : "text-slate-400"}`}>
                 {user
                   ? `${usageRemaining} lesson${usageRemaining !== 1 ? "s" : ""} remaining this month`
-                  : `${usageRemaining} free lesson${usageRemaining !== 1 ? "s" : ""} remaining — sign up for 10/month`}
+                  : `${usageRemaining} free lesson${usageRemaining !== 1 ? "s" : ""} remaining — sign up for 4/month`}
               </p>
             )}
           </div>

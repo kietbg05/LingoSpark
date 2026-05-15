@@ -207,11 +207,33 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
               ))}
             </div>
 
+            {/* ToS checkbox — shown before any signup method */}
+            {tab === "signup" && (
+              <label className="flex items-start gap-2.5 cursor-pointer mb-4">
+                <input
+                  type="checkbox"
+                  checked={agreedToTerms}
+                  onChange={e => setAgreedToTerms(e.target.checked)}
+                  className="mt-0.5 w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-orange-500 accent-orange-500 shrink-0 cursor-pointer"
+                />
+                <span className="text-xs text-zinc-500 leading-relaxed">
+                  I agree to the{" "}
+                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-zinc-300 hover:text-orange-400 underline underline-offset-2 transition-colors">
+                    Terms of Service
+                  </a>{" "}
+                  and{" "}
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-zinc-300 hover:text-orange-400 underline underline-offset-2 transition-colors">
+                    Privacy Policy
+                  </a>
+                </span>
+              </label>
+            )}
+
             {/* Google OAuth */}
             <button
               type="button"
               onClick={handleGoogleSignIn}
-              disabled={googleLoading}
+              disabled={googleLoading || (tab === "signup" && !agreedToTerms)}
               className="w-full py-3 mb-4 flex items-center justify-center gap-3 bg-white hover:bg-zinc-100 text-zinc-800 text-sm font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {googleLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon />}
@@ -272,27 +294,6 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                     Forgot password?
                   </button>
                 </div>
-              )}
-
-              {tab === "signup" && (
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={agreedToTerms}
-                    onChange={e => setAgreedToTerms(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-orange-500 accent-orange-500 shrink-0 cursor-pointer"
-                  />
-                  <span className="text-xs text-zinc-500 leading-relaxed">
-                    I agree to the{" "}
-                    <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-zinc-300 hover:text-orange-400 underline underline-offset-2 transition-colors">
-                      Terms of Service
-                    </a>{" "}
-                    and{" "}
-                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-zinc-300 hover:text-orange-400 underline underline-offset-2 transition-colors">
-                      Privacy Policy
-                    </a>
-                  </span>
-                </label>
               )}
 
               <button

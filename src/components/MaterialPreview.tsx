@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useRef, useCallback, memo } from "react";
+
+// Escape HTML so dangerouslySetInnerHTML is safe with AI-generated text
+const esc = (s: string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame, Volume2 } from "lucide-react";
 
 interface MaterialPreviewProps {
@@ -36,9 +39,8 @@ const VocabCard = memo(({ v, idx, isPlaying, onSpeak }: {
       <div
         className="font-bold text-lg text-orange-500 leading-tight outline-none print:outline-none"
         contentEditable suppressContentEditableWarning
-      >
-        {v.word}
-      </div>
+        dangerouslySetInnerHTML={{ __html: esc(v.word) }}
+      />
       <button
         onClick={() => onSpeak(v.word, `vocab-${idx}`)}
         className={`ml-2 mt-0.5 shrink-0 p-1.5 rounded-lg transition-colors ${
@@ -54,13 +56,13 @@ const VocabCard = memo(({ v, idx, isPlaying, onSpeak }: {
     <div
       className="text-slate-600 text-sm leading-relaxed flex-grow outline-none"
       contentEditable suppressContentEditableWarning
-    >
-      {v.meaning}
-    </div>
+      dangerouslySetInnerHTML={{ __html: esc(v.meaning) }}
+    />
     {v.example && (
       <div className="mt-3 pt-3 border-t border-slate-100">
         <p className="text-xs text-slate-400 italic leading-relaxed">
-          "<span className="outline-none" contentEditable suppressContentEditableWarning>{v.example}</span>"
+          "<span className="outline-none" contentEditable suppressContentEditableWarning
+            dangerouslySetInnerHTML={{ __html: esc(v.example) }} />"
         </p>
       </div>
     )}
@@ -78,9 +80,8 @@ const IdiomCard = memo(({ idiom, idx, isPlaying, onSpeak }: {
       <div
         className="font-bold text-lg text-amber-600 leading-tight outline-none print:outline-none"
         contentEditable suppressContentEditableWarning
-      >
-        {idiom.idiom}
-      </div>
+        dangerouslySetInnerHTML={{ __html: esc(idiom.idiom) }}
+      />
       <button
         onClick={() => onSpeak(idiom.idiom, `idiom-${idx}`)}
         className={`ml-2 mt-0.5 shrink-0 p-1.5 rounded-lg transition-colors ${
@@ -96,13 +97,13 @@ const IdiomCard = memo(({ idiom, idx, isPlaying, onSpeak }: {
     <div
       className="text-slate-600 text-sm leading-relaxed flex-grow outline-none"
       contentEditable suppressContentEditableWarning
-    >
-      {idiom.meaning}
-    </div>
+      dangerouslySetInnerHTML={{ __html: esc(idiom.meaning) }}
+    />
     {idiom.example && (
       <div className="mt-3 pt-3 border-t border-amber-100">
         <p className="text-xs text-slate-400 italic leading-relaxed">
-          "<span className="outline-none" contentEditable suppressContentEditableWarning>{idiom.example}</span>"
+          "<span className="outline-none" contentEditable suppressContentEditableWarning
+            dangerouslySetInnerHTML={{ __html: esc(idiom.example) }} />"
         </p>
       </div>
     )}
@@ -162,9 +163,8 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
             <h1
               className="text-2xl font-extrabold text-white leading-tight mb-3 outline-none print:text-black"
               contentEditable suppressContentEditableWarning
-            >
-              {displayTopic}
-            </h1>
+              dangerouslySetInnerHTML={{ __html: esc(displayTopic) }}
+            />
             <div className="flex flex-wrap gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full print:text-black print:bg-slate-100">
                 {level}
@@ -198,9 +198,8 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
             <p
               className="text-slate-600 leading-relaxed text-base outline-none hover:bg-slate-50 rounded px-1 -ml-1 transition-colors"
               contentEditable suppressContentEditableWarning
-            >
-              {content.intro}
-            </p>
+              dangerouslySetInnerHTML={{ __html: esc(content.intro) }}
+            />
           </section>
         )}
 
@@ -222,9 +221,8 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
                     <span
                       className="text-slate-700 leading-relaxed outline-none hover:bg-slate-50 rounded px-1 -ml-1 transition-colors pt-0.5"
                       contentEditable suppressContentEditableWarning
-                    >
-                      {item}
-                    </span>
+                      dangerouslySetInnerHTML={{ __html: esc(item) }}
+                    />
                   </li>
                 ))}
               </ul>
@@ -284,9 +282,8 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
                   <span
                     className="text-slate-700 leading-relaxed outline-none pt-0.5"
                     contentEditable suppressContentEditableWarning
-                  >
-                    {item}
-                  </span>
+                    dangerouslySetInnerHTML={{ __html: esc(item) }}
+                  />
                 </div>
               ))}
             </div>
@@ -303,9 +300,9 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
             />
             <div className="bg-gradient-to-br from-orange-50 to-amber-50/60 rounded-2xl border border-orange-100 p-6 shadow-sm print:bg-white print:shadow-none print:break-inside-avoid">
               <p className="text-[11px] font-bold uppercase tracking-widest text-orange-400 mb-3">The Scenario</p>
-              <p className="text-slate-700 leading-relaxed text-base italic mb-6 outline-none" contentEditable suppressContentEditableWarning>
-                "{content.role_play.scenario}"
-              </p>
+              <p className="text-slate-700 leading-relaxed text-base italic mb-6 outline-none" contentEditable suppressContentEditableWarning
+                dangerouslySetInnerHTML={{ __html: `"${esc(content.role_play.scenario)}"` }}
+              />
 
               {content.role_play.roles?.length > 0 && (
                 <div>
@@ -316,9 +313,8 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
                         key={idx}
                         className="bg-white border border-orange-200 text-orange-700 text-sm font-medium px-4 py-1.5 rounded-full shadow-sm outline-none"
                         contentEditable suppressContentEditableWarning
-                      >
-                        {role}
-                      </div>
+                        dangerouslySetInnerHTML={{ __html: esc(role) }}
+                      />
                     ))}
                   </div>
                 </div>

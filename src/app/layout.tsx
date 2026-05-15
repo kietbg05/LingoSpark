@@ -61,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "@type": "WebApplication",
               name: "LingoSpark",
               description: "AI-powered ESL lesson plan generator for teachers",
-              url: "https://lingospark.app",
+              url: "https://www.lingospark.us",
               applicationCategory: "EducationalApplication",
               operatingSystem: "Web",
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
