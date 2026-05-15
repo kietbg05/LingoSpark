@@ -6,7 +6,7 @@ import {
   Sparkles, Copy, Check, Link as LinkIcon, ArrowRight,
   Eye, FileText, Printer, Loader2, Zap, RotateCcw, ChevronDown,
   BookOpen, MessageCircle, Users, UserRound, Volume2, QrCode, Pencil,
-  LogOut,
+  LogOut, Crown, X,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
@@ -75,6 +75,7 @@ export default function Home() {
   const [authModalReason, setAuthModalReason] = useState<"trial_limit" | "usage_limit" | undefined>();
   const [usageRemaining, setUsageRemaining]   = useState<number | null>(null);
   const [loginToast, setLoginToast]           = useState<string | null>(null);
+  const [upgradingPlan, setUpgradingPlan]     = useState<"monthly" | "yearly" | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
   const scrollToForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -196,6 +197,22 @@ export default function Home() {
     await supabaseClient.auth.signOut();
     setUser(null);
     setUsageRemaining(null);
+  };
+
+  const handleUpgrade = async (plan: "monthly" | "yearly") => {
+    setUpgradingPlan(plan);
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const res = await fetch("/api/stripe/checkout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+      },
+      body: JSON.stringify({ plan }),
+    });
+    const body = await res.json();
+    if (body.url) window.location.href = body.url;
+    else setUpgradingPlan(null);
   };
 
   const copyLink = async () => {
@@ -480,6 +497,96 @@ export default function Home() {
         </div>
       </div>
 
+      {/* ══════════════ PRICING ═══════════════════════════════════ */}
+      <div className="bg-white py-24 px-4 border-t border-slate-100">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-14">
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Pricing</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+              Start free, upgrade when ready
+            </h2>
+            <p className="text-slate-500 text-sm max-w-md mx-auto">
+              No credit card required to start. Upgrade to Pro for unlimited lesson generation.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* Guest */}
+            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Guest</p>
+                <p className="text-3xl font-extrabold text-slate-900">Free</p>
+                <p className="text-sm text-slate-500 mt-1">No account needed</p>
+              </div>
+              <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> 2 lessons per month</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> All lesson sections</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> QR code sharing</li>
+              </ul>
+              <button onClick={scrollToForm} className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors">
+                Try now
+              </button>
+            </div>
+
+            {/* Free account */}
+            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Free Account</p>
+                <p className="text-3xl font-extrabold text-slate-900">Free</p>
+                <p className="text-sm text-slate-500 mt-1">Sign up required</p>
+              </div>
+              <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> 4 lessons per month</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> Lesson history</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> All lesson sections</li>
+              </ul>
+              <button
+                onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
+                className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors"
+              >
+                Sign up free
+              </button>
+            </div>
+
+            {/* Pro */}
+            <div className="bg-orange-500 rounded-3xl p-7 flex flex-col gap-4 relative overflow-hidden shadow-xl shadow-orange-500/20">
+              <div className="absolute top-4 right-4 bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">BEST VALUE</div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-orange-200 mb-2">Pro</p>
+                <div className="flex items-end gap-1">
+                  <p className="text-3xl font-extrabold text-white">$4.99</p>
+                  <p className="text-orange-200 text-sm mb-1">/month</p>
+                </div>
+                <p className="text-orange-200 text-sm mt-1">or $48/year — save $11.88</p>
+              </div>
+              <ul className="space-y-2.5 text-sm text-orange-50 flex-1">
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Unlimited lessons</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Lesson history</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> All lesson sections</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Cancel anytime</li>
+              </ul>
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={() => user ? handleUpgrade("yearly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
+                  disabled={upgradingPlan !== null}
+                  className="w-full py-3 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-500 text-sm font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
+                >
+                  {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
+                  {upgradingPlan === "yearly" ? "Redirecting…" : "Get Pro yearly"}
+                </button>
+                <button
+                  onClick={() => user ? handleUpgrade("monthly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
+                  disabled={upgradingPlan !== null}
+                  className="w-full py-3 bg-white/10 hover:bg-white/20 disabled:opacity-60 text-white text-sm font-semibold rounded-2xl transition-colors"
+                >
+                  {upgradingPlan === "monthly" ? "Redirecting…" : "Monthly instead"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* ══════════════ EXAMPLE OUTPUT ════════════════════════════ */}
       <div className="bg-white py-24 px-4">
         <div className="max-w-4xl mx-auto">
@@ -579,11 +686,16 @@ export default function Home() {
               Generate your first lesson
             </h2>
             <p className="text-slate-500 text-sm">Enter a topic and get a complete lesson plan in under 10 seconds.</p>
-            {usageRemaining !== null && (
+            {usageRemaining !== null && usageRemaining >= 0 && (
               <p className={`text-xs mt-2 font-medium ${usageRemaining <= 1 ? "text-orange-500" : "text-slate-400"}`}>
                 {user
                   ? `${usageRemaining} lesson${usageRemaining !== 1 ? "s" : ""} remaining this month`
                   : `${usageRemaining} free lesson${usageRemaining !== 1 ? "s" : ""} remaining — sign up for 4/month`}
+              </p>
+            )}
+            {usageRemaining === -1 && (
+              <p className="text-xs mt-2 font-medium text-orange-500 flex items-center justify-center gap-1">
+                <Crown className="w-3 h-3" /> Pro · Unlimited lessons
               </p>
             )}
           </div>
@@ -724,8 +836,50 @@ export default function Home() {
         </div>
       )}
 
+      {/* ══════════════ UPGRADE MODAL (usage_limit) ══════════════ */}
+      {showAuthModal && authModalReason === "usage_limit" && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowAuthModal(false)} />
+          <div className="relative w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl p-7 animate-in fade-in zoom-in-95 duration-200">
+            <button onClick={() => setShowAuthModal(false)} className="absolute top-5 right-5 text-zinc-600 hover:text-zinc-400 transition-colors">
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="w-14 h-14 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center mb-5">
+              <Crown className="w-7 h-7 text-orange-400" />
+            </div>
+
+            <h2 className="text-lg font-bold text-white mb-1">You've used all 4 free lessons</h2>
+            <p className="text-sm text-zinc-400 leading-relaxed mb-6">
+              Upgrade to Pro for unlimited lesson generation — cancel anytime.
+            </p>
+
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => handleUpgrade("yearly")}
+                disabled={upgradingPlan !== null}
+                className="w-full py-3.5 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white text-sm font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
+              >
+                {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
+                {upgradingPlan === "yearly" ? "Redirecting…" : "Get Pro — $48/year (best value)"}
+              </button>
+              <button
+                onClick={() => handleUpgrade("monthly")}
+                disabled={upgradingPlan !== null}
+                className="w-full py-3.5 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-60 text-zinc-200 text-sm font-semibold rounded-2xl transition-colors flex items-center justify-center gap-2"
+              >
+                {upgradingPlan === "monthly" ? <span className="w-4 h-4 border-2 border-zinc-600 border-t-zinc-200 rounded-full animate-spin" /> : null}
+                {upgradingPlan === "monthly" ? "Redirecting…" : "Monthly — $4.99/month"}
+              </button>
+            </div>
+
+            <p className="text-center text-xs text-zinc-600 mt-4">Secure payment via Stripe · Cancel anytime</p>
+          </div>
+        </div>
+      )}
+
       {/* ══════════════ AUTH MODAL ════════════════════════════════ */}
-      {showAuthModal && (
+      {showAuthModal && authModalReason !== "usage_limit" && (
         <AuthModal
           reason={authModalReason}
           onClose={() => setShowAuthModal(false)}
