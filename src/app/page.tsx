@@ -592,8 +592,20 @@ export default function Home() {
             <div className="h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-400" />
             <div className="p-7 sm:p-9">
               {errorMsg && (
-                <div className="mb-6 flex items-start gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-600">
-                  <span className="shrink-0 mt-0.5">⚠️</span><p>{errorMsg}</p>
+                <div className="mb-6 flex items-start justify-between gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-600">
+                  <div className="flex items-start gap-3">
+                    <span className="shrink-0 mt-0.5">⚠️</span>
+                    <p>{errorMsg}</p>
+                  </div>
+                  {(errorMsg.includes("overloaded") || errorMsg.includes("unavailable") || errorMsg.includes("try again")) && topic && (
+                    <button
+                      type="button"
+                      onClick={handleGenerate as any}
+                      className="shrink-0 px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
+                    >
+                      Retry ↺
+                    </button>
+                  )}
                 </div>
               )}
               <form onSubmit={handleGenerate} className="space-y-6">
