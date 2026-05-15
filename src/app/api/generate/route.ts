@@ -184,7 +184,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
     /* ── Call Gemini ─────────────────────────────────────────── */
     const model = genAI.getGenerativeModel({
       model: "gemini-3.1-flash-lite",
-      generationConfig: { responseMimeType: "application/json", maxOutputTokens: 8192 },
+      generationConfig: { maxOutputTokens: 8192 },
     });
 
     const result = await model.generateContent(prompt);
