@@ -217,7 +217,7 @@ export default function Dashboard() {
                 remaining <= 2 ? "bg-orange-50 border-orange-200 text-orange-700" : "bg-white border-slate-200 text-slate-700"
               }`}>
                 <span className={`w-2 h-2 rounded-full ${remaining <= 2 ? "bg-orange-400" : "bg-green-400"}`} />
-                <span>{remaining}/{USER_LIMIT} lessons left · resets {resetDate}</span>
+                <span>{remaining} lesson{remaining !== 1 ? "s" : ""} remaining · resets {resetDate}</span>
               </div>
             )}
 
@@ -238,8 +238,35 @@ export default function Dashboard() {
           </div>
         )}
 
-        {/* ── Upgrade cards (free users only) ────────────────── */}
-        {!isPro && (
+        {/* ── Upgrade prompt (free users only) ───────────────── */}
+        {!isPro && remaining > 1 && (
+          <div className="mb-6 flex items-center justify-between gap-4 p-4 bg-white border border-slate-200 rounded-2xl flex-wrap">
+            <div className="flex items-center gap-2 text-sm text-slate-600">
+              <Crown className="w-4 h-4 text-orange-400 shrink-0" />
+              <span>Upgrade to Pro for unlimited lessons — from <span className="font-bold text-slate-800">$4.99/mo</span></span>
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <button
+                onClick={() => handleUpgrade("monthly")}
+                disabled={upgradingPlan !== null}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 rounded-xl transition-colors"
+              >
+                {upgradingPlan === "monthly" ? "Redirecting…" : "Monthly"}
+              </button>
+              <button
+                onClick={() => handleUpgrade("yearly")}
+                disabled={upgradingPlan !== null}
+                className="px-4 py-2 text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:opacity-60 rounded-xl transition-colors flex items-center gap-1.5"
+              >
+                {upgradingPlan === "yearly" ? <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Crown className="w-3.5 h-3.5" />}
+                {upgradingPlan === "yearly" ? "Redirecting…" : "Yearly — $48"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ── Upgrade cards — shown urgently when almost out ── */}
+        {!isPro && remaining <= 1 && (
           <div className="mb-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between">
@@ -256,7 +283,6 @@ export default function Dashboard() {
                 {upgradingPlan === "monthly" ? "Redirecting…" : "Upgrade"}
               </button>
             </div>
-
             <div className="bg-orange-500 rounded-2xl p-5 flex flex-col gap-3 relative overflow-hidden">
               <div className="absolute top-3 right-3 bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">BEST VALUE</div>
               <div className="flex items-center justify-between">
