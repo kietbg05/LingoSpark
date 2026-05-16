@@ -19,6 +19,35 @@ const ratelimit = hasUpstash
   : null;
 
 export async function middleware(req: NextRequest) {
+  /* ── 0. Admin route guard ────────────────────────────────────── */
+  // The layout also checks, but this edge guard blocks unauthenticated requests early.
+  if (req.nextUrl.pathname.startsWith("/admin")) {
+    const supabaseUrl  = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (supabaseUrl && supabaseAnon) {
+      try {
+        const supabase = createServerClient(supabaseUrl, supabaseAnon, {
+          cookies: {
+            getAll() { return req.cookies.getAll(); },
+            setAll() {},
+          },
+        });
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          return NextResponse.redirect(new URL("/", req.url));
+        }
+        // Email check against ADMIN_EMAILS
+        const adminEmails = (process.env.ADMIN_EMAILS ?? "")
+          .split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+        if (!adminEmails.includes((user.email ?? "").toLowerCase())) {
+          return NextResponse.redirect(new URL("/", req.url));
+        }
+      } catch {
+        return NextResponse.redirect(new URL("/", req.url));
+      }
+    }
+  }
+
   /* ── 1. Supabase session refresh (tất cả các route) ─────────── */
   // Tự động gia hạn JWT token hết hạn, lưu lại vào cookie
   let response = NextResponse.next({ request: req });
