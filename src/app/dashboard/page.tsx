@@ -212,7 +212,8 @@ export default function Dashboard() {
               title="Delete account"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Delete account</span>
+              <span className="hidden xs:inline sm:inline">Delete</span>
+              <span className="hidden sm:inline"> account</span>
             </button>
             <button
               onClick={handleLogout}
@@ -220,7 +221,7 @@ export default function Dashboard() {
               title="Log out"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Log out</span>
+              <span className="inline">Log out</span>
             </button>
           </div>
         </div>

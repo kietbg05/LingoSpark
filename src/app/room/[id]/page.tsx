@@ -82,9 +82,10 @@ export default async function RoomPage({ params }: RoomPageProps) {
             <span className="text-white text-sm font-semibold">LingoSpark</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{level}</span>
-            <span className="text-[11px] font-medium text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{duration}</span>
-            <PrintButton /></div>
+            <span className="text-[11px] font-medium text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full truncate max-w-[120px] sm:max-w-none">{level}</span>
+            <span className="hidden sm:inline text-[11px] font-medium text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{duration}</span>
+            <PrintButton />
+          </div>
         </div>
       </div>
 

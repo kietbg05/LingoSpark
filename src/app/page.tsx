@@ -296,8 +296,8 @@ export default function Home() {
       </header>
 
       <div className="flex-1 max-w-6xl mx-auto w-full px-4 py-6 print:p-0 print:max-w-none">
-        <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-lg shadow-slate-900/5 animate-in fade-in slide-in-from-bottom-4 duration-500 md:grid md:grid-cols-[320px,1fr] print:block print:border-none print:shadow-none">
-          <aside className="bg-zinc-950 p-7 flex flex-col gap-5 print:hidden">
+        <div className="rounded-2xl overflow-hidden border border-slate-200 shadow-lg shadow-slate-900/5 animate-in fade-in slide-in-from-bottom-4 duration-500 flex flex-col-reverse md:grid md:grid-cols-[320px,1fr] print:block print:border-none print:shadow-none">
+          <aside className="bg-zinc-950 p-5 md:p-7 flex flex-col gap-4 md:gap-5 print:hidden">
             <div className="text-center">
               <div className="w-11 h-11 rounded-2xl bg-green-500/15 border border-green-500/25 flex items-center justify-center mx-auto mb-3">
                 <Check className="w-5 h-5 text-green-400" />
@@ -309,13 +309,15 @@ export default function Home() {
               <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-0.5">Topic</p>
               <p className="text-sm text-zinc-300 font-medium truncate">{generatedMaterial.topic || topic}</p>
             </div>
-            {shortLink ? (
-              <div className="bg-white rounded-2xl p-4 mx-auto shadow-sm"><QRCodeSVG value={shortLink} size={152} /></div>
-            ) : (
-              <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs text-center p-3 rounded-xl leading-relaxed">
-                QR unavailable — material not saved to database.
-              </div>
-            )}
+            <div className="hidden md:block">
+              {shortLink ? (
+                <div className="bg-white rounded-2xl p-4 mx-auto shadow-sm"><QRCodeSVG value={shortLink} size={152} /></div>
+              ) : (
+                <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs text-center p-3 rounded-xl leading-relaxed">
+                  QR unavailable — material not saved to database.
+                </div>
+              )}
+            </div>
             <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
               <LinkIcon className="w-3.5 h-3.5 text-zinc-600 shrink-0 ml-3" />
               <input readOnly type="text" value={shortLink || shareableLink}

@@ -38,7 +38,7 @@ const VocabCard = memo(({ v, idx, isPlaying, onSpeak }: {
   <div className="bg-white rounded-2xl border border-slate-100 p-5 flex flex-col h-full shadow-sm hover:shadow-md transition-shadow print:shadow-none print:break-inside-avoid">
     <div className="flex justify-between items-start mb-2">
       <div
-        className="font-bold text-lg text-orange-500 leading-tight outline-none print:outline-none"
+        className="font-bold text-lg text-orange-500 leading-tight outline-none print:outline-none break-words"
         contentEditable suppressContentEditableWarning
         dangerouslySetInnerHTML={{ __html: esc(v.word) }}
       />
@@ -79,7 +79,7 @@ const IdiomCard = memo(({ idiom, idx, isPlaying, onSpeak }: {
   <div className="bg-amber-50/60 rounded-2xl border border-amber-100 p-5 flex flex-col h-full shadow-sm hover:shadow-md transition-shadow print:bg-white print:shadow-none print:break-inside-avoid">
     <div className="flex justify-between items-start mb-2">
       <div
-        className="font-bold text-lg text-amber-600 leading-tight outline-none print:outline-none"
+        className="font-bold text-lg text-amber-600 leading-tight outline-none print:outline-none break-words"
         contentEditable suppressContentEditableWarning
         dangerouslySetInnerHTML={{ __html: esc(idiom.idiom) }}
       />
@@ -155,10 +155,10 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
   }, []);
 
   return (
-    <div className="font-sans w-full text-left">
+    <div className="font-sans w-full text-left overflow-x-hidden">
 
       {/* ── Header ───────────────────────────────────────────── */}
-      <header className="bg-zinc-900 rounded-2xl px-6 py-5 mb-8 print:bg-white print:border print:border-slate-200">
+      <header className="bg-zinc-900 rounded-2xl px-4 sm:px-6 py-4 sm:py-5 mb-8 print:bg-white print:border print:border-slate-200">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h1
@@ -239,7 +239,7 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
               label="Key Vocabulary"
               color="bg-orange-50"
             />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {content.vocabulary.map((v: VocabItem, idx: number) => (
                 <VocabCard key={idx} v={v} idx={idx} isPlaying={playingId === `vocab-${idx}`} onSpeak={speakText} />
               ))}
@@ -255,7 +255,7 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
               label="Related Idioms"
               color="bg-amber-50"
             />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {content.idioms.map((idiom: IdiomItem, idx: number) => (
                 <IdiomCard key={idx} idiom={idiom} idx={idx} isPlaying={playingId === `idiom-${idx}`} onSpeak={speakText} />
               ))}
