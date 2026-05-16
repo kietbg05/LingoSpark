@@ -198,7 +198,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
       const s = json.indexOf("{"), e = json.lastIndexOf("}");
       if (s !== -1 && e >= s) json = json.slice(s, e + 1);
       json = json.replace(/,\s*([}\]])/g, "$1");
-      content = JSON.parse(json);
+      content = sanitizeContent(JSON.parse(json));
     } catch {
       console.error("Failed to parse Gemini response:", raw);
       return NextResponse.json(
@@ -274,12 +274,13 @@ async function incrementUsage(
   redisInstance: typeof redis,
   isPro = false,
 ) {
-  if (isPro) return; // Pro users — no usage tracking needed
+  if (isPro) return;
   if (userId && supabaseInstance) {
-    await supabaseInstance
-      .from("usage")
-      .update({ count: currentCount + 1 })
-      .eq("user_id", userId);
+    // Atomic: only increments if count < limit, prevents concurrent bypass
+    await supabaseInstance.rpc("increment_usage", {
+      p_user_id: userId,
+      p_limit: USER_LIMIT,
+    });
   } else if (redisInstance) {
     await redisInstance.incr(`trial:${deviceId}`);
     await redisInstance.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
@@ -289,4 +290,41 @@ async function incrementUsage(
 function remainingCount(userId: string | null, isPro: boolean, currentCount: number): number {
   if (isPro) return -1; // -1 = unlimited, client treats this as "Pro"
   return userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
+}
+
+function sanitizeContent(raw: unknown): object {
+  const obj = (typeof raw === "object" && raw !== null && !Array.isArray(raw))
+    ? raw as Record<string, unknown>
+    : {};
+
+  const toStringArray = (v: unknown): string[] =>
+    Array.isArray(v) ? v.filter((i): i is string => typeof i === "string") : [];
+
+  const isVocab = (i: unknown): i is { word: string; meaning: string; example?: string } =>
+    typeof i === "object" && i !== null &&
+    typeof (i as any).word === "string" &&
+    typeof (i as any).meaning === "string";
+
+  const isIdiom = (i: unknown): i is { idiom: string; meaning: string; example?: string } =>
+    typeof i === "object" && i !== null &&
+    typeof (i as any).idiom === "string" &&
+    typeof (i as any).meaning === "string";
+
+  const rp = obj.role_play;
+  const role_play = (typeof rp === "object" && rp !== null && !Array.isArray(rp))
+    ? {
+        scenario: typeof (rp as any).scenario === "string" ? (rp as any).scenario : "",
+        roles:    toStringArray((rp as any).roles),
+      }
+    : { scenario: "", roles: [] };
+
+  return {
+    topic:                typeof obj.topic === "string" ? obj.topic : "",
+    intro:                typeof obj.intro === "string" ? obj.intro : "",
+    ice_breakers:         toStringArray(obj.ice_breakers),
+    vocabulary:           Array.isArray(obj.vocabulary) ? obj.vocabulary.filter(isVocab) : [],
+    idioms:               Array.isArray(obj.idioms) ? obj.idioms.filter(isIdiom) : [],
+    discussion_questions: toStringArray(obj.discussion_questions),
+    role_play,
+  };
 }

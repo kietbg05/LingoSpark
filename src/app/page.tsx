@@ -62,6 +62,7 @@ export default function Home() {
   const [sessionType, setSessionType] = useState("Group Discussion");
   const [tone, setTone]               = useState("Standard");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generatingFrom, setGeneratingFrom] = useState<"hero" | "main" | null>(null);
   const [loadingStep, setLoadingStep] = useState(0);
   const [generatedMaterial, setGeneratedMaterial] = useState<any>(null);
   const [copied, setCopied]           = useState(false);
@@ -90,7 +91,7 @@ export default function Home() {
       window.history.replaceState({}, "", window.location.pathname);
     }
     const dataParam = params.get("data");
-    if (dataParam) {
+    if (dataParam && dataParam.length < 50_000) {
       setIsDecoding(true);
       decompressFromEncodedURIComponent(dataParam)
         .then(json => {
@@ -160,10 +161,10 @@ export default function Home() {
     return next;
   });
 
-  const handleGenerate = async (e: React.FormEvent) => {
+  const handleGenerate = async (e: React.FormEvent, source: "hero" | "main" = "main") => {
     e.preventDefault();
     if (!topic) return;
-    setIsGenerating(true); setGeneratedMaterial(null); setErrorMsg(null);
+    setIsGenerating(true); setGeneratingFrom(source); setGeneratedMaterial(null); setErrorMsg(null);
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
       const token = session?.access_token;
@@ -208,7 +209,7 @@ export default function Home() {
       if (typeof data.remaining === "number") setUsageRemaining(data.remaining);
     } catch (err: any) {
       setErrorMsg(err.message || "Something went wrong. Please try again.");
-    } finally { setIsGenerating(false); }
+    } finally { setIsGenerating(false); setGeneratingFrom(null); }
   };
 
   const handleLogout = async () => {
@@ -423,7 +424,7 @@ export default function Home() {
 
           {/* ── Inline hero form ── */}
           <form
-            onSubmit={handleGenerate}
+            onSubmit={e => handleGenerate(e, "hero")}
             className="w-full max-w-xl mx-auto mb-4"
           >
             <div className="flex flex-col sm:flex-row gap-2 bg-zinc-900/80 border border-zinc-700/60 backdrop-blur-sm rounded-2xl p-2">
@@ -439,7 +440,7 @@ export default function Home() {
                 disabled={isGenerating || !topic}
                 className="flex items-center justify-center gap-2 px-5 py-3 bg-orange-500 hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-orange-500/30 whitespace-nowrap"
               >
-                {isGenerating
+                {isGenerating && generatingFrom === "hero"
                   ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating…</>
                   : <><Sparkles className="w-4 h-4" /> Generate free</>
                 }
@@ -735,7 +736,7 @@ export default function Home() {
                   {(errorMsg.includes("overloaded") || errorMsg.includes("unavailable") || errorMsg.includes("try again")) && topic && (
                     <button
                       type="button"
-                      onClick={handleGenerate as any}
+                      onClick={() => handleGenerate({ preventDefault: () => {} } as React.FormEvent)}
                       className="shrink-0 px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
                     >
                       Retry ↺
@@ -743,7 +744,7 @@ export default function Home() {
                   )}
                 </div>
               )}
-              <form onSubmit={handleGenerate} className="space-y-6">
+              <form onSubmit={e => handleGenerate(e, "main")} className="space-y-6">
                 <div className="flex bg-slate-100 rounded-2xl p-1 gap-1">
                   {SOURCE_TABS.map(({ id, label }) => (
                     <button key={id} type="button" onClick={() => setSourceType(id)}
@@ -799,7 +800,7 @@ export default function Home() {
 
                 <button type="submit" disabled={isGenerating || !topic}
                   className={`w-full py-4 px-6 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-sm font-bold rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2.5 group cursor-pointer ${!isGenerating && topic ? "cta-glow" : ""}`}>
-                  {isGenerating ? (
+                  {isGenerating && generatingFrom === "main" ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                       <div className="flex flex-col items-center gap-1 w-full">
@@ -808,6 +809,11 @@ export default function Home() {
                           <div className="h-full bg-white/70 rounded-full transition-all duration-700" style={{ width: `${LOADING_STEPS[loadingStep].pct}%` }} />
                         </div>
                       </div>
+                    </>
+                  ) : isGenerating && generatingFrom === "hero" ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      <span className="text-sm">Generating…</span>
                     </>
                   ) : (
                     <>
@@ -906,10 +912,9 @@ export default function Home() {
         <AuthModal
           reason={authModalReason}
           onClose={() => { setShowAuthModal(false); setAuthModalReason(undefined); }}
-          onSuccess={async () => {
+          onSuccess={() => {
             setShowAuthModal(false);
-            const { data } = await supabaseClient.auth.getUser();
-            setUser(data.user);
+            // user state is updated automatically by the onAuthStateChange listener
           }}
         />
       )}

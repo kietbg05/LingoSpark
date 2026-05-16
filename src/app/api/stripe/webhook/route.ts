@@ -6,6 +6,12 @@ import type Stripe from "stripe";
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    console.error("STRIPE_WEBHOOK_SECRET is not set");
+    return NextResponse.json({ error: "Webhook secret not configured" }, { status: 500 });
+  }
+
   const body = await req.text();
   const sig  = req.headers.get("stripe-signature");
 
@@ -15,7 +21,7 @@ export async function POST(req: Request) {
 
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(body, sig, process.env.STRIPE_WEBHOOK_SECRET!);
+    event = stripe.webhooks.constructEvent(body, sig, webhookSecret);
   } catch (err: any) {
     console.error("Webhook signature error:", err.message);
     return NextResponse.json({ error: `Webhook error: ${err.message}` }, { status: 400 });

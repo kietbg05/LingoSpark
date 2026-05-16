@@ -55,6 +55,15 @@ export default function Dashboard() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [showUpgradedBanner, setShowUpgradedBanner] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("upgraded") === "1") {
+      setShowUpgradedBanner(true);
+      router.replace("/dashboard", { scroll: false });
+    }
+  }, [router]);
 
   useEffect(() => {
     supabaseClient.auth.getUser().then(async ({ data }) => {
@@ -180,8 +189,6 @@ export default function Dashboard() {
   const remaining = usage ? Math.max(0, USER_LIMIT - usage.count) : USER_LIMIT;
   const resetDate  = usage ? formatDate(usage.reset_at) : "—";
 
-  const upgraded = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("upgraded") === "1";
-
   const filteredLessons = search.trim()
     ? lessons.filter(l => l.topic.toLowerCase().includes(search.toLowerCase()))
     : lessons;
@@ -256,7 +263,7 @@ export default function Dashboard() {
         </div>
 
         {/* ── Stripe success banner ──────────────────────────── */}
-        {upgraded && (
+        {showUpgradedBanner && (
           <div className="mb-6 flex items-center gap-3 p-4 bg-green-50 border border-green-200 rounded-2xl text-green-700 text-sm font-medium">
             <Crown className="w-4 h-4 text-green-500 shrink-0" />
             Welcome to Pro! You now have unlimited lessons.
