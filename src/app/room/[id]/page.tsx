@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
+import { sanitizeContent } from "@/lib/sanitizeContent";
 import { MaterialPreview } from "@/components/MaterialPreview";
 import { Sparkles } from "lucide-react";
 import type { Metadata } from "next";
@@ -63,8 +64,9 @@ export default async function RoomPage({ params }: RoomPageProps) {
     notFound();
   }
 
-  const { level, duration, content } = data;
-  const topic = content?.topic ?? data.topic;
+  const { level, duration } = data;
+  const content = sanitizeContent(data.content);
+  const topic = (content as any).topic || data.topic;
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col print:bg-white">
