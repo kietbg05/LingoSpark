@@ -242,7 +242,7 @@ export default function Dashboard() {
             {isPro ? (
               <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl border bg-orange-50 border-orange-200 text-orange-700 text-sm font-medium">
                 <Crown className="w-4 h-4 text-orange-500" />
-                <span>Pro · Unlimited lessons</span>
+                <span>Pro {subscription?.plan === "yearly" ? "Yearly" : "Monthly"} · Không giới hạn</span>
               </div>
             ) : (
               <div className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-sm font-medium ${
@@ -266,7 +266,60 @@ export default function Dashboard() {
         {showUpgradedBanner && (
           <div className="mb-6 flex items-center gap-3 p-4 bg-green-50 border border-green-200 rounded-2xl text-green-700 text-sm font-medium">
             <Crown className="w-4 h-4 text-green-500 shrink-0" />
-            Welcome to Pro! You now have unlimited lessons.
+            🎉 Chào mừng bạn lên Pro! Bạn có thể tạo bài học không giới hạn.
+          </div>
+        )}
+
+        {/* ── Current plan card (Pro users) ──────────────────── */}
+        {isPro && (
+          <div className="mb-6 bg-zinc-900 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+            {/* Left: plan info */}
+            <div className="flex-1 flex items-start gap-4">
+              <div className="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center shrink-0 shadow-lg shadow-orange-500/30">
+                <Crown className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-white font-extrabold text-base">
+                    Pro {subscription?.plan === "yearly" ? "Yearly" : "Monthly"}
+                  </span>
+                  <span className="px-2 py-0.5 bg-green-500/20 border border-green-500/30 text-green-400 text-[10px] font-bold rounded-full tracking-wide">
+                    ACTIVE
+                  </span>
+                </div>
+                <p className="text-zinc-400 text-sm">
+                  {subscription?.plan === "yearly"
+                    ? "$48/năm · tiết kiệm $11.88 so với gói tháng"
+                    : "$4.99/tháng · hủy bất cứ lúc nào"}
+                </p>
+                <p className="text-zinc-500 text-xs mt-1">
+                  Gia hạn ngày{" "}
+                  <span className="text-zinc-300 font-medium">
+                    {subscription?.current_period_end ? formatDate(subscription.current_period_end) : "—"}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            {/* Right: perks + button */}
+            <div className="flex flex-col sm:items-end gap-3 shrink-0">
+              <div className="flex flex-wrap gap-x-4 gap-y-1">
+                {["Bài học không giới hạn", "Ưu tiên tốc độ AI", "Hủy bất cứ lúc nào"].map((perk) => (
+                  <span key={perk} className="flex items-center gap-1 text-xs text-zinc-400">
+                    <span className="w-3.5 h-3.5 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-[9px] font-bold">✓</span>
+                    {perk}
+                  </span>
+                ))}
+              </div>
+              <button
+                onClick={handleManageBilling}
+                disabled={billingLoading}
+                className="flex items-center gap-1.5 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50"
+              >
+                {billingLoading && <span className="w-3 h-3 border-2 border-zinc-500 border-t-zinc-200 rounded-full animate-spin" />}
+                {billingLoading ? "Đang mở…" : "Quản lý gói & thanh toán"}
+              </button>
+            </div>
           </div>
         )}
 
@@ -275,7 +328,7 @@ export default function Dashboard() {
           <div className="mb-6 flex items-center justify-between gap-4 p-4 bg-white border border-slate-200 rounded-2xl flex-wrap">
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <Crown className="w-4 h-4 text-orange-400 shrink-0" />
-              <span>Upgrade to Pro for unlimited lessons — from <span className="font-bold text-slate-800">$4.99/mo</span></span>
+              <span>Nâng lên Pro để tạo bài học không giới hạn — từ <span className="font-bold text-slate-800">$4.99/tháng</span></span>
             </div>
             <div className="flex gap-2 shrink-0">
               <button
@@ -283,7 +336,7 @@ export default function Dashboard() {
                 disabled={upgradingPlan !== null}
                 className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 rounded-xl transition-colors"
               >
-                {upgradingPlan === "monthly" ? "Redirecting…" : "Monthly"}
+                {upgradingPlan === "monthly" ? "Đang chuyển…" : "Gói tháng"}
               </button>
               <button
                 onClick={() => handleUpgrade("yearly")}
@@ -291,7 +344,7 @@ export default function Dashboard() {
                 className="px-4 py-2 text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:opacity-60 rounded-xl transition-colors flex items-center gap-1.5"
               >
                 {upgradingPlan === "yearly" ? <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Crown className="w-3.5 h-3.5" />}
-                {upgradingPlan === "yearly" ? "Redirecting…" : "Yearly — $48"}
+                {upgradingPlan === "yearly" ? "Đang chuyển…" : "Gói năm — $48"}
               </button>
             </div>
           </div>
@@ -302,53 +355,35 @@ export default function Dashboard() {
           <div className="mb-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-800">Monthly</span>
-                <span className="text-lg font-extrabold text-orange-500">$4.99<span className="text-xs font-medium text-slate-400">/mo</span></span>
+                <span className="text-sm font-bold text-slate-800">Gói tháng</span>
+                <span className="text-lg font-extrabold text-orange-500">$4.99<span className="text-xs font-medium text-slate-400">/tháng</span></span>
               </div>
-              <p className="text-xs text-slate-500">Unlimited lessons, cancel anytime.</p>
+              <p className="text-xs text-slate-500">Bài học không giới hạn, hủy bất cứ lúc nào.</p>
               <button
                 onClick={() => handleUpgrade("monthly")}
                 disabled={upgradingPlan !== null}
                 className="w-full py-2.5 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
               >
                 {upgradingPlan === "monthly" ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
-                {upgradingPlan === "monthly" ? "Redirecting…" : "Upgrade"}
+                {upgradingPlan === "monthly" ? "Đang chuyển…" : "Nâng cấp"}
               </button>
             </div>
             <div className="bg-orange-500 rounded-2xl p-5 flex flex-col gap-3 relative overflow-hidden">
-              <div className="absolute top-3 right-3 bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">BEST VALUE</div>
+              <div className="absolute top-3 right-3 bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">GIÁ TỐT NHẤT</div>
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-white">Yearly</span>
-                <span className="text-lg font-extrabold text-white">$48<span className="text-xs font-medium text-orange-200">/yr</span></span>
+                <span className="text-sm font-bold text-white">Gói năm</span>
+                <span className="text-lg font-extrabold text-white">$48<span className="text-xs font-medium text-orange-200">/năm</span></span>
               </div>
-              <p className="text-xs text-orange-100">Save $11.88 vs monthly.</p>
+              <p className="text-xs text-orange-100">Tiết kiệm $11.88 so với gói tháng.</p>
               <button
                 onClick={() => handleUpgrade("yearly")}
                 disabled={upgradingPlan !== null}
                 className="w-full py-2.5 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-500 text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
               >
                 {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
-                {upgradingPlan === "yearly" ? "Redirecting…" : "Upgrade"}
+                {upgradingPlan === "yearly" ? "Đang chuyển…" : "Nâng cấp"}
               </button>
             </div>
-          </div>
-        )}
-
-        {/* ── Manage billing (Pro users) ──────────────────────── */}
-        {isPro && (
-          <div className="mb-6 flex items-center justify-between p-4 bg-white border border-slate-100 rounded-2xl">
-            <div className="flex items-center gap-2 text-sm text-slate-600">
-              <Crown className="w-4 h-4 text-orange-400" />
-              <span>Pro · {subscription?.plan === "yearly" ? "Yearly" : "Monthly"} · renews {subscription?.current_period_end ? formatDate(subscription.current_period_end) : "—"}</span>
-            </div>
-            <button
-              onClick={handleManageBilling}
-              disabled={billingLoading}
-              className="text-xs text-slate-400 hover:text-slate-700 transition-colors font-medium disabled:opacity-50 flex items-center gap-1.5"
-            >
-              {billingLoading && <span className="w-3 h-3 border-2 border-slate-300 border-t-slate-600 rounded-full animate-spin" />}
-              {billingLoading ? "Opening…" : "Manage billing"}
-            </button>
           </div>
         )}
 
