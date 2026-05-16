@@ -309,15 +309,13 @@ export default function Home() {
               <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-0.5">Topic</p>
               <p className="text-sm text-zinc-300 font-medium truncate">{generatedMaterial.topic || topic}</p>
             </div>
-            <div className="hidden md:block">
-              {shortLink ? (
-                <div className="bg-white rounded-2xl p-4 mx-auto shadow-sm"><QRCodeSVG value={shortLink} size={152} /></div>
-              ) : (
-                <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs text-center p-3 rounded-xl leading-relaxed">
-                  QR unavailable — material not saved to database.
-                </div>
-              )}
-            </div>
+            {shortLink ? (
+              <div className="bg-white rounded-2xl p-4 mx-auto shadow-sm"><QRCodeSVG value={shortLink} size={152} /></div>
+            ) : (
+              <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs text-center p-3 rounded-xl leading-relaxed">
+                QR unavailable — material not saved to database.
+              </div>
+            )}
             <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
               <LinkIcon className="w-3.5 h-3.5 text-zinc-600 shrink-0 ml-3" />
               <input readOnly type="text" value={shortLink || shareableLink}
