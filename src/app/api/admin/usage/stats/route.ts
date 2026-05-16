@@ -42,13 +42,6 @@ export async function GET(req: Request) {
   // Build api_type filter
   const typeFilter = apiType !== "all" ? `AND api_type = '${apiType}'` : "";
 
-  // Summary totals
-  const { data: summary } = await supabase.rpc("usage_summary", {
-    p_interval:   interval,
-    p_api_filter: apiType !== "all" ? apiType : null,
-  }).catch(() => ({ data: null }));
-
-  // Fallback manual summary if RPC not available
   const { data: rawLogs } = await supabase
     .from("api_usage_logs")
     .select("api_type, input_tokens, output_tokens, total_tokens, estimated_cost_usd, user_id, created_at, event_type, model_name, stripe_event, topic")

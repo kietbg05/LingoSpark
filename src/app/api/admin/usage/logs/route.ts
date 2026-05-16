@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   const { data: logs, count } = await query;
 
   // Enrich with user emails
-  const userIds = [...new Set((logs ?? []).map(l => l.user_id).filter(Boolean))];
+  const userIds = Array.from(new Set((logs ?? []).map(l => l.user_id).filter(Boolean)));
   const emailMap: Record<string, string> = {};
   if (userIds.length > 0) {
     const { data: { users } } = await supabase.auth.admin.listUsers({ perPage: 1000 });

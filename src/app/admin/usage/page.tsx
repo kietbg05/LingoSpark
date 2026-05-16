@@ -254,7 +254,8 @@ export default function AdminUsage() {
                     tickFormatter={v => v >= 1000 ? `${(v/1000).toFixed(1)}k` : String(v)} />
                   <Tooltip
                     contentStyle={{ fontSize: 12, borderRadius: 12, border: "1px solid #e2e8f0" }}
-                    formatter={(val: number) => activeChart === "cost" ? [`$${val.toFixed(6)}`, ""] : [fmt(val), ""]} />
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    formatter={((val: any) => activeChart === "cost" ? `$${Number(val).toFixed(6)}` : fmt(Number(val))) as any} />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   {activeChart === "tokens" && <>
                     <Line type="monotone" dataKey="input_tokens"  name="Input tokens"  stroke="#f97316" strokeWidth={2} dot={false} />
