@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { sanitizeContent } from "@/lib/sanitizeContent";
 import { MaterialPreview } from "@/components/MaterialPreview";
+import PrintButton from "@/components/PrintButton";
 import { Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -83,7 +84,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-medium text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{level}</span>
             <span className="text-[11px] font-medium text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{duration}</span>
-          </div>
+            <PrintButton /></div>
         </div>
       </div>
 
