@@ -242,7 +242,7 @@ export default function Dashboard() {
             {isPro ? (
               <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl border bg-orange-50 border-orange-200 text-orange-700 text-sm font-medium">
                 <Crown className="w-4 h-4 text-orange-500" />
-                <span>Pro {subscription?.plan === "yearly" ? "Yearly" : "Monthly"} · Không giới hạn</span>
+                <span>Pro {subscription?.plan === "yearly" ? "Yearly" : "Monthly"} · Unlimited</span>
               </div>
             ) : (
               <div className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl border text-sm font-medium ${
@@ -266,7 +266,7 @@ export default function Dashboard() {
         {showUpgradedBanner && (
           <div className="mb-6 flex items-center gap-3 p-4 bg-green-50 border border-green-200 rounded-2xl text-green-700 text-sm font-medium">
             <Crown className="w-4 h-4 text-green-500 shrink-0" />
-            🎉 Chào mừng bạn lên Pro! Bạn có thể tạo bài học không giới hạn.
+            🎉 Welcome to Pro! You now have unlimited lessons.
           </div>
         )}
 
@@ -289,11 +289,11 @@ export default function Dashboard() {
                 </div>
                 <p className="text-zinc-400 text-sm">
                   {subscription?.plan === "yearly"
-                    ? "$48/năm · tiết kiệm $11.88 so với gói tháng"
-                    : "$4.99/tháng · hủy bất cứ lúc nào"}
+                    ? "$48/year · save $11.88 vs monthly"
+                    : "$4.99/month · cancel anytime"}
                 </p>
                 <p className="text-zinc-500 text-xs mt-1">
-                  Gia hạn ngày{" "}
+                  Renews on{" "}
                   <span className="text-zinc-300 font-medium">
                     {subscription?.current_period_end ? formatDate(subscription.current_period_end) : "—"}
                   </span>
@@ -304,7 +304,7 @@ export default function Dashboard() {
             {/* Right: perks + button */}
             <div className="flex flex-col sm:items-end gap-3 shrink-0">
               <div className="flex flex-wrap gap-x-4 gap-y-1">
-                {["Bài học không giới hạn", "Ưu tiên tốc độ AI", "Hủy bất cứ lúc nào"].map((perk) => (
+                {["Unlimited lessons", "Priority AI speed", "Cancel anytime"].map((perk) => (
                   <span key={perk} className="flex items-center gap-1 text-xs text-zinc-400">
                     <span className="w-3.5 h-3.5 rounded-full bg-orange-500/20 text-orange-400 flex items-center justify-center text-[9px] font-bold">✓</span>
                     {perk}
@@ -317,7 +317,7 @@ export default function Dashboard() {
                 className="flex items-center gap-1.5 px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50"
               >
                 {billingLoading && <span className="w-3 h-3 border-2 border-zinc-500 border-t-zinc-200 rounded-full animate-spin" />}
-                {billingLoading ? "Đang mở…" : "Quản lý gói & thanh toán"}
+                {billingLoading ? "Opening…" : "Manage billing"}
               </button>
             </div>
           </div>
