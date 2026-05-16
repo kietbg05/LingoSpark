@@ -404,7 +404,7 @@ export default function Home() {
           )}
         </nav>
 
-        <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-20 sm:pb-28 text-center">
+        <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-10 sm:pb-14 text-center">
           <div className="inline-flex items-center gap-2 bg-zinc-900/70 border border-zinc-700/50 backdrop-blur-sm rounded-full px-4 py-1.5 mb-6 sm:mb-8">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             <span className="text-xs text-zinc-400 font-medium">2 free lessons · 4/month with free account</span>
@@ -418,44 +418,158 @@ export default function Home() {
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg text-zinc-400 leading-relaxed mb-8 max-w-lg mx-auto">
+          <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-lg mx-auto">
             Type any topic, paste a news URL, or drop in a reading text — get a full lesson plan in under 10 seconds.
           </p>
+        </div>
+      </div>
 
-          {/* ── Inline hero form ── */}
-          <form
-            onSubmit={e => handleGenerate(e, "hero")}
-            className="w-full max-w-xl mx-auto mb-4"
-          >
-            <div className="flex flex-col sm:flex-row gap-2 bg-zinc-900/80 border border-zinc-700/60 backdrop-blur-sm rounded-2xl p-2">
-              <input
-                type="text"
-                value={topic}
-                onChange={e => setTopic(e.target.value)}
-                placeholder="e.g., Social Media, Climate Change, AI…"
-                className="flex-1 px-4 py-3 bg-transparent text-white placeholder:text-zinc-500 text-sm outline-none"
-              />
-              <button
-                type="submit"
-                disabled={isGenerating || !topic}
-                className="flex items-center justify-center gap-2 px-5 py-3 bg-orange-500 hover:bg-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl transition-all shadow-lg shadow-orange-500/30 whitespace-nowrap"
-              >
-                {isGenerating && generatingFrom === "hero"
-                  ? <><Loader2 className="w-4 h-4 animate-spin" /> Generating…</>
-                  : <><Sparkles className="w-4 h-4" /> Generate free</>
-                }
-              </button>
+      {/* ══════════════ FORM ══════════════════════════════════════ */}
+      <div ref={formRef} className="bg-slate-50 py-14 px-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="text-center mb-10">
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">2 free lessons · Sign up for 4/month free</p>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
+              Generate your first lesson
+            </h2>
+            <p className="text-slate-500 text-sm">Enter a topic and get a complete lesson plan in under 10 seconds.</p>
+            {usageRemaining !== null && usageRemaining >= 0 && (
+              <p className={`text-xs mt-2 font-medium ${usageRemaining <= 1 ? "text-orange-500" : "text-slate-400"}`}>
+                {user
+                  ? `${usageRemaining} lesson${usageRemaining !== 1 ? "s" : ""} remaining this month`
+                  : `${usageRemaining} free lesson${usageRemaining !== 1 ? "s" : ""} remaining — sign up for 4/month`}
+              </p>
+            )}
+            {usageRemaining === -1 && (
+              <p className="text-xs mt-2 font-medium text-orange-500 flex items-center justify-center gap-1">
+                <Crown className="w-3 h-3" /> Pro · Unlimited lessons
+              </p>
+            )}
+          </div>
+
+          <div className="bg-white rounded-3xl shadow-xl shadow-zinc-900/8 border border-slate-100 overflow-hidden">
+            <div className="h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-400" />
+            <div className="p-7 sm:p-9">
+              {errorMsg && (
+                <div className="mb-6 flex items-start justify-between gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-600">
+                  <div className="flex items-start gap-3">
+                    <span className="shrink-0 mt-0.5">⚠️</span>
+                    <p>{errorMsg}</p>
+                  </div>
+                  {(errorMsg.includes("overloaded") || errorMsg.includes("unavailable") || errorMsg.includes("try again")) && topic && (
+                    <button
+                      type="button"
+                      onClick={() => handleGenerate({ preventDefault: () => {} } as React.FormEvent)}
+                      className="shrink-0 px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
+                    >
+                      Retry ↺
+                    </button>
+                  )}
+                </div>
+              )}
+              <form onSubmit={e => handleGenerate(e, "main")} className="space-y-6">
+                <div className="flex bg-slate-100 rounded-2xl p-1 gap-1">
+                  {SOURCE_TABS.map(({ id, label }) => (
+                    <button key={id} type="button" onClick={() => setSourceType(id)}
+                      className={`flex-1 py-2 text-sm font-medium rounded-xl transition-all duration-150 ${sourceType === id ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="topic" className="block text-sm font-semibold text-slate-700">
+                    {sourceType === "topic" && "What topic would you like to discuss?"}
+                    {sourceType === "url"   && "Paste a news article URL"}
+                    {sourceType === "text"  && "Paste your reading text"}
+                  </label>
+                  {sourceType === "text" ? (
+                    <textarea id="topic" required rows={4} value={topic} onChange={e => setTopic(e.target.value)}
+                      placeholder="Paste an article, transcript, or any reading text…"
+                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all resize-none" />
+                  ) : (
+                    <input id="topic" required type={sourceType === "url" ? "url" : "text"} value={topic}
+                      onChange={e => setTopic(e.target.value)} disabled={isGenerating}
+                      placeholder={sourceType === "topic" ? "e.g., Social Media, Climate Change, AI in Education…" : "https://…"}
+                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed" />
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="flex-1 h-px bg-slate-100" />
+                  <span className="text-xs text-slate-400 font-medium">Session settings</span>
+                  <div className="flex-1 h-px bg-slate-100" />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  {([
+                    { id: "sessionType", label: "Session",  value: sessionType, set: setSessionType, opts: ["Group Discussion","1-on-1 Tutoring"] },
+                    { id: "level",       label: "Level",    value: level,        set: setLevel,       opts: ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] },
+                    { id: "duration",    label: "Duration", value: duration,     set: setDuration,    opts: ["60 mins","90 mins"] },
+                    { id: "tone",        label: "Tone",     value: tone,         set: setTone,        opts: ["Standard","Humorous","Business/Corporate","Academic"] },
+                  ] as const).map(({ id, label, value, set, opts }) => (
+                    <div key={id} className="space-y-1.5">
+                      <label htmlFor={id} className="block text-[11px] font-bold uppercase tracking-widest text-slate-400">{label}</label>
+                      <div className="relative">
+                        <select id={id} value={value} onChange={e => (set as (v: string) => void)(e.target.value)} disabled={isGenerating}
+                          className="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                          {opts.map(o => <option key={o} value={o}>{o}</option>)}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <button type="submit" disabled={isGenerating || !topic}
+                  className={`w-full py-4 px-6 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-sm font-bold rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2.5 group cursor-pointer ${!isGenerating && topic ? "cta-glow" : ""}`}>
+                  {isGenerating && generatingFrom === "main" ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      <div className="flex flex-col items-center gap-1 w-full">
+                        <span className="text-sm">{LOADING_STEPS[loadingStep].msg}</span>
+                        <div className="w-full max-w-[200px] h-1 bg-orange-400/30 rounded-full overflow-hidden">
+                          <div className="h-full bg-white/70 rounded-full transition-all duration-700" style={{ width: `${LOADING_STEPS[loadingStep].pct}%` }} />
+                        </div>
+                      </div>
+                    </>
+                  ) : isGenerating && generatingFrom === "hero" ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      <span className="text-sm">Generating…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4 shrink-0" />
+                      Generate Lesson Plan
+                      <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                    </>
+                  )}
+                </button>
+              </form>
             </div>
-          </form>
+          </div>
 
-          <a
-            href="#how-it-works"
-            onClick={e => { e.preventDefault(); document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" }); }}
-            className="text-sm text-zinc-600 hover:text-zinc-400 transition-colors flex items-center justify-center gap-1"
-          >
-            See how it works <ChevronDown className="w-3.5 h-3.5" />
-          </a>
-
+          {history.length > 0 && (
+            <div className="mt-8">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3 px-1">Recent lessons</p>
+              <div className="space-y-2">
+                {history.map((item, idx) => (
+                  <button key={item.id || idx}
+                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setGeneratedMaterial(item); }}
+                    className="w-full text-left bg-white border border-slate-200 rounded-2xl hover:border-orange-300 hover:shadow-md hover:shadow-orange-500/5 p-4 transition-all duration-200 flex justify-between items-center group">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-700 text-sm truncate">{item.topic}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">{item.level} · {item.duration}</p>
+                    </div>
+                    <div className="shrink-0 w-7 h-7 ml-3 rounded-xl bg-slate-50 group-hover:bg-orange-50 flex items-center justify-center transition-colors">
+                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-orange-500 transition-colors" />
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -698,155 +812,6 @@ export default function Home() {
               </div>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* ══════════════ FORM ══════════════════════════════════════ */}
-      <div ref={formRef} className="bg-slate-50 border-t border-slate-100 py-20 px-4">
-        <div className="max-w-2xl mx-auto">
-          <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">2 free lessons · Sign up for 4/month free</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
-              Generate your first lesson
-            </h2>
-            <p className="text-slate-500 text-sm">Enter a topic and get a complete lesson plan in under 10 seconds.</p>
-            {usageRemaining !== null && usageRemaining >= 0 && (
-              <p className={`text-xs mt-2 font-medium ${usageRemaining <= 1 ? "text-orange-500" : "text-slate-400"}`}>
-                {user
-                  ? `${usageRemaining} lesson${usageRemaining !== 1 ? "s" : ""} remaining this month`
-                  : `${usageRemaining} free lesson${usageRemaining !== 1 ? "s" : ""} remaining — sign up for 4/month`}
-              </p>
-            )}
-            {usageRemaining === -1 && (
-              <p className="text-xs mt-2 font-medium text-orange-500 flex items-center justify-center gap-1">
-                <Crown className="w-3 h-3" /> Pro · Unlimited lessons
-              </p>
-            )}
-          </div>
-
-          <div className="bg-white rounded-3xl shadow-xl shadow-zinc-900/8 border border-slate-100 overflow-hidden">
-            <div className="h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-400" />
-            <div className="p-7 sm:p-9">
-              {errorMsg && (
-                <div className="mb-6 flex items-start justify-between gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-600">
-                  <div className="flex items-start gap-3">
-                    <span className="shrink-0 mt-0.5">⚠️</span>
-                    <p>{errorMsg}</p>
-                  </div>
-                  {(errorMsg.includes("overloaded") || errorMsg.includes("unavailable") || errorMsg.includes("try again")) && topic && (
-                    <button
-                      type="button"
-                      onClick={() => handleGenerate({ preventDefault: () => {} } as React.FormEvent)}
-                      className="shrink-0 px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
-                    >
-                      Retry ↺
-                    </button>
-                  )}
-                </div>
-              )}
-              <form onSubmit={e => handleGenerate(e, "main")} className="space-y-6">
-                <div className="flex bg-slate-100 rounded-2xl p-1 gap-1">
-                  {SOURCE_TABS.map(({ id, label }) => (
-                    <button key={id} type="button" onClick={() => setSourceType(id)}
-                      className={`flex-1 py-2 text-sm font-medium rounded-xl transition-all duration-150 ${sourceType === id ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="topic" className="block text-sm font-semibold text-slate-700">
-                    {sourceType === "topic" && "What topic would you like to discuss?"}
-                    {sourceType === "url"   && "Paste a news article URL"}
-                    {sourceType === "text"  && "Paste your reading text"}
-                  </label>
-                  {sourceType === "text" ? (
-                    <textarea id="topic" required rows={4} value={topic} onChange={e => setTopic(e.target.value)}
-                      placeholder="Paste an article, transcript, or any reading text…"
-                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all resize-none" />
-                  ) : (
-                    <input id="topic" required type={sourceType === "url" ? "url" : "text"} value={topic}
-                      onChange={e => setTopic(e.target.value)} disabled={isGenerating}
-                      placeholder={sourceType === "topic" ? "e.g., Social Media, Climate Change, AI in Education…" : "https://…"}
-                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed" />
-                  )}
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 h-px bg-slate-100" />
-                  <span className="text-xs text-slate-400 font-medium">Session settings</span>
-                  <div className="flex-1 h-px bg-slate-100" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {([
-                    { id: "sessionType", label: "Session",  value: sessionType, set: setSessionType, opts: ["Group Discussion","1-on-1 Tutoring"] },
-                    { id: "level",       label: "Level",    value: level,        set: setLevel,       opts: ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] },
-                    { id: "duration",    label: "Duration", value: duration,     set: setDuration,    opts: ["60 mins","90 mins"] },
-                    { id: "tone",        label: "Tone",     value: tone,         set: setTone,        opts: ["Standard","Humorous","Business/Corporate","Academic"] },
-                  ] as const).map(({ id, label, value, set, opts }) => (
-                    <div key={id} className="space-y-1.5">
-                      <label htmlFor={id} className="block text-[11px] font-bold uppercase tracking-widest text-slate-400">{label}</label>
-                      <div className="relative">
-                        <select id={id} value={value} onChange={e => (set as (v: string) => void)(e.target.value)} disabled={isGenerating}
-                          className="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                          {opts.map(o => <option key={o} value={o}>{o}</option>)}
-                        </select>
-                        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <button type="submit" disabled={isGenerating || !topic}
-                  className={`w-full py-4 px-6 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-sm font-bold rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2.5 group cursor-pointer ${!isGenerating && topic ? "cta-glow" : ""}`}>
-                  {isGenerating && generatingFrom === "main" ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                      <div className="flex flex-col items-center gap-1 w-full">
-                        <span className="text-sm">{LOADING_STEPS[loadingStep].msg}</span>
-                        <div className="w-full max-w-[200px] h-1 bg-orange-400/30 rounded-full overflow-hidden">
-                          <div className="h-full bg-white/70 rounded-full transition-all duration-700" style={{ width: `${LOADING_STEPS[loadingStep].pct}%` }} />
-                        </div>
-                      </div>
-                    </>
-                  ) : isGenerating && generatingFrom === "hero" ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                      <span className="text-sm">Generating…</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-4 h-4 shrink-0" />
-                      Generate Lesson Plan
-                      <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform" />
-                    </>
-                  )}
-                </button>
-              </form>
-            </div>
-          </div>
-
-          {history.length > 0 && (
-            <div className="mt-8">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3 px-1">Recent lessons</p>
-              <div className="space-y-2">
-                {history.map((item, idx) => (
-                  <button key={item.id || idx}
-                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setGeneratedMaterial(item); }}
-                    className="w-full text-left bg-white border border-slate-200 rounded-2xl hover:border-orange-300 hover:shadow-md hover:shadow-orange-500/5 p-4 transition-all duration-200 flex justify-between items-center group">
-                    <div className="min-w-0">
-                      <p className="font-semibold text-slate-700 text-sm truncate">{item.topic}</p>
-                      <p className="text-xs text-slate-400 mt-0.5">{item.level} · {item.duration}</p>
-                    </div>
-                    <div className="shrink-0 w-7 h-7 ml-3 rounded-xl bg-slate-50 group-hover:bg-orange-50 flex items-center justify-center transition-colors">
-                      <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-orange-500 transition-colors" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
