@@ -18,7 +18,7 @@ const ratelimit = hasUpstash
     })
   : null;
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   /* ── 0. Admin route guard ────────────────────────────────────── */
   // The layout also checks, but this edge guard blocks unauthenticated requests early.
   if (req.nextUrl.pathname.startsWith("/admin")) {
