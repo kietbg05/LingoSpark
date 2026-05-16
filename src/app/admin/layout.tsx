@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   Sparkles, LayoutDashboard, Users, CreditCard,
-  ShieldCheck, LogOut, ChevronRight,
+  ShieldCheck, LogOut, ChevronRight, BarChart2,
 } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 
@@ -13,6 +13,7 @@ const NAV = [
   { href: "/admin",          label: "Overview",   icon: LayoutDashboard },
   { href: "/admin/users",    label: "Users",      icon: Users },
   { href: "/admin/payments", label: "Payments",   icon: CreditCard },
+  { href: "/admin/usage",    label: "Usage",      icon: BarChart2 },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

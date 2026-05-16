@@ -29,6 +29,20 @@ export async function POST(req: Request) {
 
   if (!supabase) return NextResponse.json({ received: true });
 
+  // Log every Stripe event (fire-and-forget)
+  const stripeUserId = (event.data.object as any)?.metadata?.user_id ?? null;
+  supabase.from("api_usage_logs").insert({
+    user_id:      stripeUserId,
+    api_type:     "stripe",
+    event_type:   "webhook_received",
+    stripe_event: event.type,
+    metadata: {
+      amount:   (event.data.object as any)?.amount_total ?? null,
+      currency: (event.data.object as any)?.currency ?? null,
+      livemode: event.livemode,
+    },
+  }).then(({ error }) => { if (error) console.error("Stripe usage log error:", error); });
+
   try {
     switch (event.type) {
       case "checkout.session.completed": {
@@ -85,7 +99,6 @@ export async function POST(req: Request) {
     }
   } catch (err) {
     console.error("Webhook handler error:", err);
-    // Return 200 so Stripe doesn't retry on our processing errors
   }
 
   return NextResponse.json({ received: true });

@@ -192,6 +192,38 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
     const result = await model.generateContent(prompt);
     const raw    = result.response.text();
 
+    /* ── Log Gemini token usage (fire-and-forget) ────────────── */
+    if (supabase) {
+      const usage = result.response.usageMetadata;
+      const inputTokens  = usage?.promptTokenCount     ?? 0;
+      const outputTokens = usage?.candidatesTokenCount ?? 0;
+      const totalTokens  = usage?.totalTokenCount      ?? 0;
+      const MODEL_NAME   = "gemini-3.1-flash-lite";
+
+      supabase.from("model_pricing")
+        .select("input_price_per_1m, output_price_per_1m")
+        .eq("model_name", MODEL_NAME)
+        .single()
+        .then(({ data: pricing }) => {
+          const estimatedCost = pricing
+            ? (inputTokens  * pricing.input_price_per_1m  / 1_000_000)
+            + (outputTokens * pricing.output_price_per_1m / 1_000_000)
+            : 0;
+
+          supabase!.from("api_usage_logs").insert({
+            user_id:            userId,
+            api_type:           "gemini",
+            event_type:         "generate_lesson",
+            model_name:         MODEL_NAME,
+            input_tokens:       inputTokens,
+            output_tokens:      outputTokens,
+            total_tokens:       totalTokens,
+            estimated_cost_usd: estimatedCost,
+            topic:              topicRaw,
+          }).then(({ error }) => { if (error) console.error("Usage log error:", error); });
+        });
+    }
+
     /* ── Parse response ──────────────────────────────────────── */
     let content: unknown;
     try {
