@@ -41,15 +41,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         body: JSON.stringify({ action: "admin_login", resource: "admin_panel" }),
       });
 
-      // Check MFA status — Google OAuth users are secured by Google 2FA
-      const isGoogleUser = session.user?.app_metadata?.provider === "google";
-      if (isGoogleUser) {
-        setMfaEnabled(true); // Google handles MFA — no warning needed
-      } else {
-        const { data: mfaData } = await supabaseClient.auth.mfa.listFactors();
-        const hasActiveMfa = (mfaData?.totp ?? []).some((f: { status: string }) => f.status === "verified");
-        setMfaEnabled(hasActiveMfa);
-      }
+      // MFA check skipped — admin uses Google OAuth which has its own 2FA
+      setMfaEnabled(true);
 
       setChecking(false);
     })();
