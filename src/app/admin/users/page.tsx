@@ -5,6 +5,7 @@ import {
   Crown, Search, Users, BookOpen, ExternalLink,
   ChevronDown, ChevronUp, Minus,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { supabaseClient } from "@/lib/supabase-client";
 
 type UserRow = {
@@ -44,6 +45,7 @@ function StatusBadge({ status }: { status: string }) {
 type SortKey = "created_at" | "lesson_count" | "usage" | "status";
 
 export default function AdminUsers() {
+  const router = useRouter();
   const [users, setUsers]     = useState<UserRow[]>([]);
   const [filtered, setFiltered] = useState<UserRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -205,7 +207,11 @@ export default function AdminUsers() {
                 </tr>
               ) : (
                 filtered.map((u) => (
-                  <tr key={u.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50 transition-colors">
+                  <tr
+                    key={u.id}
+                    onClick={() => router.push(`/admin/users/${u.id}`)}
+                    className="border-b border-slate-50 last:border-0 hover:bg-orange-50 transition-colors cursor-pointer"
+                  >
                     <td className="px-4 py-3">
                       <span className="font-medium text-slate-800 truncate max-w-[200px] block">{u.email}</span>
                       <span className="text-[10px] text-slate-400 font-mono">{u.id.slice(0, 8)}…</span>

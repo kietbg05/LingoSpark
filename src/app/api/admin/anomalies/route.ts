@@ -7,13 +7,15 @@ export async function GET(req: Request) {
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   if (!supabase) return NextResponse.json({ error: "DB not configured" }, { status: 500 });
 
+  const url = new URL(req.url);
+  const showAll = url.searchParams.get("all") === "1";
+
   const [{ data: flags }, { data: auditLogs }] = await Promise.all([
     supabase
       .from("anomaly_flags")
       .select("*")
-      .eq("resolved", false)
       .order("created_at", { ascending: false })
-      .limit(20),
+      .limit(showAll ? 200 : 20),
     supabase
       .from("admin_audit_logs")
       .select("*")
@@ -45,7 +47,19 @@ export async function PATCH(req: Request) {
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   if (!supabase) return NextResponse.json({ error: "DB not configured" }, { status: 500 });
 
-  const { id } = await req.json();
-  await supabase.from("anomaly_flags").update({ resolved: true }).eq("id", id);
+  const { id, resolved = true } = await req.json();
+
+  const { error } = await supabase
+    .from("anomaly_flags")
+    .update({ resolved, resolved_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  await supabase.from("admin_audit_logs").insert({
+    admin_email: admin.email,
+    action: "resolve_anomaly",
+    metadata: { anomaly_id: id, resolved },
+  });
+
   return NextResponse.json({ success: true });
 }

@@ -6,14 +6,21 @@ import Link from "next/link";
 import {
   Sparkles, LayoutDashboard, Users, CreditCard,
   ShieldCheck, LogOut, ChevronRight, BarChart2, AlertTriangle,
+  Mail, Tag, Activity, MessageSquare, DollarSign,
 } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 
 const NAV = [
-  { href: "/admin",          label: "Overview",   icon: LayoutDashboard },
-  { href: "/admin/users",    label: "Users",      icon: Users },
-  { href: "/admin/payments", label: "Payments",   icon: CreditCard },
-  { href: "/admin/usage",    label: "Usage",      icon: BarChart2 },
+  { href: "/admin",            label: "Overview",   icon: LayoutDashboard },
+  { href: "/admin/users",      label: "Users",      icon: Users },
+  { href: "/admin/payments",   label: "Payments",   icon: CreditCard },
+  { href: "/admin/usage",      label: "Usage",      icon: BarChart2 },
+  { href: "/admin/anomalies",  label: "Anomalies",  icon: AlertTriangle },
+  { href: "/admin/revenue",    label: "Revenue",    icon: DollarSign },
+  { href: "/admin/email",      label: "Email",      icon: Mail },
+  { href: "/admin/coupons",    label: "Coupons",    icon: Tag },
+  { href: "/admin/health",     label: "Health",     icon: Activity },
+  { href: "/admin/feedback",   label: "Feedback",   icon: MessageSquare },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
