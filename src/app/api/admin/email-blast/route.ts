@@ -4,10 +4,31 @@ import { supabase } from "@/lib/supabase";
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 
+// Defense-in-depth: cap recipients per blast + rate-limit blasts per admin per day.
+// If admin account is compromised, attacker still cannot spam unlimited users.
+const MAX_RECIPIENTS_PER_BLAST = 1000;
+const MAX_BLASTS_PER_DAY        = 3;
+
 export async function POST(req: Request) {
   const admin = await verifyAdmin(req.headers.get("authorization"));
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   if (!supabase) return NextResponse.json({ error: "DB not configured" }, { status: 500 });
+
+  // Rate limit: check how many blasts this admin sent in the last 24h
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count: recentBlasts } = await supabase
+    .from("admin_audit_logs")
+    .select("id", { count: "exact", head: true })
+    .eq("admin_email", admin.email)
+    .eq("action", "email_blast")
+    .gte("created_at", since);
+
+  if ((recentBlasts ?? 0) >= MAX_BLASTS_PER_DAY) {
+    return NextResponse.json(
+      { error: `Rate limit: max ${MAX_BLASTS_PER_DAY} blasts per 24h. Try again tomorrow.` },
+      { status: 429 }
+    );
+  }
 
   const { subject, body, audience } = await req.json();
   if (!subject || !body) return NextResponse.json({ error: "Missing subject or body" }, { status: 400 });
@@ -26,7 +47,8 @@ export async function POST(req: Request) {
     targets = targets.filter((u) => !proIds.has(u.id));
   }
 
-  const emails = targets.map((u) => u.email).filter(Boolean) as string[];
+  const emails = (targets.map((u) => u.email).filter(Boolean) as string[])
+    .slice(0, MAX_RECIPIENTS_PER_BLAST);
 
   if (emails.length === 0) return NextResponse.json({ sent: 0 });
 

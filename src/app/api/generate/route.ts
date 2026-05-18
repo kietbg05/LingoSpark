@@ -27,6 +27,9 @@ const VALID_SESSION_TYPES = ["Group Discussion","1-on-1 Tutoring"] as const;
 const VALID_TONES         = ["Standard","Humorous","Business/Corporate","Academic"] as const;
 
 export async function POST(req: Request) {
+  // Lifted to outer scope so the catch block can roll back a reserved usage slot
+  let userId: string | null = null;
+  let reservedSlot = false;
   try {
     /* ── Rate limiting ───────────────────────────────────────── */
     if (ratelimit) {
@@ -68,8 +71,6 @@ export async function POST(req: Request) {
     const deviceId     = /^[0-9a-f-]{36}$/i.test(rawDeviceId) ? rawDeviceId : "anonymous";
     const authHeader   = req.headers.get("authorization");
     const token        = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
-
-    let userId: string | null = null;
 
     if (token && supabase) {
       const { data: { user } } = await supabase.auth.getUser(token);
@@ -119,10 +120,20 @@ export async function POST(req: Request) {
           }).catch(() => {});
         }
 
-        currentCount = usage.count;
-        if (currentCount >= USER_LIMIT) {
+        // Atomic reserve-and-increment: prevents two concurrent requests
+        // from both passing a non-atomic count check and bypassing the limit.
+        // RPC returns NULL if limit already reached, else returns new count.
+        const { data: newCount, error: rpcErr } = await supabase
+          .rpc("increment_usage", { p_user_id: userId, p_limit: USER_LIMIT });
+
+        if (rpcErr || newCount === null) {
           return NextResponse.json({ error: "usage_limit", remaining: 0 }, { status: 403 });
         }
+        // currentCount = pre-increment value so remainingCount() math stays consistent
+        currentCount = (newCount as number) - 1;
+        // Mark that the slot has been reserved — incrementUsage() should skip
+        // re-incrementing for this user below.
+        reservedSlot = true;
       }
     } else {
       // Guest — atomic INCR to prevent race condition bypass
@@ -198,7 +209,7 @@ export async function POST(req: Request) {
 
         if (cached && cached.length > 0) {
           const m = cached[0];
-          await incrementUsage(userId, deviceId, currentCount, supabase, redis, isPro);
+          await incrementUsage(userId, deviceId, currentCount, supabase, redis, isPro, reservedSlot);
           const remaining = remainingCount(userId, isPro, currentCount);
           return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone, remaining, _owner: "lingospark.us" });
         }
@@ -330,7 +341,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
     }
 
     /* ── Increment usage ─────────────────────────────────────── */
-    await incrementUsage(userId, deviceId, currentCount, supabase, redis, isPro);
+    await incrementUsage(userId, deviceId, currentCount, supabase, redis, isPro, reservedSlot);
     const remaining = remainingCount(userId, isPro, currentCount);
 
     /* ── Anomaly detection (fire-and-forget) ────────────────── */
@@ -374,6 +385,19 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
   } catch (err: any) {
     console.error("API route error:", err);
 
+    // Roll back the reserved usage slot so failed Gemini calls don't burn user's quota
+    if (reservedSlot && userId && supabase) {
+      try {
+        await supabase.rpc("decrement_usage", { p_user_id: userId });
+      } catch {
+        // Best-effort: if decrement_usage RPC doesn't exist, fall back to direct update
+        await supabase
+          .from("usage")
+          .update({ count: (await supabase.from("usage").select("count").eq("user_id", userId).single()).data!.count - 1 })
+          .eq("user_id", userId);
+      }
+    }
+
     if (err?.status === 429 || err?.message?.includes("429")) {
       return NextResponse.json(
         { error: "The AI service is overloaded. Please try again in a moment." },
@@ -397,14 +421,16 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
 async function incrementUsage(
   userId: string | null,
   deviceId: string,
-  currentCount: number,
+  _currentCount: number,
   supabaseInstance: typeof supabase,
   redisInstance: typeof redis,
   isPro = false,
+  alreadyReserved = false,
 ) {
   if (isPro) return;
   if (userId && supabaseInstance) {
-    // Atomic: only increments if count < limit, prevents concurrent bypass
+    // If the slot was already reserved atomically before Gemini call, don't double-increment
+    if (alreadyReserved) return;
     await supabaseInstance.rpc("increment_usage", {
       p_user_id: userId,
       p_limit: USER_LIMIT,

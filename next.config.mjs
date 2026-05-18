@@ -10,6 +10,16 @@ const nextConfig = {
   turbopack: {},
 
   async headers() {
+    // CSP: 'unsafe-eval' is required for Next.js dev (HMR) but should NOT be in production
+    const isDev = process.env.NODE_ENV !== "production";
+    const scriptSrc = [
+      "'self'",
+      "'unsafe-inline'",
+      ...(isDev ? ["'unsafe-eval'"] : []),
+      "https://va.vercel-scripts.com",
+      "https://js.stripe.com",
+    ].join(" ");
+
     return [
       {
         source: "/(.*)",
@@ -36,7 +46,8 @@ const nextConfig = {
             value: [
               "default-src 'self'",
               // Next.js requires unsafe-inline for its runtime scripts/styles
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://js.stripe.com",
+              // unsafe-eval only included in development (Next.js HMR)
+              `script-src ${scriptSrc}`,
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",

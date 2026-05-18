@@ -22,12 +22,19 @@ export async function GET(req: Request) {
 
   const { data: logs, count } = await query;
 
-  // Enrich with user emails
-  const userIds = Array.from(new Set((logs ?? []).map(l => l.user_id).filter(Boolean)));
+  // Enrich with user emails — fetch only users that appear in current page
+  // (avoids the 1000-user cap and reduces memory footprint at scale)
+  const userIds = Array.from(new Set((logs ?? []).map(l => l.user_id).filter(Boolean))) as string[];
   const emailMap: Record<string, string> = {};
   if (userIds.length > 0) {
-    const { data: { users } } = await supabase.auth.admin.listUsers({ perPage: 1000 });
-    for (const u of users ?? []) emailMap[u.id] = u.email ?? "—";
+    const results = await Promise.allSettled(
+      userIds.map(id => supabase!.auth.admin.getUserById(id))
+    );
+    for (const r of results) {
+      if (r.status === "fulfilled" && r.value.data.user) {
+        emailMap[r.value.data.user.id] = r.value.data.user.email ?? "—";
+      }
+    }
   }
 
   const enriched = (logs ?? []).map(l => ({

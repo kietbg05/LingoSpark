@@ -16,17 +16,29 @@ export async function GET(req: Request) {
 
   const dbActiveCount = dbSubs?.length ?? 0;
 
-  // Stripe: count active subscriptions
+  // Stripe: paginate all active subscriptions (Stripe caps each page at 100)
   let stripeActiveCount = 0;
   let stripeSubs: { id: string; customer: string; status: string }[] = [];
   try {
-    const stripeList = await stripe.subscriptions.list({ status: "active", limit: 100 });
-    stripeActiveCount = stripeList.data.length;
-    stripeSubs = stripeList.data.map(s => ({
-      id:       s.id,
-      customer: typeof s.customer === "string" ? s.customer : s.customer.id,
-      status:   s.status,
-    }));
+    let starting_after: string | undefined;
+    // Safety cap at 50 pages = 5000 subs to avoid runaway loops
+    for (let page = 0; page < 50; page++) {
+      const stripeList = await stripe.subscriptions.list({
+        status: "active",
+        limit: 100,
+        starting_after,
+      });
+      for (const s of stripeList.data) {
+        stripeSubs.push({
+          id:       s.id,
+          customer: typeof s.customer === "string" ? s.customer : s.customer.id,
+          status:   s.status,
+        });
+      }
+      if (!stripeList.has_more) break;
+      starting_after = stripeList.data[stripeList.data.length - 1]?.id;
+    }
+    stripeActiveCount = stripeSubs.length;
   } catch (err) {
     console.error("[sync-check] Stripe API error:", err);
   }
