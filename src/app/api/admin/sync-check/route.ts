@@ -108,7 +108,7 @@ export async function POST(req: Request) {
 
       // Log audit
       await supabase.from("admin_audit_logs").insert({
-        admin_email: admin,
+        admin_email: admin.email,
         action:      "auto_fix_subscription",
         target_user_id: userId,
         metadata:    { sub_id: subId, customer_id: customerId },

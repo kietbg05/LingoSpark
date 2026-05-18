@@ -45,14 +45,30 @@ export async function DELETE() {
     }
   }
 
-  await Promise.all([
-    admin.from("user_lessons").delete().eq("user_id", user.id),
-    admin.from("usage").delete().eq("user_id", user.id),
-    admin.from("subscriptions").delete().eq("user_id", user.id),
-    admin.from("api_usage_logs").delete().eq("user_id", user.id),
-    admin.from("anomaly_flags").delete().eq("user_id", user.id),
-    admin.from("admin_audit_logs").delete().eq("target_user_id", user.id),
-  ]);
+  // GDPR: every delete must succeed or we don't delete the auth account
+  const tables = [
+    { table: "user_lessons",      col: "user_id" },
+    { table: "usage",             col: "user_id" },
+    { table: "subscriptions",     col: "user_id" },
+    { table: "api_usage_logs",    col: "user_id" },
+    { table: "anomaly_flags",     col: "user_id" },
+    { table: "admin_audit_logs",  col: "target_user_id" },
+  ];
+  const results = await Promise.allSettled(
+    tables.map(({ table, col }) => admin.from(table).delete().eq(col, user.id))
+  );
+  const failures = results
+    .map((r, i) => ({ r, name: tables[i].table }))
+    .filter(({ r }) => r.status === "rejected" || (r.status === "fulfilled" && (r.value as any).error));
+
+  if (failures.length > 0) {
+    console.error(`[delete-account] PII deletion failed for user=${user.id}:`, failures.map(f => f.name));
+    // Do NOT proceed with auth.deleteUser — leaving orphaned PII would violate GDPR
+    return NextResponse.json(
+      { error: "Failed to delete all account data. Please contact support." },
+      { status: 500 }
+    );
+  }
 
   const { error } = await admin.auth.admin.deleteUser(user.id);
   if (error) {

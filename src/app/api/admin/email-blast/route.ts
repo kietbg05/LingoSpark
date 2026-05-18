@@ -30,14 +30,22 @@ export async function POST(req: Request) {
 
   if (emails.length === 0) return NextResponse.json({ sent: 0 });
 
+  // XSS protection: escape HTML entities in admin-provided body before rendering
+  const escapeHtml = (s: string) =>
+    s.replace(/&/g, "&amp;")
+     .replace(/</g, "&lt;")
+     .replace(/>/g, "&gt;")
+     .replace(/"/g, "&quot;")
+     .replace(/'/g, "&#x27;");
+
   const html = `<!DOCTYPE html><html><body style="font-family:-apple-system,sans-serif;max-width:560px;margin:40px auto;color:#1e293b;">
     <div style="background:#09090b;padding:24px;border-radius:12px 12px 0 0;text-align:center;">
       <span style="color:white;font-weight:700;font-size:16px;">&#x2726; LingoSpark</span>
     </div>
     <div style="background:#fff;border:1px solid #e2e8f0;border-top:none;padding:32px;border-radius:0 0 12px 12px;">
-      ${body.split("\n").map((line: string) => `<p style="margin:0 0 16px;line-height:1.6;">${line}</p>`).join("")}
+      ${body.split("\n").map((line: string) => `<p style="margin:0 0 16px;line-height:1.6;">${escapeHtml(line)}</p>`).join("")}
       <hr style="border:none;border-top:1px solid #f1f5f9;margin:24px 0;">
-      <p style="color:#94a3b8;font-size:11px;">&#xA9; 2025 LingoSpark &middot; <a href="https://lingospark.us">lingospark.us</a></p>
+      <p style="color:#94a3b8;font-size:11px;">&#xA9; 2026 LingoSpark &middot; <a href="https://lingospark.us">lingospark.us</a></p>
     </div>
   </body></html>`;
 
