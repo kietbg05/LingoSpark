@@ -5,6 +5,23 @@ import type Stripe from "stripe";
 
 export const runtime = "nodejs";
 
+/**
+ * Safely convert a Stripe subscription's period_end to ISO string.
+ * Newer Stripe API versions (2024+) moved `current_period_end` from the subscription
+ * object to the subscription item. Falls back through both locations + defaults
+ * to 30 days in the future if neither is present (prevents "Invalid time value" crashes).
+ */
+function getPeriodEndISO(sub: Stripe.Subscription): string {
+  const subAny = sub as any;
+  const itemAny = sub.items?.data?.[0] as any;
+  const ts = subAny.current_period_end ?? itemAny?.current_period_end;
+  if (typeof ts === "number" && ts > 0) {
+    return new Date(ts * 1000).toISOString();
+  }
+  // Fallback: 30 days from now (prevents webhook 500 crash; admin can fix manually)
+  return new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+}
+
 export async function POST(req: Request) {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!webhookSecret) {
@@ -86,7 +103,7 @@ export async function POST(req: Request) {
             stripe_subscription_id: subId,
             status:                 subscription.status,
             plan:                   interval === "year" ? "yearly" : "monthly",
-            current_period_end:     new Date((subscription as any).current_period_end * 1000).toISOString(),
+            current_period_end:     getPeriodEndISO(subscription),
             updated_at:             new Date().toISOString(),
           },
           { onConflict: "user_id" }
@@ -111,7 +128,7 @@ export async function POST(req: Request) {
           stripe_subscription_id: subscription.id,
           status:                 subscription.status,
           plan:                   interval === "year" ? "yearly" : "monthly",
-          current_period_end:     new Date((subscription as any).current_period_end * 1000).toISOString(),
+          current_period_end:     getPeriodEndISO(subscription),
           updated_at:             new Date().toISOString(),
         }).eq("stripe_customer_id", subscription.customer as string);
 
@@ -179,7 +196,7 @@ export async function POST(req: Request) {
         const { error: paidError } = await supabase.from("subscriptions").update({
           status:             "active",
           plan:               interval === "year" ? "yearly" : "monthly",
-          current_period_end: new Date((subscription as any).current_period_end * 1000).toISOString(),
+          current_period_end: getPeriodEndISO(subscription),
           updated_at:         new Date().toISOString(),
         }).eq("stripe_customer_id", invoice.customer as string);
 
@@ -285,7 +302,7 @@ export async function POST(req: Request) {
             await supabase.from("subscriptions").update({
               status:             "active",
               plan:               interval === "year" ? "yearly" : "monthly",
-              current_period_end: new Date((sub as any).current_period_end * 1000).toISOString(),
+              current_period_end: getPeriodEndISO(sub),
               updated_at:         new Date().toISOString(),
             }).eq("stripe_customer_id", cusId);
             console.log(`[webhook] event=${event.id} ✓ dispute WON — Pro restored cus=${cusId}`);
