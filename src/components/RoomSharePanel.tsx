@@ -7,7 +7,6 @@ import { Copy, Check, Printer, FileText, ArrowLeft } from "lucide-react";
 export default function RoomSharePanel({ roomId }: { roomId: string }) {
   const [url, setUrl]         = useState("");
   const [copied, setCopied]   = useState(false);
-  const [docCopied, setDocCopied] = useState(false);
 
   useEffect(() => {
     setUrl(window.location.href);

@@ -79,7 +79,7 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<EmailR
     </div>
     <div style="border-top:1px solid #f1f5f9;padding:20px 32px;text-align:center;">
       <p style="color:#94a3b8;font-size:11px;margin:0;">
-        © 2025 LingoSpark · <a href="https://lingospark.us/privacy" style="color:#94a3b8;">Privacy Policy</a> · <a href="https://lingospark.us/terms" style="color:#94a3b8;">Terms</a>
+        © 2026 LingoSpark · <a href="https://lingospark.us/privacy" style="color:#94a3b8;">Privacy Policy</a> · <a href="https://lingospark.us/terms" style="color:#94a3b8;">Terms</a>
       </p>
     </div>
   </div>
@@ -120,7 +120,7 @@ export async function sendLessonsResetEmail(to: string, name: string): Promise<E
     </div>
     <div style="border-top:1px solid #f1f5f9;padding:20px 32px;text-align:center;">
       <p style="color:#94a3b8;font-size:11px;margin:0;">
-        © 2025 LingoSpark · <a href="https://lingospark.us/privacy" style="color:#94a3b8;">Privacy Policy</a>
+        © 2026 LingoSpark · <a href="https://lingospark.us/privacy" style="color:#94a3b8;">Privacy Policy</a>
       </p>
     </div>
   </div>
