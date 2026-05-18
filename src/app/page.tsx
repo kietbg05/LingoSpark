@@ -178,7 +178,7 @@ export default function Home() {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ topic, level, duration, sessionType, tone }),
+        body: JSON.stringify({ topic, level, duration, sessionType, tone, sourceType }),
       });
 
       const data = await res.json().catch(() => ({}));

@@ -49,6 +49,7 @@ export async function POST(req: Request) {
       topic: rawTopic, level, duration,
       sessionType = "Group Discussion",
       tone = "Standard",
+      sourceType = "topic",
     } = await req.json();
 
     if (!rawTopic || !level || !duration) {
@@ -123,16 +124,51 @@ export async function POST(req: Request) {
         }
       }
     } else {
-      // Guest — check Redis trial count
-      currentCount = redis ? ((await redis.get<number>(`trial:${deviceId}`)) ?? 0) : 0;
-      if (currentCount >= GUEST_LIMIT) {
-        return NextResponse.json({ error: "trial_limit", remaining: 0 }, { status: 403 });
+      // Guest — atomic INCR to prevent race condition bypass
+      if (redis) {
+        const newCount = await redis.incr(`trial:${deviceId}`);
+        if (newCount === 1) {
+          // First use — set 30-day expiry
+          await redis.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
+        }
+        if (newCount > GUEST_LIMIT) {
+          // Over limit — roll back the increment
+          await redis.decr(`trial:${deviceId}`);
+          return NextResponse.json({ error: "trial_limit", remaining: 0 }, { status: 403 });
+        }
+        currentCount = newCount - 1; // count before this request
+      } else {
+        currentCount = 0; // no Redis — allow (fallback)
       }
     }
 
     // Normalize topic: trim, strip control chars, cap length
-    const topicRaw = String(rawTopic).trim().replace(/[\x00-\x1F\x7F]/g, "").slice(0, 500);
-    const topicKey = topicRaw.toLowerCase().replace(/[^\w\s]/g, "").replace(/\s+/g, " ").trim();
+    let topicRaw = String(rawTopic).trim().replace(/[\x00-\x1F\x7F]/g, "").slice(0, 500);
+
+    // If sourceType is "url", fetch the article content to use as context
+    if (sourceType === "url") {
+      try {
+        const urlRes = await fetch(topicRaw, {
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; LingoSpark/1.0)" },
+          signal: AbortSignal.timeout(8000),
+        });
+        const html = await urlRes.text();
+        // Strip HTML tags, collapse whitespace, take first 3000 chars
+        const text = html
+          .replace(/<script[\s\S]*?<\/script>/gi, "")
+          .replace(/<style[\s\S]*?<\/style>/gi, "")
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 3000);
+        if (text.length > 100) topicRaw = text;
+      } catch {
+        // Fetch failed — use URL as plain topic (Gemini will handle it)
+        console.warn("[generate] URL fetch failed, using raw URL as topic:", topicRaw);
+      }
+    }
+
+    const topicKey = topicRaw.toLowerCase().replace(/[^\w\s]/g, "").replace(/\s+/g, " ").trim().slice(0, 500);
 
     /* ── Supabase cache (case-insensitive) ───────────────────── */
     if (supabase) {
@@ -352,8 +388,8 @@ async function incrementUsage(
       p_user_id: userId,
       p_limit: USER_LIMIT,
     });
-  } else if (redisInstance) {
-    await redisInstance.incr(`trial:${deviceId}`);
+  } else if (redisInstance && userId === null) {
+    // Guest: already incremented atomically above — just ensure TTL is set
     await redisInstance.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
   }
 }
