@@ -100,7 +100,9 @@ export async function POST(req: Request) {
         stripe_subscription_id: sub.id,
         status:                 sub.status,
         plan:                   interval === "year" ? "yearly" : "monthly",
-        current_period_end:     new Date((sub as any).current_period_end * 1000).toISOString(),
+        current_period_end:     (sub as any).current_period_end
+          ? new Date((sub as any).current_period_end * 1000).toISOString()
+          : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
         updated_at:             new Date().toISOString(),
       }, { onConflict: "user_id" });
 
