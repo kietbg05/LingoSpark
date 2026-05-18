@@ -1000,20 +1000,15 @@ export default function Home() {
               <Sparkles className="w-3.5 h-3.5 text-white" />
             </div>
             <span className="text-white font-bold text-sm tracking-tight">LingoSpark</span>
-            <span className="text-zinc-600 text-sm">— AI ESL Lesson Planner</span>
           </div>
-          <div className="flex items-center gap-6 text-xs text-zinc-600">
-            <span>Free to use</span>
-            <span>·</span>
-            <span>No sign-up</span>
-            <span>·</span>
-            <span className="flex items-center gap-1"><Zap className="w-3 h-3 text-orange-500" /> Powered by Gemini AI</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-500">
+            <a href="mailto:hello@lingospark.us" className="text-zinc-400 hover:text-orange-400 transition-colors">hello@lingospark.us</a>
             <span>·</span>
             <a href="/privacy" className="hover:text-zinc-400 transition-colors">Privacy Policy</a>
             <span>·</span>
             <a href="/terms" className="hover:text-zinc-400 transition-colors">Terms of Service</a>
             <span>·</span>
-            <span title="© 2024-2026 Gia-Kiet Bui. All Rights Reserved.">© 2026 Gia-Kiet Bui</span>
+            <span>© 2026 LingoSpark</span>
           </div>
         </div>
       </footer>
