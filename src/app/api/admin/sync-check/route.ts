@@ -69,8 +69,20 @@ export async function POST(req: Request) {
   if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   if (!supabase) return NextResponse.json({ error: "DB not configured" }, { status: 500 });
 
-  const { subIds } = await req.json() as { subIds: string[] };
-  if (!subIds?.length) return NextResponse.json({ fixed: 0 });
+  const { subIds: rawSubIds } = await req.json() as { subIds: unknown };
+
+  // Validate: must be array of strings matching Stripe subscription ID format (sub_XXXX)
+  if (!Array.isArray(rawSubIds)) {
+    return NextResponse.json({ error: "subIds must be an array" }, { status: 400 });
+  }
+  const SUB_ID_RE = /^sub_[A-Za-z0-9]{14,32}$/;
+  const subIds = rawSubIds.filter((id): id is string =>
+    typeof id === "string" && SUB_ID_RE.test(id)
+  );
+  if (subIds.length === 0) return NextResponse.json({ fixed: 0 });
+  if (subIds.length > 100) {
+    return NextResponse.json({ error: "Max 100 subscriptions per batch" }, { status: 400 });
+  }
 
   let fixed = 0;
   const errors: string[] = [];

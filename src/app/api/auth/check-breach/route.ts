@@ -17,8 +17,10 @@ export async function POST(req: Request) {
     const suffix  = hash.slice(5);
 
     // Query HIBP with only the first 5 chars (k-anonymity model)
+    // Timeout: 5s — don't block signup waiting on slow external service
     const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
       headers: { "Add-Padding": "true" }, // prevents traffic analysis
+      signal: AbortSignal.timeout(5000),
     });
 
     if (!res.ok) {
