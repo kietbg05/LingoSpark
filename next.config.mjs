@@ -57,13 +57,16 @@ const nextConfig = {
 
 export default withSentryConfig(nextConfig, {
   org:     "lingospark",
-  project: "lingospark-web",
+  project: "javascript-nextjs",
 
   // Only upload source maps in CI (not locally)
   silent: !process.env.CI,
 
-  // Disable source map upload if SENTRY_AUTH_TOKEN not set
-  authToken: process.env.SENTRY_AUTH_TOKEN,
+  // Upload a larger set of source maps for prettier stack traces
+  widenClientFileUpload: true,
+
+  // Route browser Sentry requests through Next.js to avoid ad-blockers
+  tunnelRoute: "/monitoring",
 
   // Don't block build if Sentry upload fails
   errorHandler(err, invokeErr, compilation) {
