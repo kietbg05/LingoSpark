@@ -142,6 +142,81 @@ export async function POST(req: Request) {
         break;
       }
 
+      // ── Payment failed on renewal ─────────────────────────────
+      // Stripe sets status to "past_due" when card is declined
+      // We mark subscription as past_due — user loses Pro access
+      case "invoice.payment_failed": {
+        const invoice = event.data.object as Stripe.Invoice;
+        if (!invoice.customer) break;
+
+        const { error: failError } = await supabase.from("subscriptions").update({
+          status:     "past_due",
+          updated_at: new Date().toISOString(),
+        }).eq("stripe_customer_id", invoice.customer as string);
+
+        if (failError) {
+          console.error(`[webhook] event=${event.id} payment_failed update FAILED:`, failError);
+          return NextResponse.json({ error: "DB write failed" }, { status: 500 });
+        }
+
+        console.warn(`[webhook] event=${event.id} ⚠ payment failed cus=${invoice.customer} attempt=${(invoice as any).attempt_count}`);
+        break;
+      }
+
+      // ── Payment recovered (user updated card, retry succeeded) ─
+      case "invoice.paid": {
+        const invoice = event.data.object as any;
+        if (!invoice.customer || !invoice.subscription) break;
+
+        // Only handle subscription renewals, not initial checkout
+        // (initial checkout handled by checkout.session.completed)
+        if (invoice.billing_reason === "subscription_create") break;
+
+        const subId = invoice.subscription as string;
+        const subscription = await stripe.subscriptions.retrieve(subId);
+        const interval = subscription.items.data[0]?.price.recurring?.interval;
+
+        const { error: paidError } = await supabase.from("subscriptions").update({
+          status:             "active",
+          plan:               interval === "year" ? "yearly" : "monthly",
+          current_period_end: new Date((subscription as any).current_period_end * 1000).toISOString(),
+          updated_at:         new Date().toISOString(),
+        }).eq("stripe_customer_id", invoice.customer as string);
+
+        if (paidError) {
+          console.error(`[webhook] event=${event.id} invoice.paid update FAILED:`, paidError);
+          return NextResponse.json({ error: "DB write failed" }, { status: 500 });
+        }
+
+        console.log(`[webhook] event=${event.id} ✓ invoice paid — subscription renewed cus=${invoice.customer}`);
+        break;
+      }
+
+      // ── Refund issued — revoke Pro access ────────────────────
+      case "charge.refunded": {
+        const charge = event.data.object as Stripe.Charge;
+        if (!charge.customer) break;
+
+        // Only revoke if fully refunded (partial refunds keep access)
+        if (charge.amount_refunded < charge.amount) {
+          console.log(`[webhook] event=${event.id} partial refund — keeping access cus=${charge.customer}`);
+          break;
+        }
+
+        const { error: refundError } = await supabase.from("subscriptions").update({
+          status:     "canceled",
+          updated_at: new Date().toISOString(),
+        }).eq("stripe_customer_id", charge.customer as string);
+
+        if (refundError) {
+          console.error(`[webhook] event=${event.id} refund revoke FAILED:`, refundError);
+          return NextResponse.json({ error: "DB write failed" }, { status: 500 });
+        }
+
+        console.log(`[webhook] event=${event.id} ✓ full refund — Pro access revoked cus=${charge.customer}`);
+        break;
+      }
+
       default:
         console.log(`[webhook] event=${event.id} type=${event.type} — no handler, ignoring`);
     }

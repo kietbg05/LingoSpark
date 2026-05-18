@@ -95,8 +95,10 @@ export default function Dashboard() {
     });
   }, [router]);
 
+  // past_due = payment failed but within grace period (Stripe retries for 3 days)
+  // We still grant access during past_due to avoid frustrating users
   const isPro =
-    subscription?.status === "active" &&
+    (subscription?.status === "active" || subscription?.status === "past_due") &&
     !!subscription?.current_period_end &&
     new Date(subscription.current_period_end) > new Date();
 

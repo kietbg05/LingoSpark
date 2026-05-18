@@ -84,8 +84,9 @@ export async function POST(req: Request) {
         .eq("user_id", userId)
         .single();
 
+      // Grant access during past_due (Stripe retries payment for 3 days)
       isPro =
-        sub?.status === "active" &&
+        (sub?.status === "active" || sub?.status === "past_due") &&
         !!sub?.current_period_end &&
         new Date(sub.current_period_end) > new Date();
 

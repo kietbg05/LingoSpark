@@ -1,4 +1,6 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
+import { withSentryConfig } from "@sentry/nextjs";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Never expose source maps to the browser in production
@@ -39,7 +41,7 @@ const nextConfig = {
               "font-src 'self' https://fonts.gstatic.com",
               "img-src 'self' data: blob: https:",
               // Allow Supabase, Google OAuth, and Vercel Analytics connections
-              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com https://accounts.google.com https://api.stripe.com",
+              "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vitals.vercel-insights.com https://accounts.google.com https://api.stripe.com https://*.sentry.io",
               // Google OAuth and Stripe popups/redirects
               "frame-src https://accounts.google.com https://js.stripe.com https://hooks.stripe.com",
               "object-src 'none'",
@@ -53,4 +55,18 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  org:     "lingospark",
+  project: "lingospark-web",
+
+  // Only upload source maps in CI (not locally)
+  silent: !process.env.CI,
+
+  // Disable source map upload if SENTRY_AUTH_TOKEN not set
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+
+  // Don't block build if Sentry upload fails
+  errorHandler(err, invokeErr, compilation) {
+    compilation.warnings.push("Sentry CLI: " + err.message);
+  },
+});
