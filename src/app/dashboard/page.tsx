@@ -51,6 +51,7 @@ export default function Dashboard() {
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [upgradingPlan, setUpgradingPlan] = useState<"monthly" | "yearly" | null>(null);
   const [search, setSearch]             = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [deletingLesson, setDeletingLesson] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -94,6 +95,11 @@ export default function Dashboard() {
       setLoading(false);
     });
   }, [router]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   // past_due = payment failed but within grace period (Stripe retries for 3 days)
   // We still grant access during past_due to avoid frustrating users
@@ -207,8 +213,8 @@ export default function Dashboard() {
   const remaining = usage ? Math.max(0, USER_LIMIT - usage.count) : USER_LIMIT;
   const resetDate  = usage ? formatDate(usage.reset_at) : "—";
 
-  const filteredLessons = search.trim()
-    ? lessons.filter(l => l.topic.toLowerCase().includes(search.toLowerCase()))
+  const filteredLessons = debouncedSearch.trim()
+    ? lessons.filter(l => l.topic.toLowerCase().includes(debouncedSearch.toLowerCase()))
     : lessons;
 
   return (

@@ -25,7 +25,7 @@ export default function PrivacyPolicy() {
       {/* Content */}
       <main className="max-w-3xl mx-auto px-4 py-14">
         <h1 className="text-3xl font-bold text-white mb-2">Privacy Policy</h1>
-        <p className="text-sm text-zinc-500 mb-10">Last updated: May 15, 2025</p>
+        <p className="text-sm text-zinc-500 mb-10">Last updated: May 18, 2025</p>
 
         <div className="space-y-10 text-sm leading-relaxed">
 
@@ -55,6 +55,20 @@ export default function PrivacyPolicy() {
                 <span className="text-zinc-300 font-medium">Lesson content</span> — topics and
                 generated materials you create may be stored to support shareable links and your
                 lesson history.
+              </li>
+              <li>
+                <span className="text-zinc-300 font-medium">IP address (hashed)</span> — a
+                one-way hash of your IP address is logged for abuse detection and rate limiting.
+                The original IP is never stored and cannot be recovered.
+              </li>
+              <li>
+                <span className="text-zinc-300 font-medium">AI processing</span> — the topics
+                and text you submit are sent to Google Gemini AI to generate lesson content.
+                Google's{" "}
+                <a href="https://policies.google.com/privacy" className="text-orange-400 underline" target="_blank" rel="noopener noreferrer">
+                  privacy policy
+                </a>{" "}
+                applies to this processing.
               </li>
             </ul>
             <p className="mt-3 text-zinc-400">

@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { ratelimit } from "@/lib/ratelimit";
 import { Redis } from "@upstash/redis";
 import { sanitizeContent } from "@/lib/sanitizeContent";
+import { createHash } from "crypto";
 
 export const maxDuration = 60;
 
@@ -124,7 +125,7 @@ export async function POST(req: Request) {
 
     // Normalize topic: trim, strip control chars, cap length
     const topicRaw = String(rawTopic).trim().replace(/[\x00-\x1F\x7F]/g, "").slice(0, 500);
-    const topicKey = topicRaw.toLowerCase();
+    const topicKey = topicRaw.toLowerCase().replace(/[^\w\s]/g, "").replace(/\s+/g, " ").trim();
 
     /* ── Supabase cache (case-insensitive) ───────────────────── */
     if (supabase) {
@@ -211,9 +212,10 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
             + (outputTokens * pricing.output_price_per_1m / 1_000_000)
             : 0;
 
-              const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim()
+              const rawIp = req.headers.get("x-forwarded-for")?.split(",")[0].trim()
                   ?? req.headers.get("x-real-ip")
                   ?? null;
+          const ip = rawIp ? createHash("sha256").update(rawIp).digest("hex").slice(0, 16) : null;
 
           supabase!.from("api_usage_logs").insert({
             user_id:            userId,
