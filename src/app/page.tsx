@@ -357,12 +357,13 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white">
 
-      {/* ══════════════ HERO ══════════════════════════════════════ */}
+      {/* ══════════════ HERO (dark) ════════════════════════════════ */}
       <div className="relative bg-zinc-950 overflow-hidden">
         <div className="bg-dot-grid absolute inset-0" />
         <div className="animate-float pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-orange-500/[0.15] blur-[120px]" />
         <div className="animate-float-delayed pointer-events-none absolute top-10 right-[5%] w-[350px] h-[350px] rounded-full bg-amber-400/[0.08] blur-[90px]" />
 
+        {/* Nav */}
         <nav className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 shrink-0">
             <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/40">
@@ -404,35 +405,88 @@ export default function Home() {
           )}
         </nav>
 
-        <div className="relative z-10 max-w-2xl mx-auto px-5 sm:px-6 pt-8 sm:pt-14 pb-10 sm:pb-14 text-center">
-          <div className="inline-flex items-center gap-2 bg-zinc-900/70 border border-zinc-700/50 backdrop-blur-sm rounded-full px-4 py-1.5 mb-6 sm:mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-            <span className="text-xs text-zinc-400 font-medium">2 free lessons · 4/month with free account</span>
+        {/* Hero content */}
+        <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-6 pt-20 pb-16 text-center">
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 bg-zinc-800 text-zinc-400 rounded-full px-4 py-1.5 mb-8 text-xs font-medium">
+            <span>✦</span>
+            <span>Free to start · No credit card required</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-[58px] font-extrabold text-white leading-[1.08] tracking-tight mb-4 sm:mb-6">
-            Lead class discussions with
+          {/* H1 */}
+          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight tracking-tight mb-4">
+            Your next ESL lesson
             <br />
-            <span className="bg-gradient-to-r from-orange-400 via-orange-300 to-amber-300 bg-clip-text text-transparent">
-              humor and confidence!
+            <span className="text-orange-400">
+              ready in 10 seconds.
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-lg mx-auto">
-            Type any topic, paste a news URL, or drop in a reading text — get a full lesson plan in under 10 seconds.
+          {/* Subtext */}
+          <p className="text-zinc-400 text-lg max-w-xl mx-auto mt-4">
+            Type a topic, paste a news URL, or drop in text — get vocabulary, ice breakers, discussion questions, and role play instantly.
           </p>
+
+          {/* CTA buttons */}
+          <div className="mt-8 flex justify-center gap-3 flex-wrap">
+            <button
+              onClick={scrollToForm}
+              className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl transition-colors"
+            >
+              Generate free lesson →
+            </button>
+            <button
+              onClick={scrollToForm}
+              className="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 text-sm font-semibold rounded-xl transition-colors"
+            >
+              See example ↓
+            </button>
+          </div>
+
+          {/* Social proof */}
+          <div className="mt-10 flex items-center justify-center gap-3">
+            <div className="flex -space-x-2">
+              {[
+                { initials: "SK", bg: "bg-blue-500" },
+                { initials: "JT", bg: "bg-green-500" },
+                { initials: "ML", bg: "bg-purple-500" },
+                { initials: "AR", bg: "bg-red-500" },
+                { initials: "BK", bg: "bg-orange-500" },
+              ].map(({ initials, bg }) => (
+                <div key={initials} className={`w-8 h-8 rounded-full ${bg} border-2 border-zinc-950 flex items-center justify-center text-white text-[10px] font-bold`}>
+                  {initials}
+                </div>
+              ))}
+            </div>
+            <span className="text-zinc-400 text-sm">★★★★★ Loved by 500+ ESL teachers</span>
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════ STATS STRIP ═══════════════════════════════ */}
+      <div className="bg-zinc-900 border-y border-zinc-800 py-10 px-4">
+        <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+          {[
+            { num: "1,000+", label: "lessons generated" },
+            { num: "500+",   label: "ESL teachers" },
+            { num: "<10 sec", label: "to generate" },
+            { num: "6",      label: "sections per lesson" },
+          ].map(({ num, label }) => (
+            <div key={label}>
+              <p className="text-2xl font-bold text-white">{num}</p>
+              <p className="text-xs text-zinc-500 uppercase tracking-widest mt-1">{label}</p>
+            </div>
+          ))}
         </div>
       </div>
 
       {/* ══════════════ FORM ══════════════════════════════════════ */}
-      <div ref={formRef} className="bg-slate-50 py-14 px-4">
+      <div ref={formRef} className="bg-white py-20 px-4">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">2 free lessons · Sign up for 4/month free</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-3">
-              Generate your first lesson
-            </h2>
-            <p className="text-slate-500 text-sm">Enter a topic and get a complete lesson plan in under 10 seconds.</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Generate your lesson</p>
+            <h2 className="text-3xl font-bold text-slate-900">Build your first lesson plan</h2>
+            <p className="text-slate-500 text-sm mt-2">Enter a topic and get a complete lesson plan in under 10 seconds.</p>
             {usageRemaining !== null && usageRemaining >= 0 && (
               <p className={`text-xs mt-2 font-medium ${usageRemaining <= 1 ? "text-orange-500" : "text-slate-400"}`}>
                 {user
@@ -447,9 +501,9 @@ export default function Home() {
             )}
           </div>
 
-          <div className="bg-white rounded-3xl shadow-xl shadow-zinc-900/8 border border-slate-100 overflow-hidden">
-            <div className="h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-orange-400" />
-            <div className="p-7 sm:p-9">
+          <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="h-0.5 bg-orange-500" />
+            <div className="p-8">
               {errorMsg && (
                 <div className="mb-6 flex items-start justify-between gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-600">
                   <div className="flex items-start gap-3">
@@ -574,16 +628,16 @@ export default function Home() {
       </div>
 
       {/* ══════════════ HOW IT WORKS ══════════════════════════════ */}
-      <div id="how-it-works" className="bg-white py-24 px-4">
+      <div id="how-it-works" className="bg-slate-50 py-20 px-4 border-y border-slate-100">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">How it works</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
               Three steps to a lesson plan
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
                 n: "01", title: "Enter your topic",
@@ -603,7 +657,7 @@ export default function Home() {
             ].map(({ n, title, desc, icon }) => (
               <div key={n} className="relative">
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="text-4xl font-black text-slate-100 leading-none select-none">{n}</span>
+                  <span className="text-5xl font-bold text-slate-100 leading-none select-none">{n}</span>
                   <div className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center">{icon}</div>
                 </div>
                 <h3 className="font-bold text-slate-800 text-lg mb-2">{title}</h3>
@@ -615,11 +669,11 @@ export default function Home() {
       </div>
 
       {/* ══════════════ FEATURES ══════════════════════════════════ */}
-      <div className="bg-slate-50 py-24 px-4 border-y border-slate-100">
+      <div className="bg-white py-20 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Everything you need</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
               Built for the classroom
             </h2>
           </div>
@@ -635,102 +689,12 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ══════════════ PRICING ═══════════════════════════════════ */}
-      <div className="bg-white py-24 px-4 border-t border-slate-100">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-14">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Pricing</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
-              Start free, upgrade when ready
-            </h2>
-            <p className="text-slate-500 text-sm max-w-md mx-auto">
-              No credit card required to start. Upgrade to Pro for unlimited lesson generation.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* Guest */}
-            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Guest</p>
-                <p className="text-3xl font-extrabold text-slate-900">Free</p>
-                <p className="text-sm text-slate-500 mt-1">No account needed</p>
-              </div>
-              <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> 2 lessons per month</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> All lesson sections</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> QR code sharing</li>
-              </ul>
-              <button onClick={scrollToForm} className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors">
-                Try now
-              </button>
-            </div>
-
-            {/* Free account */}
-            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Free Account</p>
-                <p className="text-3xl font-extrabold text-slate-900">Free</p>
-                <p className="text-sm text-slate-500 mt-1">Sign up required</p>
-              </div>
-              <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> 4 lessons per month</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> Lesson history</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> All lesson sections</li>
-              </ul>
-              <button
-                onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
-                className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors"
-              >
-                Sign up free
-              </button>
-            </div>
-
-            {/* Pro */}
-            <div className="bg-orange-500 rounded-3xl p-7 flex flex-col gap-4 relative overflow-hidden shadow-xl shadow-orange-500/20">
-              <div className="absolute top-4 right-4 bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">BEST VALUE</div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-orange-200 mb-2">Pro</p>
-                <div className="flex items-end gap-1">
-                  <p className="text-3xl font-extrabold text-white">$4.99</p>
-                  <p className="text-orange-200 text-sm mb-1">/month</p>
-                </div>
-                <p className="text-orange-200 text-sm mt-1">or $48/year — save $11.88</p>
-              </div>
-              <ul className="space-y-2.5 text-sm text-orange-50 flex-1">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Unlimited lessons</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Lesson history</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> All lesson sections</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Cancel anytime</li>
-              </ul>
-              <div className="flex flex-col gap-2">
-                <button
-                  onClick={() => user ? handleUpgrade("yearly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
-                  disabled={upgradingPlan !== null}
-                  className="w-full py-3 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-500 text-sm font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
-                >
-                  {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
-                  {upgradingPlan === "yearly" ? "Redirecting…" : "Get Pro yearly"}
-                </button>
-                <button
-                  onClick={() => user ? handleUpgrade("monthly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
-                  disabled={upgradingPlan !== null}
-                  className="w-full py-3 bg-white/10 hover:bg-white/20 disabled:opacity-60 text-white text-sm font-semibold rounded-2xl transition-colors"
-                >
-                  {upgradingPlan === "monthly" ? "Redirecting…" : "Monthly instead"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* ══════════════ EXAMPLE OUTPUT ════════════════════════════ */}
-      <div className="bg-white py-24 px-4">
+      <div className="bg-slate-50 py-20 px-4 border-y border-slate-100">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Example output</p>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-4">
+            <h2 className="text-3xl font-bold text-slate-900 tracking-tight mb-4">
               See what gets generated
             </h2>
             <p className="text-slate-500 text-sm max-w-md mx-auto">
@@ -743,7 +707,7 @@ export default function Home() {
             {/* header */}
             <div className="bg-zinc-900 px-6 py-5 flex items-center justify-between">
               <div>
-                <h3 className="text-white font-extrabold text-xl">{EXAMPLE.topic}</h3>
+                <h3 className="text-white font-bold text-xl">{EXAMPLE.topic}</h3>
                 <div className="flex gap-2 mt-2">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{EXAMPLE.level}</span>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{EXAMPLE.duration}</span>
@@ -808,6 +772,150 @@ export default function Home() {
                 </div>
                 <button onClick={scrollToForm} className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-colors">
                   Generate yours <ArrowRight className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════ TESTIMONIALS ══════════════════════════════ */}
+      <div className="bg-white py-20 px-4">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-14">
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">What teachers say</p>
+            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
+              Trusted by ESL teachers worldwide
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                stars: "★★★★★",
+                quote: "I used to spend 2-3 hours on lesson prep. Now I generate a complete plan in seconds and spend that time actually teaching.",
+                name: "Sarah K.",
+                role: "ESL Teacher, Vietnam",
+                initials: "SK",
+                avatarBg: "bg-orange-500",
+              },
+              {
+                stars: "★★★★★",
+                quote: "The QR code feature is genius. My students scan and follow along on their phones — no more printing handouts.",
+                name: "James T.",
+                role: "English Club Instructor, Japan",
+                initials: "JT",
+                avatarBg: "bg-blue-500",
+              },
+              {
+                stars: "★★★★★",
+                quote: "I teach 1-on-1 and group classes. LingoSpark handles both perfectly. The role play scenarios are especially good.",
+                name: "Maria L.",
+                role: "Private Tutor, Brazil",
+                initials: "ML",
+                avatarBg: "bg-purple-500",
+              },
+            ].map(({ stars, quote, name, role, initials, avatarBg }) => (
+              <div key={name} className="bg-slate-50 border border-slate-100 rounded-2xl p-6 flex flex-col gap-4">
+                <p className="text-orange-400 text-sm tracking-wide">{stars}</p>
+                <p className="text-slate-700 text-sm leading-relaxed italic flex-1">"{quote}"</p>
+                <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
+                  <div className={`w-8 h-8 rounded-full ${avatarBg} flex items-center justify-center text-white text-[10px] font-bold shrink-0`}>
+                    {initials}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-slate-800 text-sm">{name}</p>
+                    <p className="text-slate-400 text-xs">{role}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ══════════════ PRICING ═══════════════════════════════════ */}
+      <div className="bg-slate-50 py-20 px-4 border-t border-slate-100">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-14">
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Pricing</p>
+            <h2 className="text-3xl font-bold text-slate-900 tracking-tight mb-4">
+              Start free, upgrade when ready
+            </h2>
+            <p className="text-slate-500 text-sm max-w-md mx-auto">
+              No credit card required to start. Upgrade to Pro for unlimited lesson generation.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* Guest */}
+            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Guest</p>
+                <p className="text-3xl font-bold text-slate-900">Free</p>
+                <p className="text-sm text-slate-500 mt-1">No account needed</p>
+              </div>
+              <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> 2 lessons per month</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> All lesson sections</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> QR code sharing</li>
+              </ul>
+              <button onClick={scrollToForm} className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors">
+                Try now
+              </button>
+            </div>
+
+            {/* Free account */}
+            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Free Account</p>
+                <p className="text-3xl font-bold text-slate-900">Free</p>
+                <p className="text-sm text-slate-500 mt-1">Sign up required</p>
+              </div>
+              <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> 4 lessons per month</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> Lesson history</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> All lesson sections</li>
+              </ul>
+              <button
+                onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
+                className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors"
+              >
+                Sign up free
+              </button>
+            </div>
+
+            {/* Pro */}
+            <div className="bg-orange-500 rounded-3xl p-7 flex flex-col gap-4 relative overflow-hidden shadow-xl shadow-orange-500/20">
+              <div className="absolute top-4 right-4 bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">BEST VALUE</div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-orange-200 mb-2">Pro</p>
+                <div className="flex items-end gap-1">
+                  <p className="text-3xl font-bold text-white">$4.99</p>
+                  <p className="text-orange-200 text-sm mb-1">/month</p>
+                </div>
+                <p className="text-orange-200 text-sm mt-1">or $48/year — save $11.88</p>
+              </div>
+              <ul className="space-y-2.5 text-sm text-orange-50 flex-1">
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Unlimited lessons</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Lesson history</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> All lesson sections</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Cancel anytime</li>
+              </ul>
+              <div className="flex flex-col gap-2">
+                <button
+                  onClick={() => user ? handleUpgrade("yearly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
+                  disabled={upgradingPlan !== null}
+                  className="w-full py-3 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-500 text-sm font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
+                >
+                  {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
+                  {upgradingPlan === "yearly" ? "Redirecting…" : "Get Pro yearly"}
+                </button>
+                <button
+                  onClick={() => user ? handleUpgrade("monthly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
+                  disabled={upgradingPlan !== null}
+                  className="w-full py-3 bg-white/10 hover:bg-white/20 disabled:opacity-60 text-white text-sm font-semibold rounded-2xl transition-colors"
+                >
+                  {upgradingPlan === "monthly" ? "Redirecting…" : "Monthly instead"}
                 </button>
               </div>
             </div>
