@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 
 Sentry.init({
-  dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+  dsn: "https://36256aa8e5cd6459447403bc009883b5@o4511409604984833.ingest.us.sentry.io/4511409609506816",
 
   // Capture 10% of transactions for performance monitoring
   tracesSampleRate: 0.1,
