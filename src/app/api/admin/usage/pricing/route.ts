@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
+import { logAdminAction } from "@/lib/audit";
 
 export async function GET(req: Request) {
   const admin = await verifyAdmin(req.headers.get("authorization"));
@@ -31,5 +32,15 @@ export async function PUT(req: Request) {
   }, { onConflict: "model_name" });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? null;
+  await logAdminAction({
+    adminEmail: admin.email,
+    action:     "pricing_updated",
+    resource:   "model_pricing",
+    metadata:   { model_name, input_price_per_1m, output_price_per_1m, is_free },
+    ip,
+  });
+
   return NextResponse.json({ success: true });
 }

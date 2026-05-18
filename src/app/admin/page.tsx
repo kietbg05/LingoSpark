@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import {
   Users, BookOpen, Crown, TrendingUp,
   DollarSign, Calendar, Activity, ExternalLink,
-  ShieldCheck, AlertTriangle, RefreshCw,
+  ShieldCheck, AlertTriangle, RefreshCw, Bell, ClipboardList, Check,
 } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 
@@ -46,6 +46,24 @@ function StatCard({
   );
 }
 
+type AnomalyFlag = {
+  id: string;
+  email: string;
+  flag_type: string;
+  count: number;
+  window_h: number;
+  created_at: string;
+};
+
+type AuditLog = {
+  id: string;
+  admin_email: string;
+  action: string;
+  resource: string | null;
+  ip: string | null;
+  created_at: string;
+};
+
 type SyncCheck = {
   inSync: boolean;
   dbActiveCount: number;
@@ -61,24 +79,47 @@ export default function AdminOverview() {
   const [error, setError]     = useState<string | null>(null);
   const [sync, setSync]       = useState<SyncCheck | null>(null);
   const [syncLoading, setSyncLoading] = useState(false);
+  const [anomalies, setAnomalies] = useState<AnomalyFlag[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [resolvingId, setResolvingId] = useState<string | null>(null);
 
   const fetchData = async () => {
     const { data } = await supabaseClient.auth.getSession();
     const session = data.session;
     if (!session) return;
 
-    const [statsRes, syncRes] = await Promise.all([
+    const [statsRes, syncRes, anomalyRes] = await Promise.all([
       fetch("/api/admin/stats",      { headers: { Authorization: `Bearer ${session.access_token}` } }),
       fetch("/api/admin/sync-check", { headers: { Authorization: `Bearer ${session.access_token}` } }),
+      fetch("/api/admin/anomalies",  { headers: { Authorization: `Bearer ${session.access_token}` } }),
     ]);
 
     if (!statsRes.ok) { setError("Failed to load stats"); setLoading(false); return; }
     setStats(await statsRes.json());
     if (syncRes.ok) setSync(await syncRes.json());
+    if (anomalyRes.ok) {
+      const d = await anomalyRes.json();
+      setAnomalies(d.anomalies ?? []);
+      setAuditLogs(d.auditLogs ?? []);
+    }
     setLoading(false);
   };
 
   useEffect(() => { void fetchData(); }, []);
+
+  const resolveAnomaly = async (id: string) => {
+    setResolvingId(id);
+    const { data } = await supabaseClient.auth.getSession();
+    const session = data.session;
+    if (!session) { setResolvingId(null); return; }
+    await fetch("/api/admin/anomalies", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+      body: JSON.stringify({ id }),
+    });
+    setAnomalies(prev => prev.filter(a => a.id !== id));
+    setResolvingId(null);
+  };
 
   const refreshSync = async () => {
     setSyncLoading(true);
@@ -281,6 +322,89 @@ export default function AdminOverview() {
           </div>
         )}
       </div>
+
+      {/* Anomaly Alerts */}
+      {anomalies.length > 0 && (
+        <div className="bg-white rounded-2xl border border-red-200 shadow-sm overflow-hidden">
+          <div className="px-5 py-3 bg-red-50 border-b border-red-100 flex items-center gap-2">
+            <Bell className="w-4 h-4 text-red-500" />
+            <span className="text-sm font-bold text-red-700">Anomaly Alerts</span>
+            <span className="ml-1 px-2 py-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full">
+              {anomalies.length}
+            </span>
+          </div>
+          <div className="divide-y divide-red-50">
+            {anomalies.map(a => (
+              <div key={a.id} className="px-5 py-3 flex items-center gap-3 flex-wrap">
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-slate-800">{a.email}</p>
+                  <p className="text-xs text-red-600 mt-0.5">
+                    Generated <span className="font-bold">{a.count}</span> lessons
+                    in the last <span className="font-bold">{a.window_h}h</span>
+                    {" "}— <span className="capitalize">{a.flag_type.replace("_", " ")}</span>
+                  </p>
+                  <p className="text-[10px] text-slate-400 mt-0.5">
+                    {new Date(a.created_at).toLocaleString()}
+                  </p>
+                </div>
+                <button
+                  onClick={() => resolveAnomaly(a.id)}
+                  disabled={resolvingId === a.id}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold rounded-xl transition-colors disabled:opacity-50"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  Resolve
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Admin Audit Log */}
+      {auditLogs.length > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="px-5 py-3 border-b border-slate-50 flex items-center gap-2">
+            <ClipboardList className="w-4 h-4 text-slate-400" />
+            <span className="text-sm font-bold text-slate-700">Admin Activity Log</span>
+            <span className="ml-auto text-xs text-slate-400">Last {auditLogs.length} actions</span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="bg-slate-50 border-b border-slate-100">
+                  <th className="text-left px-4 py-2.5 font-semibold text-slate-500">Time</th>
+                  <th className="text-left px-4 py-2.5 font-semibold text-slate-500">Admin</th>
+                  <th className="text-left px-4 py-2.5 font-semibold text-slate-500">Action</th>
+                  <th className="text-left px-4 py-2.5 font-semibold text-slate-500">Resource</th>
+                  <th className="text-left px-4 py-2.5 font-semibold text-slate-500">IP</th>
+                </tr>
+              </thead>
+              <tbody>
+                {auditLogs.map(log => (
+                  <tr key={log.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50">
+                    <td className="px-4 py-2 text-slate-400 whitespace-nowrap">
+                      {new Date(log.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+                    </td>
+                    <td className="px-4 py-2 text-slate-600 truncate max-w-[140px]">{log.admin_email}</td>
+                    <td className="px-4 py-2">
+                      <span className={`px-1.5 py-0.5 rounded-md font-bold text-[10px] ${
+                        log.action === "admin_login"       ? "bg-blue-50 text-blue-600" :
+                        log.action === "pricing_updated"   ? "bg-orange-50 text-orange-600" :
+                        "bg-slate-100 text-slate-600"
+                      }`}>
+                        {log.action.replace("_", " ")}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2 text-slate-500">{log.resource ?? "—"}</td>
+                    <td className="px-4 py-2 text-slate-400 font-mono">{log.ip ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
 
       {/* Quick links */}
       <div className="bg-zinc-900 rounded-2xl p-5">

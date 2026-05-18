@@ -34,6 +34,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       if (res.status === 403) { router.replace("/"); return; }
 
+      // Log admin panel access
+      void fetch("/api/admin/audit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ action: "admin_login", resource: "admin_panel" }),
+      });
+
       // Check MFA status
       const { data: mfaData } = await supabaseClient.auth.mfa.listFactors();
       const hasActiveMfa = (mfaData?.totp ?? []).some(f => f.status === "verified");

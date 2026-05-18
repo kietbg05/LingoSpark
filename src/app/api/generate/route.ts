@@ -266,6 +266,29 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
     await incrementUsage(userId, deviceId, currentCount, supabase, redis, isPro);
     const remaining = remainingCount(userId, isPro, currentCount);
 
+    /* ── Anomaly detection (fire-and-forget) ────────────────── */
+    if (userId && supabase) {
+      const ANOMALY_THRESHOLD = 20; // lessons per 24h per user
+      supabase
+        .from("api_usage_logs")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("api_type", "gemini")
+        .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+        .then(({ count }) => {
+          if ((count ?? 0) >= ANOMALY_THRESHOLD) {
+            console.warn(`[anomaly] User ${userId} has generated ${count} lessons in 24h — threshold: ${ANOMALY_THRESHOLD}`);
+            supabase!.from("anomaly_flags").insert({
+              user_id:    userId,
+              flag_type:  "high_usage",
+              count:      count ?? 0,
+              window_h:   24,
+              resolved:   false,
+            }).then(() => {});
+          }
+        });
+    }
+
     /* ── Save to user lesson history (fire-and-forget) ──────── */
     if (userId && supabase) {
       supabase.from("user_lessons").insert({
