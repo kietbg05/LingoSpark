@@ -78,9 +78,11 @@ export default function Home() {
   const [usageRemaining, setUsageRemaining]   = useState<number | null>(null);
   const [loginToast, setLoginToast]           = useState<string | null>(null);
   const [upgradingPlan, setUpgradingPlan]     = useState<"monthly" | "yearly" | null>(null);
-  const formRef = useRef<HTMLDivElement>(null);
+  const formRef    = useRef<HTMLDivElement>(null);
+  const exampleRef = useRef<HTMLDivElement>(null);
 
-  const scrollToForm = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollToForm    = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const scrollToExample = () => exampleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   useEffect(() => {
     const saved = localStorage.getItem("text2talk_history");
@@ -436,7 +438,7 @@ export default function Home() {
               Generate free lesson →
             </button>
             <button
-              onClick={scrollToForm}
+              onClick={scrollToExample}
               className="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 text-sm font-semibold rounded-xl transition-colors"
             >
               See example ↓
@@ -690,7 +692,7 @@ export default function Home() {
       </div>
 
       {/* ══════════════ EXAMPLE OUTPUT ════════════════════════════ */}
-      <div className="bg-slate-50 py-20 px-4 border-y border-slate-100">
+      <div ref={exampleRef} className="bg-slate-50 py-20 px-4 border-y border-slate-100">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Example output</p>
