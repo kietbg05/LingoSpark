@@ -362,7 +362,7 @@ export default function Dashboard() {
           <div className="mb-6 flex items-center justify-between gap-4 p-4 bg-white border border-slate-200 rounded-2xl flex-wrap">
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <Crown className="w-4 h-4 text-orange-400 shrink-0" />
-              <span>Nâng lên Pro để tạo bài học không giới hạn — từ <span className="font-bold text-slate-800">$4.99/tháng</span></span>
+              <span>Upgrade to Pro for unlimited lessons — from <span className="font-bold text-slate-800">$4.99/month</span></span>
             </div>
             <div className="flex gap-2 shrink-0">
               <button
@@ -370,7 +370,7 @@ export default function Dashboard() {
                 disabled={upgradingPlan !== null}
                 className="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-60 rounded-xl transition-colors"
               >
-                {upgradingPlan === "monthly" ? "Đang chuyển…" : "Gói tháng"}
+                {upgradingPlan === "monthly" ? "Redirecting…" : "Monthly"}
               </button>
               <button
                 onClick={() => handleUpgrade("yearly")}
@@ -378,7 +378,7 @@ export default function Dashboard() {
                 className="px-4 py-2 text-xs font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:opacity-60 rounded-xl transition-colors flex items-center gap-1.5"
               >
                 {upgradingPlan === "yearly" ? <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Crown className="w-3.5 h-3.5" />}
-                {upgradingPlan === "yearly" ? "Đang chuyển…" : "Gói năm — $48"}
+                {upgradingPlan === "yearly" ? "Redirecting…" : "Yearly — $48"}
               </button>
             </div>
           </div>
@@ -389,33 +389,33 @@ export default function Dashboard() {
           <div className="mb-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-800">Gói tháng</span>
-                <span className="text-lg font-extrabold text-orange-500">$4.99<span className="text-xs font-medium text-slate-400">/tháng</span></span>
+                <span className="text-sm font-bold text-slate-800">Monthly</span>
+                <span className="text-lg font-extrabold text-orange-500">$4.99<span className="text-xs font-medium text-slate-400">/mo</span></span>
               </div>
-              <p className="text-xs text-slate-500">Bài học không giới hạn, hủy bất cứ lúc nào.</p>
+              <p className="text-xs text-slate-500">Unlimited lessons, cancel anytime.</p>
               <button
                 onClick={() => handleUpgrade("monthly")}
                 disabled={upgradingPlan !== null}
                 className="w-full py-2.5 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
               >
                 {upgradingPlan === "monthly" ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
-                {upgradingPlan === "monthly" ? "Đang chuyển…" : "Nâng cấp"}
+                {upgradingPlan === "monthly" ? "Redirecting…" : "Upgrade"}
               </button>
             </div>
             <div className="bg-orange-500 rounded-2xl p-5 flex flex-col gap-3 relative overflow-hidden">
-              <div className="absolute top-3 right-3 bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">GIÁ TỐT NHẤT</div>
+              <div className="absolute top-3 right-3 bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">BEST VALUE</div>
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-white">Gói năm</span>
-                <span className="text-lg font-extrabold text-white">$48<span className="text-xs font-medium text-orange-200">/năm</span></span>
+                <span className="text-sm font-bold text-white">Yearly</span>
+                <span className="text-lg font-extrabold text-white">$48<span className="text-xs font-medium text-orange-200">/yr</span></span>
               </div>
-              <p className="text-xs text-orange-100">Tiết kiệm $11.88 so với gói tháng.</p>
+              <p className="text-xs text-orange-100">Save $11.88 vs monthly.</p>
               <button
                 onClick={() => handleUpgrade("yearly")}
                 disabled={upgradingPlan !== null}
                 className="w-full py-2.5 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-500 text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2"
               >
                 {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
-                {upgradingPlan === "yearly" ? "Đang chuyển…" : "Nâng cấp"}
+                {upgradingPlan === "yearly" ? "Redirecting…" : "Upgrade"}
               </button>
             </div>
           </div>
