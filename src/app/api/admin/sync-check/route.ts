@@ -50,3 +50,73 @@ export async function GET(req: Request) {
     ghostSubs,
   });
 }
+
+// Auto-fix: pull missing subscriptions from Stripe and upsert into DB
+export async function POST(req: Request) {
+  const admin = await verifyAdmin(req.headers.get("authorization"));
+  if (!admin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!supabase) return NextResponse.json({ error: "DB not configured" }, { status: 500 });
+
+  const { subIds } = await req.json() as { subIds: string[] };
+  if (!subIds?.length) return NextResponse.json({ fixed: 0 });
+
+  let fixed = 0;
+  const errors: string[] = [];
+
+  for (const subId of subIds) {
+    try {
+      // Fetch full subscription from Stripe
+      const sub = await stripe.subscriptions.retrieve(subId);
+      const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+      const interval   = sub.items.data[0]?.price.recurring?.interval;
+
+      // Find user_id by stripe_customer_id in DB
+      const { data: existing } = await supabase
+        .from("subscriptions")
+        .select("user_id")
+        .eq("stripe_customer_id", customerId)
+        .single();
+
+      // If no user found by customer_id, try to find via Stripe customer email
+      let userId = existing?.user_id ?? null;
+      if (!userId) {
+        const customer = await stripe.customers.retrieve(customerId);
+        const email = "deleted" in customer ? null : customer.email;
+        if (email) {
+          const { data: { users } } = await supabase.auth.admin.listUsers({ perPage: 1000 });
+          const match = users.find(u => u.email === email);
+          userId = match?.id ?? null;
+        }
+      }
+
+      if (!userId) {
+        errors.push(`${subId}: no matching user found for customer ${customerId}`);
+        continue;
+      }
+
+      await supabase.from("subscriptions").upsert({
+        user_id:                userId,
+        stripe_customer_id:     customerId,
+        stripe_subscription_id: sub.id,
+        status:                 sub.status,
+        plan:                   interval === "year" ? "yearly" : "monthly",
+        current_period_end:     new Date((sub as any).current_period_end * 1000).toISOString(),
+        updated_at:             new Date().toISOString(),
+      }, { onConflict: "user_id" });
+
+      // Log audit
+      await supabase.from("admin_audit_logs").insert({
+        admin_email: admin,
+        action:      "auto_fix_subscription",
+        target_user_id: userId,
+        metadata:    { sub_id: subId, customer_id: customerId },
+      });
+
+      fixed++;
+    } catch (err: any) {
+      errors.push(`${subId}: ${err.message}`);
+    }
+  }
+
+  return NextResponse.json({ fixed, errors });
+}

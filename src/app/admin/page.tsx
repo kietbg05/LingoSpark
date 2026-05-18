@@ -303,9 +303,30 @@ export default function AdminOverview() {
         </div>
         {sync && !sync.inSync && sync.missingInDb.length > 0 && (
           <div className="mt-4 space-y-2">
-            <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">
-              Paid in Stripe but NOT activated in DB:
-            </p>
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">
+                Paid in Stripe but NOT activated in DB:
+              </p>
+              <button
+                onClick={async () => {
+                  setSyncLoading(true);
+                  const { data: { session } } = await supabaseClient.auth.getSession();
+                  if (!session) { setSyncLoading(false); return; }
+                  const res = await fetch("/api/admin/sync-check", {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+                    body: JSON.stringify({ subIds: sync.missingInDb.map(s => s.id) }),
+                  });
+                  const result = await res.json();
+                  alert(`✅ Fixed ${result.fixed} subscription(s)${result.errors?.length ? `\n\nErrors:\n${result.errors.join("\n")}` : ""}`);
+                  refreshSync();
+                }}
+                disabled={syncLoading}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-red-500 hover:bg-red-600 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-colors"
+              >
+                <Check className="w-3.5 h-3.5" /> Auto-fix all
+              </button>
+            </div>
             {sync.missingInDb.map(s => (
               <div key={s.id} className="flex items-center gap-3 bg-white rounded-xl px-3 py-2 text-xs border border-red-100">
                 <span className="font-mono text-red-600">{s.id}</span>
