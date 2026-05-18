@@ -92,7 +92,7 @@ export default async function RoomPage({ params }: RoomPageProps) {
       <RoomSharePanel roomId={id} />
 
       {/* content — extra bottom padding on mobile for fixed bar */}
-      <main className="flex-1 max-w-lg mx-auto w-full px-4 py-8 pb-28 sm:pb-16">
+      <main className="flex-1 max-w-lg mx-auto w-full px-4 py-8 pb-16">
         <MaterialPreview topic={topic} level={level} duration={duration} content={content} />
       </main>
 
