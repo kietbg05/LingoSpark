@@ -465,23 +465,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ══════════════ STATS STRIP ═══════════════════════════════ */}
-      <div className="bg-zinc-900 border-y border-zinc-800 py-10 px-4">
-        <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-          {[
-            { num: "1,000+", label: "lessons generated" },
-            { num: "500+",   label: "ESL teachers" },
-            { num: "<10 sec", label: "to generate" },
-            { num: "6",      label: "sections per lesson" },
-          ].map(({ num, label }) => (
-            <div key={label}>
-              <p className="text-2xl font-bold text-white">{num}</p>
-              <p className="text-xs text-zinc-500 uppercase tracking-widest mt-1">{label}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* ══════════════ FORM ══════════════════════════════════════ */}
       <div ref={formRef} className="bg-white py-20 px-4">
         <div className="max-w-2xl mx-auto">
@@ -1004,7 +987,7 @@ export default function Home() {
             <span className="text-white font-bold text-sm tracking-tight">LingoSpark</span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-500">
-            <a href="mailto:hello@lingospark.us" className="text-zinc-400 hover:text-orange-400 transition-colors">hello@lingospark.us</a>
+            <a href="mailto:support@lingospark.us" className="text-zinc-400 hover:text-orange-400 transition-colors">support@lingospark.us</a>
             <span>·</span>
             <a href="/privacy" className="hover:text-zinc-400 transition-colors">Privacy Policy</a>
             <span>·</span>

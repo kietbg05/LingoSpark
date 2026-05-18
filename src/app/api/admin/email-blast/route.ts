@@ -53,7 +53,7 @@ export async function POST(req: Request) {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            from: "LingoSpark <hello@lingospark.us>",
+            from: "LingoSpark <support@lingospark.us>",
             to: email,
             subject,
             html,

@@ -2,7 +2,7 @@
 // Requires RESEND_API_KEY environment variable
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const FROM = "LingoSpark <hello@lingospark.us>";
+const FROM = "LingoSpark <support@lingospark.us>";
 
 interface EmailResult {
   success: boolean;
