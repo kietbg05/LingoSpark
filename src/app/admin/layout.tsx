@@ -6,7 +6,7 @@ import Link from "next/link";
 import {
   LayoutDashboard, Users, CreditCard,
   ShieldCheck, LogOut, ChevronRight, BarChart2, AlertTriangle,
-  Mail, Tag, Activity, MessageSquare, DollarSign,
+  Mail, Tag, Activity, MessageSquare, DollarSign, BookOpen,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
@@ -14,6 +14,7 @@ import { supabaseClient } from "@/lib/supabase-client";
 const NAV = [
   { href: "/admin",            label: "Overview",   icon: LayoutDashboard },
   { href: "/admin/users",      label: "Users",      icon: Users },
+  { href: "/admin/lessons",    label: "Lessons",    icon: BookOpen },
   { href: "/admin/payments",   label: "Payments",   icon: CreditCard },
   { href: "/admin/usage",      label: "Usage",      icon: BarChart2 },
   { href: "/admin/anomalies",  label: "Anomalies",  icon: AlertTriangle },

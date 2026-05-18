@@ -217,6 +217,85 @@ export async function POST(req: Request) {
         break;
       }
 
+      case "charge.dispute.created": {
+        const dispute = event.data.object as Stripe.Dispute;
+        const expandedCustomer = typeof dispute.charge === "string"
+          ? null
+          : (dispute.charge as Stripe.Charge).customer;
+        const customerId: string | null =
+          typeof expandedCustomer === "string"
+            ? expandedCustomer
+            : expandedCustomer?.id ?? null;
+
+        // dispute.charge may be a string ID — fetch the charge to get customer
+        let cusId: string | null = customerId;
+        if (!cusId && typeof dispute.charge === "string") {
+          try {
+            const charge = await stripe.charges.retrieve(dispute.charge);
+            cusId = typeof charge.customer === "string" ? charge.customer : charge.customer?.id ?? null;
+          } catch (err) {
+            console.error(`[webhook] event=${event.id} failed to fetch charge:`, err);
+          }
+        }
+
+        if (!cusId) break;
+
+        // Revoke Pro access immediately on dispute — money is held by Stripe
+        const { error: disputeError } = await supabase.from("subscriptions").update({
+          status:     "canceled",
+          updated_at: new Date().toISOString(),
+        }).eq("stripe_customer_id", cusId);
+
+        if (disputeError) {
+          console.error(`[webhook] event=${event.id} dispute revoke FAILED:`, disputeError);
+          return NextResponse.json({ error: "DB write failed" }, { status: 500 });
+        }
+
+        console.warn(`[webhook] event=${event.id} ⚠ DISPUTE CREATED cus=${cusId} amount=${dispute.amount} reason=${dispute.reason}`);
+        break;
+      }
+
+      case "charge.dispute.closed": {
+        const dispute = event.data.object as Stripe.Dispute;
+        const expandedCustomer = typeof dispute.charge === "string"
+          ? null
+          : (dispute.charge as Stripe.Charge).customer;
+        const customerId: string | null =
+          typeof expandedCustomer === "string"
+            ? expandedCustomer
+            : expandedCustomer?.id ?? null;
+
+        let cusId: string | null = customerId;
+        if (!cusId && typeof dispute.charge === "string") {
+          try {
+            const charge = await stripe.charges.retrieve(dispute.charge);
+            cusId = typeof charge.customer === "string" ? charge.customer : charge.customer?.id ?? null;
+          } catch {}
+        }
+
+        if (!cusId) break;
+
+        // If we won the dispute, restore Pro access (active sub still in Stripe)
+        if (dispute.status === "won") {
+          // Fetch active subscription from Stripe to verify still active before restoring
+          const stripeSubs = await stripe.subscriptions.list({ customer: cusId, status: "active", limit: 1 });
+          if (stripeSubs.data.length > 0) {
+            const sub = stripeSubs.data[0];
+            const interval = sub.items.data[0]?.price.recurring?.interval;
+            await supabase.from("subscriptions").update({
+              status:             "active",
+              plan:               interval === "year" ? "yearly" : "monthly",
+              current_period_end: new Date((sub as any).current_period_end * 1000).toISOString(),
+              updated_at:         new Date().toISOString(),
+            }).eq("stripe_customer_id", cusId);
+            console.log(`[webhook] event=${event.id} ✓ dispute WON — Pro restored cus=${cusId}`);
+          }
+        } else if (dispute.status === "lost") {
+          console.warn(`[webhook] event=${event.id} ⚠ dispute LOST cus=${cusId} — sub remains canceled`);
+        }
+        break;
+      }
+
       default:
         console.log(`[webhook] event=${event.id} type=${event.type} — no handler, ignoring`);
     }

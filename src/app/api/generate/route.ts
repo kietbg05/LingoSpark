@@ -30,6 +30,7 @@ export async function POST(req: Request) {
   // Lifted to outer scope so the catch block can roll back a reserved usage slot
   let userId: string | null = null;
   let reservedSlot = false;
+  let rawTopic: unknown = null;
   try {
     /* ── Rate limiting ───────────────────────────────────────── */
     if (ratelimit) {
@@ -50,11 +51,12 @@ export async function POST(req: Request) {
 
     /* ── Input validation ────────────────────────────────────── */
     const {
-      topic: rawTopic, level, duration,
+      topic: parsedTopic, level, duration,
       sessionType = "Group Discussion",
       tone = "Standard",
       sourceType = "topic",
     } = await req.json();
+    rawTopic = parsedTopic;
 
     if (!rawTopic || !level || !duration) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -396,6 +398,20 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
           .update({ count: (await supabase.from("usage").select("count").eq("user_id", userId).single()).data!.count - 1 })
           .eq("user_id", userId);
       }
+    }
+
+    // Log generation failure for admin visibility
+    if (supabase && userId) {
+      void supabase.from("api_usage_logs").insert({
+        user_id:    userId,
+        api_type:   "gemini",
+        event_type: "generate_lesson_failed",
+        topic:      typeof rawTopic === "string" ? rawTopic.slice(0, 500) : null,
+        metadata:   {
+          error: err?.message?.slice(0, 500) ?? "Unknown error",
+          status: err?.status ?? null,
+        },
+      });
     }
 
     if (err?.status === 429 || err?.message?.includes("429")) {
