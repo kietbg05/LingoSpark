@@ -7,6 +7,7 @@ import {
   Sparkles, ArrowRight, BookOpen, Clock, Users, UserRound,
   LayoutDashboard, LogOut, Plus, Trash2, AlertTriangle, X, Crown, Search,
 } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
 import { track } from "@vercel/analytics";
 import type { User } from "@supabase/supabase-js";
@@ -222,12 +223,7 @@ export default function Dashboard() {
       {/* ── Header ─────────────────────────────────────────────── */}
       <header className="bg-zinc-900 border-b border-zinc-800">
         <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
-          <a href="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center shadow-sm shadow-orange-500/30">
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-            </div>
-            <span className="font-bold text-sm text-white tracking-tight">LingoSpark</span>
-          </a>
+          <a href="/"><Logo theme="dark" /></a>
           <div className="flex items-center gap-3">
             <span className="text-xs text-zinc-500 hidden sm:block truncate max-w-[180px]">{user?.email}</span>
             <button

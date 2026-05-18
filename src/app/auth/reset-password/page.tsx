@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, Lock, Loader2, Check } from "lucide-react";
+import { Lock, Loader2, Check } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
 
 export default function ResetPassword() {
@@ -51,11 +52,8 @@ export default function ResetPassword() {
 
         <div className="p-7">
           {/* Header */}
-          <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-8 h-8 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/30">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-white font-bold tracking-tight">LingoSpark</span>
+          <div className="mb-6">
+            <Logo theme="dark" />
           </div>
 
           {done ? (

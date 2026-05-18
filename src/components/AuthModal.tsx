@@ -2,7 +2,8 @@
 "use client";
 
 import { useState } from "react";
-import { X, Sparkles, Loader2, Mail, Lock, ArrowLeft, Check } from "lucide-react";
+import { X, Loader2, Mail, Lock, ArrowLeft, Check } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
 
 interface AuthModalProps {
@@ -194,11 +195,8 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
             {/* Header */}
             <div className="flex items-start justify-between mb-5">
               <div>
-                <div className="flex items-center gap-2.5 mb-2">
-                  <div className="w-8 h-8 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/30">
-                    <Sparkles className="w-4 h-4 text-white" />
-                  </div>
-                  <span className="text-white font-bold tracking-tight">LingoSpark</span>
+                <div className="mb-2">
+                  <Logo theme="dark" />
                 </div>
                 {reason === "trial_limit" && (
                   <p className="text-sm text-zinc-400 leading-relaxed">

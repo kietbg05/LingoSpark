@@ -8,6 +8,7 @@ import {
   BookOpen, MessageCircle, Users, UserRound, Volume2, QrCode, Pencil,
   LogOut, Crown, X,
 } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
 import { AuthModal } from "@/components/AuthModal";
@@ -285,12 +286,7 @@ export default function Home() {
     <div className="min-h-screen bg-slate-50 flex flex-col print:bg-white">
       <header className="bg-white border-b border-slate-200 print:hidden">
         <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center shadow-sm shadow-orange-500/30">
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-            </div>
-            <span className="font-bold text-sm text-slate-800 tracking-tight">LingoSpark</span>
-          </div>
+          <Logo theme="light" />
           <button onClick={reset} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 font-medium transition-colors">
             <RotateCcw className="w-3.5 h-3.5" /> New lesson
           </button>
@@ -367,12 +363,7 @@ export default function Home() {
 
         {/* Nav */}
         <nav className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-orange-500 flex items-center justify-center shadow-lg shadow-orange-500/40">
-              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-            </div>
-            <span className="text-white font-bold tracking-tight text-sm sm:text-base">LingoSpark</span>
-          </div>
+          <Logo theme="dark" />
           {user ? (
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <a
@@ -980,12 +971,7 @@ export default function Home() {
       {/* ══════════════ FOOTER ════════════════════════════════════ */}
       <footer className="bg-zinc-950 border-t border-zinc-900 py-10 px-4">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-            </div>
-            <span className="text-white font-bold text-sm tracking-tight">LingoSpark</span>
-          </div>
+          <Logo theme="dark" />
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-500">
             <a href="mailto:support@lingospark.us" className="text-zinc-400 hover:text-orange-400 transition-colors">support@lingospark.us</a>
             <span>·</span>

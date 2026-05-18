@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
-  Sparkles, LayoutDashboard, Users, CreditCard,
+  LayoutDashboard, Users, CreditCard,
   ShieldCheck, LogOut, ChevronRight, BarChart2, AlertTriangle,
   Mail, Tag, Activity, MessageSquare, DollarSign,
 } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
 
 const NAV = [
@@ -79,12 +80,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <header className="bg-zinc-900 border-b border-zinc-800 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-5 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center shadow-sm shadow-orange-500/30">
-                <Sparkles className="w-3.5 h-3.5 text-white" />
-              </div>
-              <span className="font-bold text-sm text-white tracking-tight">LingoSpark</span>
-            </Link>
+            <Link href="/"><Logo theme="dark" /></Link>
             <ChevronRight className="w-3.5 h-3.5 text-zinc-600" />
             <div className="flex items-center gap-1.5 px-2.5 py-1 bg-orange-500/10 border border-orange-500/20 rounded-lg">
               <ShieldCheck className="w-3.5 h-3.5 text-orange-400" />

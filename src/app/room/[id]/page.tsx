@@ -4,8 +4,8 @@ import { sanitizeContent } from "@/lib/sanitizeContent";
 import { MaterialPreview } from "@/components/MaterialPreview";
 import PrintButton from "@/components/PrintButton";
 import RoomSharePanel from "@/components/RoomSharePanel";
-import { Sparkles } from "lucide-react";
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 import type { Metadata } from "next";
 
 export const revalidate = 3600;
@@ -77,11 +77,8 @@ export default async function RoomPage({ params }: RoomPageProps) {
       {/* top bar */}
       <div className="bg-zinc-950 border-b border-zinc-800 print:hidden">
         <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-            <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center shadow-md shadow-orange-500/30">
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-            </div>
-            <span className="text-white text-sm font-semibold">LingoSpark</span>
+          <Link href="/" className="hover:opacity-80 transition-opacity">
+            <Logo theme="dark" />
           </Link>
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-medium text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full truncate max-w-[120px] sm:max-w-none">{level}</span>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { Logo } from "@/components/Logo";
 
 export const metadata: Metadata = {
   title: "Terms of Service — LingoSpark",
@@ -13,12 +13,7 @@ export default function TermsOfService() {
       {/* Nav */}
       <header className="border-b border-zinc-900 px-4 py-4">
         <div className="max-w-3xl mx-auto">
-          <Link href="/" className="flex items-center gap-2.5 w-fit">
-            <div className="w-7 h-7 rounded-lg bg-orange-500 flex items-center justify-center">
-              <Sparkles className="w-3.5 h-3.5 text-white" />
-            </div>
-            <span className="text-white font-bold text-sm tracking-tight">LingoSpark</span>
-          </Link>
+          <Link href="/" className="w-fit"><Logo theme="dark" /></Link>
         </div>
       </header>
 
