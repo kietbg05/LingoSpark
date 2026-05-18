@@ -19,7 +19,11 @@ const nextConfig = {
           // Only send the origin (no path) in Referer headers to third parties
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // Disable browser features the app doesn't use
-          { key: "Permissions-Policy", value: "camera=(), geolocation=()" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+          // Prevent cross-origin attacks via popups
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+          // Prevent other origins from loading our resources
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
           // Force HTTPS for 1 year (browsers won't downgrade to HTTP)
           { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
           // Basic XSS filter for older browsers

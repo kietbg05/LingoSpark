@@ -5,7 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import {
   Sparkles, LayoutDashboard, Users, CreditCard,
-  ShieldCheck, LogOut, ChevronRight, BarChart2,
+  ShieldCheck, LogOut, ChevronRight, BarChart2, AlertTriangle,
 } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 
@@ -20,6 +20,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router   = useRouter();
   const pathname = usePathname();
   const [checking, setChecking] = useState(true);
+  const [mfaEnabled, setMfaEnabled] = useState(true); // assume enabled until checked
 
   useEffect(() => {
     void (async () => {
@@ -32,6 +33,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       });
 
       if (res.status === 403) { router.replace("/"); return; }
+
+      // Check MFA status
+      const { data: mfaData } = await supabaseClient.auth.mfa.listFactors();
+      const hasActiveMfa = (mfaData?.totp ?? []).some(f => f.status === "verified");
+      setMfaEnabled(hasActiveMfa);
+
       setChecking(false);
     })();
   }, [router]);
@@ -81,6 +88,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </button>
         </div>
       </header>
+
+      {/* MFA Warning Banner */}
+      {!mfaEnabled && (
+        <div className="bg-amber-500 px-5 py-2.5 flex items-center gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-amber-900 shrink-0" />
+          <p className="text-xs font-semibold text-amber-900">
+            Your admin account does not have MFA enabled. Enable it in{" "}
+            <a
+              href="https://supabase.com/dashboard/project/_/auth/users"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-amber-950"
+            >
+              Supabase Auth settings
+            </a>{" "}
+            to protect this admin panel.
+          </p>
+        </div>
+      )}
 
       <div className="flex flex-1 max-w-7xl mx-auto w-full px-5 py-6 gap-6">
         {/* Sidebar */}

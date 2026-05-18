@@ -9,12 +9,24 @@ const hasUpstash = !!(
   process.env.UPSTASH_REDIS_REST_TOKEN
 );
 
+// Rate limit for AI generation: 15 req/hour per device
 const ratelimit = hasUpstash
   ? new Ratelimit({
       redis: Redis.fromEnv(),
       limiter: Ratelimit.slidingWindow(15, "1 h"),
       analytics: true,
       prefix: "lingospark",
+    })
+  : null;
+
+// Strict rate limit for auth endpoints: 10 attempts/15min per IP
+// Prevents brute-force and credential stuffing attacks
+const authRatelimit = hasUpstash
+  ? new Ratelimit({
+      redis: Redis.fromEnv(),
+      limiter: Ratelimit.slidingWindow(10, "15 m"),
+      analytics: true,
+      prefix: "lingospark:auth",
     })
   : null;
 
@@ -79,7 +91,25 @@ export async function proxy(req: NextRequest) {
     }
   }
 
-  /* ── 2. Rate limit (chỉ /api/generate) ──────────────────────── */
+  /* ── 2. Auth route rate limiting ────────────────────────────── */
+  // Protect against brute-force login and credential stuffing
+  if (authRatelimit && req.nextUrl.pathname.startsWith("/auth/")) {
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
+      req.headers.get("x-real-ip") ??
+      "anonymous";
+
+    const { success, reset } = await authRatelimit.limit(`ip:${ip}`);
+    if (!success) {
+      const retryAfter = Math.ceil((reset - Date.now()) / 1000);
+      return NextResponse.json(
+        { error: "Too many attempts. Please wait before trying again." },
+        { status: 429, headers: { "Retry-After": String(retryAfter) } }
+      );
+    }
+  }
+
+  /* ── 3. Rate limit (chỉ /api/generate) ──────────────────────── */
   if (req.nextUrl.pathname !== "/api/generate") {
     return response;
   }

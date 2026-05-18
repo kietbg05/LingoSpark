@@ -153,6 +153,22 @@ export default function Dashboard() {
     router.replace("/");
   };
 
+  const [logoutAllLoading, setLogoutAllLoading] = useState(false);
+  const handleLogoutAllDevices = async () => {
+    setLogoutAllLoading(true);
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      await fetch("/api/auth/logout-all", {
+        method: "POST",
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+      });
+      await supabaseClient.auth.signOut();
+      router.replace("/");
+    } catch {
+      setLogoutAllLoading(false);
+    }
+  };
+
   const handleDeleteAccount = async () => {
     setDeleting(true);
     setDeleteError(null);
@@ -214,6 +230,15 @@ export default function Dashboard() {
               <Trash2 className="w-3.5 h-3.5" />
               <span className="hidden xs:inline sm:inline">Delete</span>
               <span className="hidden sm:inline"> account</span>
+            </button>
+            <button
+              onClick={handleLogoutAllDevices}
+              disabled={logoutAllLoading}
+              className="hidden sm:flex items-center gap-1.5 text-xs text-zinc-500 hover:text-orange-400 transition-colors"
+              title="Log out all devices"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>All devices</span>
             </button>
             <button
               onClick={handleLogout}

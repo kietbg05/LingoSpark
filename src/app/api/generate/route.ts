@@ -210,6 +210,10 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
             + (outputTokens * pricing.output_price_per_1m / 1_000_000)
             : 0;
 
+              const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim()
+                  ?? req.headers.get("x-real-ip")
+                  ?? null;
+
           supabase!.from("api_usage_logs").insert({
             user_id:            userId,
             api_type:           "gemini",
@@ -220,6 +224,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
             total_tokens:       totalTokens,
             estimated_cost_usd: estimatedCost,
             topic:              topicRaw,
+            metadata:           { ip },
           }).then(({ error }) => { if (error) console.error("Usage log error:", error); });
         });
     }

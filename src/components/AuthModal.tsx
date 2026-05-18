@@ -75,6 +75,25 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
     setLoading(true); setError(null);
 
     if (tab === "signup") {
+      // Check password against HaveIBeenPwned breach database
+      try {
+        const hibpRes = await fetch("/api/auth/check-breach", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password }),
+        });
+        const hibpData = await hibpRes.json();
+        if (hibpData.breached) {
+          setError(
+            `This password has appeared in a data breach ${hibpData.count?.toLocaleString() ?? "many"} times. Please choose a different password to keep your account secure.`
+          );
+          setLoading(false);
+          return;
+        }
+      } catch {
+        // HIBP check failed — continue signup (fail open)
+      }
+
       const { error: signUpError } = await supabaseClient.auth.signUp({ email, password });
       if (signUpError) {
         setError(signUpError.message);
