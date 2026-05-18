@@ -51,6 +51,7 @@ export async function DELETE() {
     admin.from("subscriptions").delete().eq("user_id", user.id),
     admin.from("api_usage_logs").delete().eq("user_id", user.id),
     admin.from("anomaly_flags").delete().eq("user_id", user.id),
+    admin.from("admin_audit_logs").delete().eq("target_user_id", user.id),
   ]);
 
   const { error } = await admin.auth.admin.deleteUser(user.id);

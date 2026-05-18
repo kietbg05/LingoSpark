@@ -6,6 +6,7 @@ import { ratelimit } from "@/lib/ratelimit";
 import { Redis } from "@upstash/redis";
 import { sanitizeContent } from "@/lib/sanitizeContent";
 import { createHash } from "crypto";
+import { sendLessonsResetEmail } from "@/lib/email";
 
 export const maxDuration = 60;
 
@@ -108,6 +109,12 @@ export async function POST(req: Request) {
           const newResetAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
           await supabase.from("usage").update({ count: 0, reset_at: newResetAt }).eq("user_id", userId);
           usage.count = 0;
+          // Fire reset email (fire-and-forget)
+          supabase.auth.admin.getUserById(userId).then(({ data }) => {
+            const email = data?.user?.email;
+            const name  = data?.user?.user_metadata?.full_name || data?.user?.user_metadata?.name || "";
+            if (email) sendLessonsResetEmail(email, name).catch(() => {});
+          }).catch(() => {});
         }
 
         currentCount = usage.count;
