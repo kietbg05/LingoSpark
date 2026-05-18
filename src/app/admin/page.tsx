@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   Users, BookOpen, Crown, TrendingUp,
   DollarSign, Calendar, Activity, ExternalLink,
+  ShieldCheck, AlertTriangle, RefreshCw,
 } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 
@@ -45,24 +46,51 @@ function StatCard({
   );
 }
 
-export default function AdminOverview() {
-  const [stats, setStats]   = useState<Stats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError]   = useState<string | null>(null);
+type SyncCheck = {
+  inSync: boolean;
+  dbActiveCount: number;
+  stripeActiveCount: number;
+  mismatchCount: number;
+  ghostCount: number;
+  missingInDb: { id: string; customer: string }[];
+};
 
-  useEffect(() => {
-    void (async () => {
-      const { data } = await supabaseClient.auth.getSession();
-      const session = data.session;
-      if (!session) return;
-      const res = await fetch("/api/admin/stats", {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      if (!res.ok) { setError("Failed to load stats"); setLoading(false); return; }
-      setStats(await res.json());
-      setLoading(false);
-    })();
-  }, []);
+export default function AdminOverview() {
+  const [stats, setStats]     = useState<Stats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError]     = useState<string | null>(null);
+  const [sync, setSync]       = useState<SyncCheck | null>(null);
+  const [syncLoading, setSyncLoading] = useState(false);
+
+  const fetchData = async () => {
+    const { data } = await supabaseClient.auth.getSession();
+    const session = data.session;
+    if (!session) return;
+
+    const [statsRes, syncRes] = await Promise.all([
+      fetch("/api/admin/stats",      { headers: { Authorization: `Bearer ${session.access_token}` } }),
+      fetch("/api/admin/sync-check", { headers: { Authorization: `Bearer ${session.access_token}` } }),
+    ]);
+
+    if (!statsRes.ok) { setError("Failed to load stats"); setLoading(false); return; }
+    setStats(await statsRes.json());
+    if (syncRes.ok) setSync(await syncRes.json());
+    setLoading(false);
+  };
+
+  useEffect(() => { void fetchData(); }, []);
+
+  const refreshSync = async () => {
+    setSyncLoading(true);
+    const { data } = await supabaseClient.auth.getSession();
+    const session = data.session;
+    if (!session) { setSyncLoading(false); return; }
+    const res = await fetch("/api/admin/sync-check", {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (res.ok) setSync(await res.json());
+    setSyncLoading(false);
+  };
 
   if (loading) {
     return (
@@ -189,6 +217,69 @@ export default function AdminOverview() {
             <p className="text-sm text-slate-400">Stripe not connected</p>
           )}
         </div>
+      </div>
+
+      {/* Subscription Sync Health */}
+      <div className={`rounded-2xl border p-5 ${
+        sync === null ? "bg-slate-50 border-slate-200" :
+        sync.inSync ? "bg-green-50 border-green-200" :
+        "bg-red-50 border-red-200"
+      }`}>
+        <div className="flex items-center justify-between flex-wrap gap-3">
+          <div className="flex items-center gap-2.5">
+            {sync === null ? (
+              <Activity className="w-4 h-4 text-slate-400 animate-pulse" />
+            ) : sync.inSync ? (
+              <ShieldCheck className="w-4 h-4 text-green-500" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 text-red-500" />
+            )}
+            <div>
+              <p className={`text-sm font-bold ${
+                sync === null ? "text-slate-600" :
+                sync.inSync ? "text-green-700" : "text-red-700"
+              }`}>
+                {sync === null ? "Checking subscription sync…" :
+                 sync.inSync ? "Subscriptions in sync ✓" :
+                 `⚠ Sync mismatch — ${sync.mismatchCount} subscription(s) not activated`}
+              </p>
+              {sync && (
+                <p className="text-xs text-slate-500 mt-0.5">
+                  DB active: {sync.dbActiveCount} · Stripe active: {sync.stripeActiveCount}
+                  {sync.ghostCount > 0 && ` · ${sync.ghostCount} ghost (no sub_id)`}
+                </p>
+              )}
+            </div>
+          </div>
+          <button
+            onClick={refreshSync}
+            disabled={syncLoading}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold rounded-xl transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${syncLoading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
+        </div>
+        {sync && !sync.inSync && sync.missingInDb.length > 0 && (
+          <div className="mt-4 space-y-2">
+            <p className="text-xs font-semibold text-red-600 uppercase tracking-wide">
+              Paid in Stripe but NOT activated in DB:
+            </p>
+            {sync.missingInDb.map(s => (
+              <div key={s.id} className="flex items-center gap-3 bg-white rounded-xl px-3 py-2 text-xs border border-red-100">
+                <span className="font-mono text-red-600">{s.id}</span>
+                <span className="text-slate-400">cus: {s.customer}</span>
+                <a
+                  href={`https://dashboard.stripe.com/customers/${s.customer}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="ml-auto text-orange-500 hover:underline flex items-center gap-1"
+                >
+                  Fix in Stripe <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Quick links */}
