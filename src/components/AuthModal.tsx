@@ -107,6 +107,8 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
         return;
       }
       setSignupSuccess(true);
+      // Fire welcome email (fire-and-forget)
+      fetch("/api/auth/send-welcome", { method: "POST" }).catch(() => {});
       setTimeout(() => onSuccess(), 2000);
     } else {
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
