@@ -38,9 +38,9 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
   },
   icons: {
-    icon: "/icon.png?v=2",
-    shortcut: "/icon.png?v=2",
-    apple: "/icon.png?v=2",
+    icon: "/icon",
+    shortcut: "/icon",
+    apple: "/icon",
   },
   robots: {
     index: true,
