@@ -454,12 +454,12 @@ export default function Dashboard() {
         ) : (
           <div className="space-y-3">
             {filteredLessons.map(lesson => (
-              <div key={lesson.id} className="relative group">
+              <div key={lesson.id} className="relative group flex items-center gap-2">
                 {/* Entire card is clickable */}
                 {lesson.material_id ? (
                   <a
                     href={`/room/${lesson.material_id}`}
-                    className="block bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-orange-200 transition-all duration-200 p-4 sm:p-5 flex items-center gap-3 sm:gap-4 pr-12"
+                    className="flex-1 min-w-0 block bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-orange-200 transition-all duration-200 p-4 sm:p-5 flex items-center gap-3 sm:gap-4"
                   >
                     <div className="shrink-0 hidden xs:flex w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 items-center justify-center group-hover:bg-orange-50 group-hover:border-orange-100 transition-colors">
                       {lesson.session_type === "1-on-1 Tutoring"
@@ -482,7 +482,7 @@ export default function Dashboard() {
                     <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-orange-400 transition-colors shrink-0" />
                   </a>
                 ) : (
-                  <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4 pr-12 opacity-60">
+                  <div className="flex-1 min-w-0 bg-white rounded-2xl border border-slate-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4 opacity-60">
                     <div className="shrink-0 hidden xs:flex w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 items-center justify-center">
                       {lesson.session_type === "1-on-1 Tutoring"
                         ? <UserRound className="w-4 h-4 text-slate-400" />
@@ -500,11 +500,11 @@ export default function Dashboard() {
                     </div>
                   </div>
                 )}
-                {/* Delete button — absolute top-right, always visible */}
+                {/* Delete button — outside card on desktop, inside on mobile */}
                 <button
                   onClick={(e) => { e.preventDefault(); handleDeleteLesson(lesson.id); }}
                   disabled={deletingLesson === lesson.id}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-slate-300 hover:text-red-400 hover:bg-red-50 rounded-xl transition-all duration-200 disabled:opacity-40 z-10"
+                  className="shrink-0 p-2 text-slate-300 hover:text-red-400 hover:bg-red-50 rounded-xl transition-all duration-200 disabled:opacity-40"
                   title="Delete lesson"
                 >
                   {deletingLesson === lesson.id
