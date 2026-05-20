@@ -12,31 +12,19 @@ import { Logo } from "@/components/Logo";
 import { QRCodeSVG } from "qrcode.react";
 import { MaterialPreview } from "@/components/MaterialPreview";
 import { AuthModal } from "@/components/AuthModal";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { supabaseClient } from "@/lib/supabase-client";
 import { track } from "@vercel/analytics";
+import { useTranslations } from "next-intl";
 import type { User } from "@supabase/supabase-js";
 
-const LOADING_STEPS = [
-  { msg: "Analyzing topic...",               pct: 15 },
-  { msg: "Crafting vocabulary...",           pct: 35 },
-  { msg: "Building ice breakers...",         pct: 55 },
-  { msg: "Writing discussion questions...",  pct: 75 },
-  { msg: "Finishing role play...",           pct: 92 },
-];
-
-const SOURCE_TABS = [
-  { id: "topic", label: "Topic"      },
-  { id: "url",   label: "News Link"  },
-  { id: "text",  label: "Paste Text" },
-] as const;
-
-const FEATURES = [
-  { icon: <Zap className="w-4 h-4" />,           color: "bg-orange-50 text-orange-500",  title: "Under 10 seconds",   desc: "From topic to full lesson plan in seconds, not hours of prep work." },
-  { icon: <BookOpen className="w-4 h-4" />,       color: "bg-blue-50 text-blue-500",      title: "6 lesson sections",  desc: "Introduction, vocabulary, idioms, ice breakers, discussion questions, and role play." },
-  { icon: <QrCode className="w-4 h-4" />,         color: "bg-violet-50 text-violet-500",  title: "QR code sharing",    desc: "Students scan to follow along on their phones. No app required." },
-  { icon: <Pencil className="w-4 h-4" />,         color: "bg-emerald-50 text-emerald-500",title: "Fully editable",     desc: "Click any word or question to customize before teaching." },
-  { icon: <Printer className="w-4 h-4" />,        color: "bg-slate-100 text-slate-500",   title: "Print-ready",        desc: "Generate a clean PDF or print directly. Works great for handouts." },
-  { icon: <Users className="w-4 h-4" />,          color: "bg-amber-50 text-amber-500",    title: "Group or 1-on-1",    desc: "Optimized for both full class discussions and private tutoring." },
+const FEATURES_META = [
+  { icon: <Zap className="w-4 h-4" />,            color: "bg-orange-50 text-orange-500",   key: "under10s"  },
+  { icon: <BookOpen className="w-4 h-4" />,        color: "bg-blue-50 text-blue-500",       key: "sixSections" },
+  { icon: <QrCode className="w-4 h-4" />,          color: "bg-violet-50 text-violet-500",   key: "qrSharing"  },
+  { icon: <Pencil className="w-4 h-4" />,          color: "bg-emerald-50 text-emerald-500", key: "editable"   },
+  { icon: <Printer className="w-4 h-4" />,         color: "bg-slate-100 text-slate-500",    key: "printReady" },
+  { icon: <Users className="w-4 h-4" />,           color: "bg-amber-50 text-amber-500",     key: "groupOrOne" },
 ];
 
 const EXAMPLE = {
@@ -56,12 +44,29 @@ const EXAMPLE = {
 };
 
 export default function Home() {
+  const t = useTranslations("home");
+
+  const LOADING_STEPS = [
+    { msg: t("loadingSteps.analyzing"),  pct: 15 },
+    { msg: t("loadingSteps.crafting"),   pct: 35 },
+    { msg: t("loadingSteps.building"),   pct: 55 },
+    { msg: t("loadingSteps.writing"),    pct: 75 },
+    { msg: t("loadingSteps.finishing"),  pct: 92 },
+  ];
+
+  const SOURCE_TABS = [
+    { id: "topic" as const, label: t("form.tabs.topic") },
+    { id: "url"   as const, label: t("form.tabs.url")   },
+    { id: "text"  as const, label: t("form.tabs.text")  },
+  ];
+
   const [topic, setTopic]             = useState("");
   const [sourceType, setSourceType]   = useState<"topic"|"url"|"text">("topic");
   const [level, setLevel]             = useState("CEFR B1 Intermediate");
   const [duration, setDuration]       = useState("60 mins");
   const [sessionType, setSessionType] = useState("Group Discussion");
   const [tone, setTone]               = useState("Standard");
+  const [language, setLanguage]       = useState("English");
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingFrom, setGeneratingFrom] = useState<"hero" | "main" | null>(null);
   const [loadingStep, setLoadingStep] = useState(0);
@@ -102,7 +107,7 @@ export default function Home() {
           setGeneratedMaterial(d);
           setTopic(d.topic ?? ""); setLevel(d.level ?? "CEFR B1 Intermediate");
           setDuration(d.duration ?? "60 mins"); setSessionType(d.sessionType ?? "Group Discussion");
-          setTone(d.tone ?? "Standard");
+          setTone(d.tone ?? "Standard"); setLanguage(d.language ?? "English");
         })
         .catch(() => setErrorMsg("Couldn't load the shared material — the link may be broken."))
         .finally(() => setIsDecoding(false));
@@ -178,7 +183,7 @@ export default function Home() {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ topic, level, duration, sessionType, tone, sourceType }),
+        body: JSON.stringify({ topic, level, duration, sessionType, tone, sourceType, language }),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -206,7 +211,7 @@ export default function Home() {
 
       if (!res.ok) throw new Error(data.error || "Generation failed. Please try again.");
 
-      track("lesson_generated", { level, duration, sessionType, tone, is_user: !!user });
+      track("lesson_generated", { level, duration, sessionType, tone, language, is_user: !!user });
       setGeneratedMaterial(data);
       saveToHistory(data);
       if (typeof data.remaining === "number") setUsageRemaining(data.remaining);
@@ -277,7 +282,7 @@ export default function Home() {
       <div className="w-11 h-11 rounded-2xl bg-orange-500/15 border border-orange-500/20 flex items-center justify-center">
         <Sparkles className="w-5 h-5 text-orange-400 animate-pulse" />
       </div>
-      <p className="text-sm text-zinc-500">Loading shared lesson…</p>
+      <p className="text-sm text-zinc-500">{t("decoding")}</p>
     </div>
   );
 
@@ -288,7 +293,7 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
           <Logo theme="light" />
           <button onClick={reset} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 font-medium transition-colors">
-            <RotateCcw className="w-3.5 h-3.5" /> New lesson
+            <RotateCcw className="w-3.5 h-3.5" /> {t("results.newLesson")}
           </button>
         </div>
       </header>
@@ -300,18 +305,18 @@ export default function Home() {
               <div className="w-11 h-11 rounded-2xl bg-green-500/15 border border-green-500/25 flex items-center justify-center mx-auto mb-3">
                 <Check className="w-5 h-5 text-green-400" />
               </div>
-              <p className="text-base font-bold text-white">Ready to share!</p>
-              <p className="text-xs text-zinc-500 mt-1 leading-relaxed">Share with students via QR or link.</p>
+              <p className="text-base font-bold text-white">{t("results.readyToShare")}</p>
+              <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{t("results.shareSubtext")}</p>
             </div>
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-center">
-              <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-0.5">Topic</p>
+              <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-0.5">{t("results.topicLabel")}</p>
               <p className="text-sm text-zinc-300 font-medium truncate">{generatedMaterial.topic || topic}</p>
             </div>
             {shortLink ? (
               <div className="bg-white rounded-2xl p-4 mx-auto shadow-sm"><QRCodeSVG value={shortLink} size={152} /></div>
             ) : (
               <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs text-center p-3 rounded-xl leading-relaxed">
-                QR unavailable — material not saved to database.
+                {t("results.qrUnavailable")}
               </div>
             )}
             <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
@@ -320,33 +325,33 @@ export default function Home() {
                 className="w-full min-w-0 py-2.5 px-2 bg-transparent text-zinc-400 text-xs outline-none truncate" />
               <button onClick={copyLink} className="shrink-0 px-3 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition-colors flex items-center gap-1">
                 {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                {copied ? "Done" : "Copy"}
+                {copied ? t("results.done") : t("results.copy")}
               </button>
             </div>
             <div className="flex flex-col gap-2">
               <button onClick={copyDocument} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
                 {isDocCopied ? <Check className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
-                {isDocCopied ? "Copied!" : "Copy as text"}
+                {isDocCopied ? t("results.copied") : t("results.copyAsText")}
               </button>
               <button onClick={() => window.print()} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
-                <Printer className="w-3.5 h-3.5" /> Print / PDF
+                <Printer className="w-3.5 h-3.5" /> {t("results.printPdf")}
               </button>
             </div>
           </aside>
           <div className="bg-white overflow-auto">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-2 print:hidden">
               <Eye className="w-3.5 h-3.5 text-slate-400" />
-              <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Student View</span>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400">{t("results.studentView")}</span>
             </div>
             <div className="p-5 sm:p-8 print:p-0">
-              <MaterialPreview topic={generatedMaterial.topic || topic} level={generatedMaterial.level || level} duration={generatedMaterial.duration || duration} tone={generatedMaterial.tone || tone} content={generatedMaterial.content} />
+              <MaterialPreview topic={generatedMaterial.topic || topic} level={generatedMaterial.level || level} duration={generatedMaterial.duration || duration} tone={generatedMaterial.tone || tone} language={generatedMaterial.language || language} content={generatedMaterial.content} />
             </div>
           </div>
         </div>
       </div>
 
       <footer className="text-center py-5 border-t border-slate-100 print:hidden">
-        <p className="text-xs text-slate-400">Made with <span className="text-orange-500 font-semibold">LingoSpark</span> · AI ESL Lesson Planner</p>
+        <p className="text-xs text-slate-400">Made with <span className="text-orange-500 font-semibold">LingoSpark</span> · {t("room.tagline")}</p>
       </footer>
     </div>
   );
@@ -366,12 +371,13 @@ export default function Home() {
           <Logo theme="dark" />
           {user ? (
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <LanguageSwitcher className="text-zinc-400 hover:text-white hover:bg-zinc-800" />
               <a
                 href="/dashboard"
                 className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 hover:border-zinc-500 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all whitespace-nowrap"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                <span>My Lessons</span>
+                <span>{t("nav.myLessons")}</span>
               </a>
               <button
                 onClick={handleLogout}
@@ -382,17 +388,18 @@ export default function Home() {
             </div>
           ) : (
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              <LanguageSwitcher className="text-zinc-400 hover:text-white hover:bg-zinc-800" />
               <button
                 onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
                 className="px-2.5 sm:px-4 py-2 text-zinc-300 hover:text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
-                Sign in
+                {t("nav.signIn")}
               </button>
               <button
                 onClick={scrollToForm}
                 className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors shadow-lg shadow-orange-500/30 whitespace-nowrap"
               >
-                Try free <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                {t("nav.tryFree")} <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
               </button>
             </div>
           )}
@@ -403,21 +410,21 @@ export default function Home() {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 bg-zinc-800 text-zinc-400 rounded-full px-4 py-1.5 mb-8 text-xs font-medium">
             <span>✦</span>
-            <span>Free to start · No credit card required</span>
+            <span>{t("hero.badge")}</span>
           </div>
 
           {/* H1 */}
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight tracking-tight mb-4">
-            Your next ESL lesson
+            {t("hero.h1")}
             <br />
             <span className="text-orange-400">
-              ready in 10 seconds.
+              {t("hero.h1Orange")}
             </span>
           </h1>
 
           {/* Subtext */}
           <p className="text-zinc-400 text-lg max-w-xl mx-auto mt-4">
-            Type a topic, paste a news URL, or drop in text — get vocabulary, ice breakers, discussion questions, and role play instantly.
+            {t("hero.subtext")}
           </p>
 
           {/* CTA buttons */}
@@ -426,13 +433,13 @@ export default function Home() {
               onClick={scrollToForm}
               className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl transition-colors"
             >
-              Generate free lesson →
+              {t("hero.ctaGenerate")}
             </button>
             <button
               onClick={scrollToExample}
               className="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 text-sm font-semibold rounded-xl transition-colors"
             >
-              See example ↓
+              {t("hero.ctaExample")}
             </button>
           </div>
 
@@ -451,7 +458,7 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <span className="text-zinc-400 text-sm">★★★★★ Loved by 500+ ESL teachers</span>
+            <span className="text-zinc-400 text-sm">{t("hero.socialProof")}</span>
           </div>
         </div>
       </div>
@@ -460,19 +467,19 @@ export default function Home() {
       <div ref={formRef} className="bg-white py-20 px-4">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-10">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Generate your lesson</p>
-            <h2 className="text-3xl font-bold text-slate-900">Build your first lesson plan</h2>
-            <p className="text-slate-500 text-sm mt-2">Enter a topic and get a complete lesson plan in under 10 seconds.</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("form.sectionLabel")}</p>
+            <h2 className="text-3xl font-bold text-slate-900">{t("form.heading")}</h2>
+            <p className="text-slate-500 text-sm mt-2">{t("form.subtext")}</p>
             {usageRemaining !== null && usageRemaining >= 0 && (
               <p className={`text-xs mt-2 font-medium ${usageRemaining <= 1 ? "text-orange-500" : "text-slate-400"}`}>
                 {user
-                  ? `${usageRemaining} lesson${usageRemaining !== 1 ? "s" : ""} remaining this month`
-                  : `${usageRemaining} free lesson${usageRemaining !== 1 ? "s" : ""} remaining — sign up for 4/month`}
+                  ? t("form.usageRemaining", { count: usageRemaining })
+                  : t("form.usageRemainingGuest", { count: usageRemaining })}
               </p>
             )}
             {usageRemaining === -1 && (
               <p className="text-xs mt-2 font-medium text-orange-500 flex items-center justify-center gap-1">
-                <Crown className="w-3 h-3" /> Pro · Unlimited lessons
+                <Crown className="w-3 h-3" /> {t("form.usagePro")}
               </p>
             )}
           </div>
@@ -492,7 +499,7 @@ export default function Home() {
                       onClick={() => handleGenerate({ preventDefault: () => {} } as React.FormEvent)}
                       className="shrink-0 px-3 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
                     >
-                      Retry ↺
+                      {t("form.retry")}
                     </button>
                   )}
                 </div>
@@ -509,30 +516,31 @@ export default function Home() {
 
                 <div className="space-y-1.5">
                   <label htmlFor="topic" className="block text-sm font-semibold text-slate-700">
-                    {sourceType === "topic" && "What topic would you like to discuss?"}
-                    {sourceType === "url"   && "Paste a news article URL"}
-                    {sourceType === "text"  && "Paste your reading text"}
+                    {sourceType === "topic" && t("form.labels.topic")}
+                    {sourceType === "url"   && t("form.labels.url")}
+                    {sourceType === "text"  && t("form.labels.text")}
                   </label>
                   {sourceType === "text" ? (
                     <textarea id="topic" required rows={4} value={topic} onChange={e => setTopic(e.target.value)}
-                      placeholder="Paste an article, transcript, or any reading text…"
+                      placeholder={t("form.placeholders.text")}
                       className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all resize-none" />
                   ) : (
                     <input id="topic" required type={sourceType === "url" ? "url" : "text"} value={topic}
                       onChange={e => setTopic(e.target.value)} disabled={isGenerating}
-                      placeholder={sourceType === "topic" ? "e.g., Social Media, Climate Change, AI in Education…" : "https://…"}
+                      placeholder={sourceType === "topic" ? t("form.placeholders.topic") : t("form.placeholders.url")}
                       className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed" />
                   )}
                 </div>
 
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-px bg-slate-100" />
-                  <span className="text-xs text-slate-400 font-medium">Session settings</span>
+                  <span className="text-xs text-slate-400 font-medium">{t("form.sessionSettings")}</span>
                   <div className="flex-1 h-px bg-slate-100" />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   {([
+                    { id: "language",    label: "Language", value: language,     set: setLanguage,    opts: ["English","Vietnamese"] },
                     { id: "sessionType", label: "Session",  value: sessionType, set: setSessionType, opts: ["Group Discussion","1-on-1 Tutoring"] },
                     { id: "level",       label: "Level",    value: level,        set: setLevel,       opts: ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] },
                     { id: "duration",    label: "Duration", value: duration,     set: setDuration,    opts: ["60 mins","90 mins"] },
@@ -571,7 +579,7 @@ export default function Home() {
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4 shrink-0" />
-                      Generate Lesson Plan
+                      {t("form.generateBtn")}
                       <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                     </>
                   )}
@@ -586,7 +594,7 @@ export default function Home() {
               <div className="space-y-2">
                 {history.map((item, idx) => (
                   <button key={item.id || idx}
-                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setGeneratedMaterial(item); }}
+                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setLanguage(item.language || "English"); setGeneratedMaterial(item); }}
                     className="w-full text-left bg-white border border-slate-200 rounded-2xl hover:border-orange-300 hover:shadow-md hover:shadow-orange-500/5 p-4 transition-all duration-200 flex justify-between items-center group">
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-700 text-sm truncate">{item.topic}</p>
@@ -607,27 +615,27 @@ export default function Home() {
       <div id="how-it-works" className="bg-slate-50 py-20 px-4 border-y border-slate-100">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">How it works</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("howItWorks.sectionLabel")}</p>
             <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
-              Three steps to a lesson plan
+              {t("howItWorks.heading")}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                n: "01", title: "Enter your topic",
-                desc: "Type any subject, paste a news article URL, or drop in a reading text. LingoSpark works with anything.",
+                n: "01", title: t("howItWorks.step1Title"),
+                desc: t("howItWorks.step1Desc"),
                 icon: <MessageCircle className="w-5 h-5 text-orange-500" />,
               },
               {
-                n: "02", title: "Customize the session",
-                desc: "Choose the CEFR level, duration, session type (group or 1-on-1), and tone of voice.",
+                n: "02", title: t("howItWorks.step2Title"),
+                desc: t("howItWorks.step2Desc"),
                 icon: <Sparkles className="w-5 h-5 text-orange-500" />,
               },
               {
-                n: "03", title: "Teach it today",
-                desc: "Get a complete plan in seconds. Share via QR code, copy the link, or print as a PDF handout.",
+                n: "03", title: t("howItWorks.step3Title"),
+                desc: t("howItWorks.step3Desc"),
                 icon: <Users className="w-5 h-5 text-orange-500" />,
               },
             ].map(({ n, title, desc, icon }) => (
@@ -648,17 +656,17 @@ export default function Home() {
       <div className="bg-white py-20 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Everything you need</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("features.sectionLabel")}</p>
             <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
-              Built for the classroom
+              {t("features.heading")}
             </h2>
           </div>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-5">
-            {FEATURES.map(({ icon, color, title, desc }) => (
-              <div key={title} className="bg-white rounded-2xl border border-slate-100 p-6 hover:shadow-md hover:border-orange-100 transition-all duration-200">
+            {FEATURES_META.map(({ icon, color, key }) => (
+              <div key={key} className="bg-white rounded-2xl border border-slate-100 p-6 hover:shadow-md hover:border-orange-100 transition-all duration-200">
                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-4 ${color}`}>{icon}</div>
-                <h3 className="font-bold text-slate-800 text-sm mb-1.5">{title}</h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{desc}</p>
+                <h3 className="font-bold text-slate-800 text-sm mb-1.5">{t(`features.${key}` as any)}</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">{t(`features.${key}Desc` as any)}</p>
               </div>
             ))}
           </div>
@@ -759,9 +767,9 @@ export default function Home() {
       <div className="bg-white py-20 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">What teachers say</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("testimonials.sectionLabel")}</p>
             <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
-              Trusted by ESL teachers worldwide
+              {t("testimonials.heading")}
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -813,12 +821,12 @@ export default function Home() {
       <div className="bg-slate-50 py-20 px-4 border-t border-slate-100">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
-            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Pricing</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("pricing.sectionLabel")}</p>
             <h2 className="text-3xl font-bold text-slate-900 tracking-tight mb-4">
-              Start free, upgrade when ready
+              {t("pricing.heading")}
             </h2>
             <p className="text-slate-500 text-sm max-w-md mx-auto">
-              No credit card required to start. Upgrade to Pro for unlimited lesson generation.
+              {t("pricing.subtext")}
             </p>
           </div>
 
@@ -826,56 +834,56 @@ export default function Home() {
             {/* Guest */}
             <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Guest</p>
-                <p className="text-3xl font-bold text-slate-900">Free</p>
-                <p className="text-sm text-slate-500 mt-1">No account needed</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">{t("pricing.guestTier")}</p>
+                <p className="text-3xl font-bold text-slate-900">{t("pricing.guestPrice")}</p>
+                <p className="text-sm text-slate-500 mt-1">{t("pricing.guestSub")}</p>
               </div>
               <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> 2 lessons per month</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> All lesson sections</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> QR code sharing</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.feature2lessons")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.featureAllSections")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.featureQr")}</li>
               </ul>
               <button onClick={scrollToForm} className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors">
-                Try now
+                {t("pricing.tryNow")}
               </button>
             </div>
 
             {/* Free account */}
             <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">Free Account</p>
-                <p className="text-3xl font-bold text-slate-900">Free</p>
-                <p className="text-sm text-slate-500 mt-1">Sign up required</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">{t("pricing.freeTier")}</p>
+                <p className="text-3xl font-bold text-slate-900">{t("pricing.guestPrice")}</p>
+                <p className="text-sm text-slate-500 mt-1">{t("pricing.freeSub")}</p>
               </div>
               <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> 4 lessons per month</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> Lesson history</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> All lesson sections</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.feature4lessons")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.featureHistory")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.featureAllSections")}</li>
               </ul>
               <button
                 onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
                 className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors"
               >
-                Sign up free
+                {t("pricing.signUpFree")}
               </button>
             </div>
 
             {/* Pro */}
             <div className="bg-orange-500 rounded-3xl p-7 flex flex-col gap-4 relative overflow-hidden shadow-xl shadow-orange-500/20">
-              <div className="absolute top-4 right-4 bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">BEST VALUE</div>
+              <div className="absolute top-4 right-4 bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">{t("pricing.bestValue")}</div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-orange-200 mb-2">Pro</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-orange-200 mb-2">{t("pricing.proTier")}</p>
                 <div className="flex items-end gap-1">
                   <p className="text-3xl font-bold text-white">$4.99</p>
                   <p className="text-orange-200 text-sm mb-1">/month</p>
                 </div>
-                <p className="text-orange-200 text-sm mt-1">or $48/year — save $11.88</p>
+                <p className="text-orange-200 text-sm mt-1">{t("pricing.proSub")}</p>
               </div>
               <ul className="space-y-2.5 text-sm text-orange-50 flex-1">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Unlimited lessons</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Lesson history</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> All lesson sections</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> Cancel anytime</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> {t("pricing.featureUnlimited")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> {t("pricing.featureHistory")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> {t("pricing.featureAllSections")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> {t("pricing.featureCancel")}</li>
               </ul>
               <div className="flex flex-col gap-2">
                 <button
@@ -884,14 +892,14 @@ export default function Home() {
                   className="w-full py-3 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-500 text-sm font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
                 >
                   {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
-                  {upgradingPlan === "yearly" ? "Redirecting…" : "Get Pro yearly"}
+                  {upgradingPlan === "yearly" ? t("pricing.redirecting") : t("pricing.getProYearly")}
                 </button>
                 <button
                   onClick={() => user ? handleUpgrade("monthly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
                   disabled={upgradingPlan !== null}
                   className="w-full py-3 bg-white/10 hover:bg-white/20 disabled:opacity-60 text-white text-sm font-semibold rounded-2xl transition-colors"
                 >
-                  {upgradingPlan === "monthly" ? "Redirecting…" : "Monthly instead"}
+                  {upgradingPlan === "monthly" ? t("pricing.redirecting") : t("pricing.monthlyInstead")}
                 </button>
               </div>
             </div>
@@ -907,8 +915,8 @@ export default function Home() {
               <Check className="w-4 h-4 text-green-400" />
             </div>
             <div>
-              <p className="text-white text-sm font-semibold">Welcome, {loginToast}! 👋</p>
-              <p className="text-zinc-400 text-xs mt-0.5">You're signed in successfully.</p>
+              <p className="text-white text-sm font-semibold">{t("loginToast.welcome", { name: loginToast })}</p>
+              <p className="text-zinc-400 text-xs mt-0.5">{t("loginToast.signedIn")}</p>
             </div>
           </div>
         </div>
@@ -927,9 +935,9 @@ export default function Home() {
               <Crown className="w-7 h-7 text-orange-400" />
             </div>
 
-            <h2 className="text-lg font-bold text-white mb-1">You've used all 4 free lessons</h2>
+            <h2 className="text-lg font-bold text-white mb-1">{t("upgradeModal.heading")}</h2>
             <p className="text-sm text-zinc-400 leading-relaxed mb-6">
-              Upgrade to Pro for unlimited lesson generation — cancel anytime.
+              {t("upgradeModal.subtext")}
             </p>
 
             <div className="flex flex-col gap-3">
@@ -939,7 +947,7 @@ export default function Home() {
                 className="w-full py-3.5 bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white text-sm font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
               >
                 {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
-                {upgradingPlan === "yearly" ? "Redirecting…" : "Get Pro — $48/year (best value)"}
+                {upgradingPlan === "yearly" ? t("pricing.redirecting") : t("upgradeModal.getProYearly")}
               </button>
               <button
                 onClick={() => handleUpgrade("monthly")}
@@ -947,11 +955,11 @@ export default function Home() {
                 className="w-full py-3.5 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-60 text-zinc-200 text-sm font-semibold rounded-2xl transition-colors flex items-center justify-center gap-2"
               >
                 {upgradingPlan === "monthly" ? <span className="w-4 h-4 border-2 border-zinc-600 border-t-zinc-200 rounded-full animate-spin" /> : null}
-                {upgradingPlan === "monthly" ? "Redirecting…" : "Monthly — $4.99/month"}
+                {upgradingPlan === "monthly" ? t("pricing.redirecting") : t("upgradeModal.monthly")}
               </button>
             </div>
 
-            <p className="text-center text-xs text-zinc-600 mt-4">Secure payment via Stripe · Cancel anytime</p>
+            <p className="text-center text-xs text-zinc-600 mt-4">{t("upgradeModal.securePayment")}</p>
           </div>
         </div>
       )}
@@ -975,9 +983,9 @@ export default function Home() {
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-500">
             <a href="mailto:support@lingospark.us" className="text-zinc-400 hover:text-orange-400 transition-colors">support@lingospark.us</a>
             <span>·</span>
-            <a href="/privacy" className="hover:text-zinc-400 transition-colors">Privacy Policy</a>
+            <a href="/privacy" className="hover:text-zinc-400 transition-colors">{t("footer.privacy")}</a>
             <span>·</span>
-            <a href="/terms" className="hover:text-zinc-400 transition-colors">Terms of Service</a>
+            <a href="/terms" className="hover:text-zinc-400 transition-colors">{t("footer.terms")}</a>
             <span>·</span>
             <span>© 2026 LingoSpark</span>
           </div>

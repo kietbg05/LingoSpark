@@ -1,5 +1,8 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 import { withSentryConfig } from "@sentry/nextjs";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -66,7 +69,7 @@ const nextConfig = {
   },
 };
 
-export default withSentryConfig(nextConfig, {
+export default withSentryConfig(withNextIntl(nextConfig), {
   org:     "lingospark",
   project: "javascript-nextjs",
 

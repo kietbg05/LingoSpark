@@ -5,6 +5,7 @@ import { useState } from "react";
 import { X, Loader2, Mail, Lock, ArrowLeft, Check } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
+import { useTranslations } from "next-intl";
 
 interface AuthModalProps {
   reason?: "trial_limit" | "usage_limit";
@@ -25,6 +26,7 @@ function GoogleIcon() {
 }
 
 export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
+  const t = useTranslations("auth");
   const [tab, setTab]             = useState<"signup" | "signin">(reason ? "signup" : "signin");
   const [email, setEmail]         = useState("");
   const [password, setPassword]   = useState("");
@@ -65,7 +67,7 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
       }
       // on success, page redirects — no need to reset loading
     } catch {
-      setError("Failed to sign in with Google. Please try again.");
+      setError(t("failedGoogle"));
       setGoogleLoading(false);
     }
   };
@@ -85,9 +87,7 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
         });
         const hibpData = await hibpRes.json();
         if (hibpData.breached) {
-          setError(
-            `This password has appeared in a data breach ${hibpData.count?.toLocaleString() ?? "many"} times. Please choose a different password to keep your account secure.`
-          );
+          setError(t("breachedPassword", { count: hibpData.count?.toLocaleString() ?? "many" }));
           setLoading(false);
           return;
         }
@@ -116,7 +116,7 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
       if (error) {
         setError(
           error.message === "Invalid login credentials"
-            ? "Incorrect email or password. Please try again."
+            ? t("incorrectCredentials")
             : error.message
         );
       } else {
@@ -140,9 +140,9 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
             <div className="w-16 h-16 rounded-2xl bg-green-500/10 border border-green-500/20 flex items-center justify-center mx-auto mb-5">
               <Check className="w-8 h-8 text-green-400" />
             </div>
-            <h2 className="text-xl font-bold text-white mb-2">Account created successfully!</h2>
+            <h2 className="text-xl font-bold text-white mb-2">{t("accountCreated")}</h2>
             <p className="text-sm text-zinc-400 leading-relaxed">
-              Welcome to LingoSpark 🎉
+              {t("welcomeToLingo")}
             </p>
             <div className="mt-6 flex justify-center">
               <Loader2 className="w-5 h-5 text-zinc-500 animate-spin" />
@@ -159,20 +159,20 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                 <div className="w-16 h-16 rounded-2xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center mx-auto mb-5">
                   <Mail className="w-8 h-8 text-orange-400" />
                 </div>
-                <h2 className="text-xl font-bold text-white mb-2">Check your inbox</h2>
-                <p className="text-sm text-zinc-400 mb-1">We sent a password reset link to</p>
+                <h2 className="text-xl font-bold text-white mb-2">{t("checkInbox")}</h2>
+                <p className="text-sm text-zinc-400 mb-1">{t("resetSentTo")}</p>
                 <p className="text-sm font-semibold text-white mb-6">{email}</p>
                 <button onClick={() => switchTab("signin")} className="w-full py-3 flex items-center justify-center gap-2 text-sm font-medium text-zinc-500 hover:text-zinc-300 transition-colors">
-                  <ArrowLeft className="w-4 h-4" /> Back to sign in
+                  <ArrowLeft className="w-4 h-4" /> {t("backToSignIn")}
                 </button>
               </div>
             ) : (
               <>
                 <button onClick={() => { setForgotPassword(false); setError(null); }} className="flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-300 transition-colors mb-5">
-                  <ArrowLeft className="w-4 h-4" /> Back
+                  <ArrowLeft className="w-4 h-4" /> {t("back")}
                 </button>
-                <h2 className="text-lg font-bold text-white mb-1">Reset your password</h2>
-                <p className="text-sm text-zinc-500 mb-5">Enter your email and we'll send you a reset link.</p>
+                <h2 className="text-lg font-bold text-white mb-1">{t("forgotPasswordHeading")}</h2>
+                <p className="text-sm text-zinc-500 mb-5">{t("forgotPasswordSub")}</p>
                 {error && <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400">{error}</div>}
                 <form onSubmit={handleForgotPassword} className="space-y-4">
                   <div className="relative">
@@ -183,7 +183,7 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                   <button type="submit" disabled={loading}
                     className="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl disabled:opacity-50 flex items-center justify-center gap-2">
                     {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                    Send reset link
+                    {t("sendResetLink")}
                   </button>
                 </form>
               </>
@@ -200,18 +200,17 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                 </div>
                 {reason === "trial_limit" && (
                   <p className="text-sm text-zinc-400 leading-relaxed">
-                    You've used your 2 free lessons. Sign up for{" "}
-                    <span className="text-orange-400 font-semibold">4 lessons/month free</span>.
+                    {t("trialLimitMsg", { highlight: t("trialLimitHighlight") })}
                   </p>
                 )}
                 {reason === "usage_limit" && (
                   <p className="text-sm text-zinc-400 leading-relaxed">
-                    You've reached your monthly limit of 4 lessons.
+                    {t("usageLimitMsg")}
                   </p>
                 )}
                 {!reason && (
                   <p className="text-sm text-zinc-500">
-                    {tab === "signup" ? "Create your free account" : "Welcome back"}
+                    {tab === "signup" ? t("createAccount") : t("welcomeBack")}
                   </p>
                 )}
               </div>
@@ -222,16 +221,16 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
 
             {/* Tabs */}
             <div className="flex bg-zinc-800 rounded-2xl p-1 gap-1 mb-5">
-              {(["signup", "signin"] as const).map(t => (
+              {(["signup", "signin"] as const).map(tabId => (
                 <button
-                  key={t}
+                  key={tabId}
                   type="button"
-                  onClick={() => switchTab(t)}
+                  onClick={() => switchTab(tabId)}
                   className={`flex-1 py-2 text-sm font-medium rounded-xl transition-all duration-150 ${
-                    tab === t ? "bg-zinc-700 text-white shadow-sm" : "text-zinc-500 hover:text-zinc-300"
+                    tab === tabId ? "bg-zinc-700 text-white shadow-sm" : "text-zinc-500 hover:text-zinc-300"
                   }`}
                 >
-                  {t === "signup" ? "Sign up" : "Sign in"}
+                  {tabId === "signup" ? t("signup") : t("signin")}
                 </button>
               ))}
             </div>
@@ -246,13 +245,13 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                   className="mt-0.5 w-4 h-4 rounded border-zinc-600 bg-zinc-800 text-orange-500 accent-orange-500 shrink-0 cursor-pointer"
                 />
                 <span className="text-xs text-zinc-500 leading-relaxed">
-                  I agree to the{" "}
+                  {t("tosAgree")}{" "}
                   <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-zinc-300 hover:text-orange-400 underline underline-offset-2 transition-colors">
-                    Terms of Service
+                    {t("tosTerms")}
                   </a>{" "}
-                  and{" "}
+                  {t("tosAnd")}{" "}
                   <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-zinc-300 hover:text-orange-400 underline underline-offset-2 transition-colors">
-                    Privacy Policy
+                    {t("tosPrivacy")}
                   </a>
                 </span>
               </label>
@@ -266,13 +265,13 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
               className="w-full py-3 mb-4 flex items-center justify-center gap-3 bg-white hover:bg-zinc-100 text-zinc-800 text-sm font-semibold rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {googleLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <GoogleIcon />}
-              Continue with Google
+              {t("continueWithGoogle")}
             </button>
 
             {/* Divider */}
             <div className="flex items-center gap-3 mb-4">
               <div className="flex-1 h-px bg-zinc-800" />
-              <span className="text-xs text-zinc-600 font-medium">or continue with email</span>
+              <span className="text-xs text-zinc-600 font-medium">{t("orContinueWithEmail")}</span>
               <div className="flex-1 h-px bg-zinc-800" />
             </div>
 
@@ -286,7 +285,7 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500">Email</label>
+                <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500">{t("email")}</label>
                 <div className="relative">
                   <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
                   <input
@@ -294,14 +293,14 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                     required
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="you@example.com"
+                    placeholder={t("emailPlaceholder")}
                     className="w-full pl-10 pr-4 py-3 bg-zinc-800 border border-zinc-700 rounded-xl text-white text-sm placeholder:text-zinc-600 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 focus:outline-none transition-all"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500">Password</label>
+                <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500">{t("password")}</label>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
                   <input
@@ -320,7 +319,7 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                 <div className="flex justify-end -mt-1">
                   <button type="button" onClick={() => { setForgotPassword(true); setError(null); }}
                     className="text-xs text-zinc-500 hover:text-orange-400 transition-colors">
-                    Forgot password?
+                    {t("forgotPassword")}
                   </button>
                 </div>
               )}
@@ -331,13 +330,13 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
                 className="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                {tab === "signup" ? "Create free account" : "Sign in"}
+                {tab === "signup" ? t("createFreeAccount") : t("signin")}
               </button>
             </form>
 
             {tab === "signup" && (
               <p className="text-center text-xs text-zinc-600 mt-4">
-                4 lessons/month free · No credit card required
+                {t("freeTagline")}
               </p>
             )}
           </div>

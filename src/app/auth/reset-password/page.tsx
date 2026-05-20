@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { Lock, Loader2, Check } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
+import { useTranslations } from "next-intl";
 
 export default function ResetPassword() {
+  const t = useTranslations("resetPassword");
   const router  = useRouter();
   const [password, setPassword]   = useState("");
   const [confirm, setConfirm]     = useState("");
@@ -25,8 +27,8 @@ export default function ResetPassword() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirm) { setError("Passwords don't match."); return; }
-    if (password.length < 6)  { setError("Password must be at least 6 characters."); return; }
+    if (password !== confirm) { setError(t("passwordMismatch")); return; }
+    if (password.length < 6)  { setError(t("passwordTooShort")); return; }
 
     setLoading(true); setError(null);
     const { error } = await supabaseClient.auth.updateUser({ password });
@@ -61,13 +63,13 @@ export default function ResetPassword() {
               <div className="w-14 h-14 rounded-2xl bg-green-500/15 border border-green-500/25 flex items-center justify-center mx-auto mb-4">
                 <Check className="w-7 h-7 text-green-400" />
               </div>
-              <h2 className="text-xl font-bold text-white mb-2">Password updated!</h2>
-              <p className="text-sm text-zinc-400">Redirecting you back to the app…</p>
+              <h2 className="text-xl font-bold text-white mb-2">{t("successHeading")}</h2>
+              <p className="text-sm text-zinc-400">{t("successSub")}</p>
             </div>
           ) : (
             <>
-              <h2 className="text-xl font-bold text-white mb-1">Set new password</h2>
-              <p className="text-sm text-zinc-500 mb-6">Choose a strong password for your account.</p>
+              <h2 className="text-xl font-bold text-white mb-1">{t("heading")}</h2>
+              <p className="text-sm text-zinc-500 mb-6">{t("subtext")}</p>
 
               {error && (
                 <div className="mb-4 p-3.5 bg-red-500/10 border border-red-500/20 rounded-xl text-sm text-red-400">
@@ -77,7 +79,7 @@ export default function ResetPassword() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500">New password</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500">{t("newPasswordLabel")}</label>
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
                     <input
@@ -93,7 +95,7 @@ export default function ResetPassword() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500">Confirm password</label>
+                  <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-500">{t("confirmPasswordLabel")}</label>
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
                     <input
@@ -114,7 +116,7 @@ export default function ResetPassword() {
                   className="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  Update password
+                  {t("updateBtn")}
                 </button>
               </form>
             </>

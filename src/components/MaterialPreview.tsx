@@ -2,21 +2,25 @@
 "use client";
 
 import { useState, useRef, useCallback, memo } from "react";
+import { useTranslations } from "next-intl";
 
 // Escape HTML so dangerouslySetInnerHTML is safe with AI-generated text
 const esc = (s: string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame, Volume2 } from "lucide-react";
+import { Sparkles, MessageCircle, BookOpen, Users, UserRound, Flame, Volume2, Music } from "lucide-react";
 
 interface MaterialPreviewProps {
   topic: string;
   level: string;
   duration: string;
   tone?: string;
+  language?: string;
   content: any;
 }
 
-type VocabItem  = { word: string; meaning: string; example?: string };
-type IdiomItem  = { idiom: string; meaning: string; example?: string };
+type VocabItem      = { word: string; tone_name?: string; meaning: string; example?: string };
+type IdiomItem      = { idiom: string; meaning: string; example?: string };
+type TonePair       = { word: string; tone: string; meaning: string };
+type TonePracticeItem = { base: string; pairs: TonePair[] };
 
 /* ── Section heading ─────────────────────────────────────────── */
 function SectionHead({ icon, label, color }: { icon: React.ReactNode; label: string; color: string }) {
@@ -113,8 +117,10 @@ const IdiomCard = memo(({ idiom, idx, isPlaying, onSpeak }: {
 IdiomCard.displayName = "IdiomCard";
 
 /* ── Main component ──────────────────────────────────────────── */
-export function MaterialPreview({ topic, level, duration, tone, content }: MaterialPreviewProps) {
+export function MaterialPreview({ topic, level, duration, tone, language, content }: MaterialPreviewProps) {
+  const t = useTranslations("preview");
   const displayTopic = content?.topic ?? topic;
+  const isVietnamese = language === "Vietnamese";
   const [playingId, setPlayingId]   = useState<string | null>(null);
   const playingIdRef                = useRef<string | null>(null);
   const cachedVoiceRef              = useRef<SpeechSynthesisVoice | null | undefined>(undefined);
@@ -131,6 +137,11 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
     const resolveVoice = () => {
       if (cachedVoiceRef.current !== undefined) return cachedVoiceRef.current;
       const vs = window.speechSynthesis.getVoices();
+      if (isVietnamese) {
+        const vi = vs.filter(v => v.lang.startsWith("vi"));
+        cachedVoiceRef.current = vi[0] ?? vs[0] ?? null;
+        return cachedVoiceRef.current;
+      }
       const eng = vs.filter(v => v.lang.includes("en"));
       const names = ["Samantha","Victoria","Karen","Moira","Zira","Google US English","Fiona","Tessa"];
       const voice = eng.find(v => names.some(n => v.name.includes(n))) ?? eng.find(v => v.lang === "en-US") ?? eng[0] ?? vs[0] ?? null;
@@ -140,7 +151,7 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
 
     const speak = () => {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "en-US"; u.rate = 0.9;
+      u.lang = isVietnamese ? "vi-VN" : "en-US"; u.rate = 0.9;
       u.onstart = () => { playingIdRef.current = id; setPlayingId(id); };
       u.onend   = () => { playingIdRef.current = null; setPlayingId(null); };
       u.onerror = () => { playingIdRef.current = null; setPlayingId(null); };
@@ -152,7 +163,7 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
     if (window.speechSynthesis.getVoices().length === 0) {
       window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.onvoiceschanged = null; speak(); };
     } else { speak(); }
-  }, []);
+  }, [isVietnamese]);
 
   return (
     <div className="font-sans w-full text-left overflow-x-hidden">
@@ -167,6 +178,11 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
               dangerouslySetInnerHTML={{ __html: esc(displayTopic) }}
             />
             <div className="flex flex-wrap gap-2">
+              {isVietnamese && (
+                <span className="text-[11px] font-bold uppercase tracking-wider text-violet-400 bg-violet-500/10 px-2.5 py-1 rounded-full print:text-black print:bg-slate-100">
+                  🇻🇳 Vietnamese
+                </span>
+              )}
               <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full print:text-black print:bg-slate-100">
                 {level}
               </span>
@@ -188,7 +204,7 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
 
       {/* edit tip */}
       <p className="text-xs text-slate-400 text-center mb-8 print:hidden">
-        ✏️ Tap any text to edit before printing or sharing
+        {t("editTip")}
       </p>
 
       <div className="space-y-10">
@@ -209,7 +225,7 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
           <section>
             <SectionHead
               icon={<Users className="w-4 h-4 text-blue-500" />}
-              label="Ice Breakers"
+              label={t("iceBreakers")}
               color="bg-blue-50"
             />
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 print:shadow-none print:break-inside-avoid">
@@ -236,7 +252,7 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
           <section>
             <SectionHead
               icon={<BookOpen className="w-4 h-4 text-orange-500" />}
-              label="Key Vocabulary"
+              label={t("keyVocabulary")}
               color="bg-orange-50"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -247,12 +263,41 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
           </section>
         )}
 
+        {/* ── Tone Practice (VSL only) ─────────────────────── */}
+        {isVietnamese && content.tone_practice?.length > 0 && (
+          <section>
+            <SectionHead
+              icon={<Music className="w-4 h-4 text-violet-500" />}
+              label={t("tonePractice")}
+              color="bg-violet-50"
+            />
+            <div className="space-y-4">
+              {content.tone_practice.map((tp: TonePracticeItem, idx: number) => (
+                <div key={idx} className="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm print:break-inside-avoid">
+                  <p className="text-sm font-semibold text-slate-500 mb-3">
+                    {t("baseSyllable")}: <span className="text-violet-600 font-bold text-base">{tp.base}</span>
+                  </p>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {tp.pairs.map((pair: TonePair, pIdx: number) => (
+                      <div key={pIdx} className="bg-violet-50 rounded-xl p-3 border border-violet-100">
+                        <p className="font-bold text-violet-700 text-xl outline-none" contentEditable suppressContentEditableWarning>{pair.word}</p>
+                        <p className="text-[11px] text-violet-400 font-semibold uppercase tracking-wide mt-0.5">{pair.tone}</p>
+                        <p className="text-sm text-slate-600 mt-1 outline-none" contentEditable suppressContentEditableWarning>{pair.meaning}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* ── Idioms ───────────────────────────────────────── */}
         {content.idioms?.length > 0 && (
           <section>
             <SectionHead
               icon={<Flame className="w-4 h-4 text-amber-500" />}
-              label="Related Idioms"
+              label={t("relatedIdioms")}
               color="bg-amber-50"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -268,7 +313,7 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
           <section>
             <SectionHead
               icon={<MessageCircle className="w-4 h-4 text-emerald-500" />}
-              label="Discussion Questions"
+              label={t("discussionQuestions")}
               color="bg-emerald-50"
             />
             <div className="space-y-3">
@@ -296,18 +341,18 @@ export function MaterialPreview({ topic, level, duration, tone, content }: Mater
           <section>
             <SectionHead
               icon={<UserRound className="w-4 h-4 text-orange-500" />}
-              label="Role Play"
+              label={t("rolePlay")}
               color="bg-orange-50"
             />
             <div className="bg-gradient-to-br from-orange-50 to-amber-50/60 rounded-2xl border border-orange-100 p-6 shadow-sm print:bg-white print:shadow-none print:break-inside-avoid">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-orange-400 mb-3">The Scenario</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-orange-400 mb-3">{t("theScenario")}</p>
               <p className="text-slate-700 leading-relaxed text-base italic mb-6 outline-none" contentEditable suppressContentEditableWarning
                 dangerouslySetInnerHTML={{ __html: `"${esc(content.role_play.scenario)}"` }}
               />
 
               {content.role_play.roles?.length > 0 && (
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-widest text-orange-400 mb-3">Roles</p>
+                  <p className="text-[11px] font-bold uppercase tracking-widest text-orange-400 mb-3">{t("roles")}</p>
                   <div className="flex flex-wrap gap-2">
                     {content.role_play.roles.map((role: string, idx: number) => (
                       <div

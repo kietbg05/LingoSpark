@@ -1,0 +1,261 @@
+{
+  "home": {
+    "nav": {
+      "myLessons": "Bài giảng của tôi",
+      "signIn": "Đăng nhập",
+      "tryFree": "Dùng miễn phí"
+    },
+    "hero": {
+      "badge": "Miễn phí để bắt đầu · Không cần thẻ tín dụng",
+      "h1": "Bài giảng ESL tiếp theo",
+      "h1Orange": "sẵn sàng trong 10 giây.",
+      "subtext": "Nhập chủ đề, dán URL tin tức, hoặc thả văn bản vào — lấy từ vựng, câu hỏi khởi động, câu hỏi thảo luận và đóng vai ngay lập tức.",
+      "ctaGenerate": "Tạo bài giảng miễn phí →",
+      "ctaExample": "Xem ví dụ ↓",
+      "socialProof": "★★★★★ Được yêu thích bởi 500+ giáo viên ESL"
+    },
+    "form": {
+      "sectionLabel": "Tạo bài giảng của bạn",
+      "heading": "Xây dựng kế hoạch bài giảng đầu tiên",
+      "subtext": "Nhập chủ đề và nhận kế hoạch bài giảng hoàn chỉnh trong vòng 10 giây.",
+      "usageRemaining": "Còn {count} bài giảng trong tháng này",
+      "usageRemainingGuest": "Còn {count} bài giảng miễn phí — đăng ký để có 4/tháng",
+      "usagePro": "Pro · Bài giảng không giới hạn",
+      "tabs": {
+        "topic": "Chủ đề",
+        "url": "Link tin tức",
+        "text": "Dán văn bản"
+      },
+      "labels": {
+        "topic": "Bạn muốn thảo luận về chủ đề gì?",
+        "url": "Dán URL bài báo",
+        "text": "Dán văn bản đọc"
+      },
+      "placeholders": {
+        "topic": "vd: Mạng xã hội, Biến đổi khí hậu, AI trong giáo dục…",
+        "url": "https://…",
+        "text": "Dán bài báo, bản ghi âm, hoặc bất kỳ văn bản đọc nào…"
+      },
+      "sessionSettings": "Cài đặt buổi học",
+      "generateBtn": "Tạo kế hoạch bài giảng",
+      "retry": "Thử lại ↺"
+    },
+    "loadingSteps": {
+      "analyzing": "Đang phân tích chủ đề...",
+      "crafting": "Đang soạn từ vựng...",
+      "building": "Đang tạo câu hỏi khởi động...",
+      "writing": "Đang viết câu hỏi thảo luận...",
+      "finishing": "Đang hoàn thiện đóng vai..."
+    },
+    "results": {
+      "newLesson": "Bài giảng mới",
+      "readyToShare": "Sẵn sàng chia sẻ!",
+      "shareSubtext": "Chia sẻ với học sinh qua QR hoặc link.",
+      "topicLabel": "Chủ đề",
+      "qrUnavailable": "Không có QR — tài liệu chưa được lưu vào cơ sở dữ liệu.",
+      "copy": "Sao chép",
+      "done": "Xong",
+      "copyAsText": "Sao chép dạng văn bản",
+      "copied": "Đã sao chép!",
+      "printPdf": "In / PDF",
+      "studentView": "Xem như học sinh"
+    },
+    "howItWorks": {
+      "sectionLabel": "Cách hoạt động",
+      "heading": "Ba bước để có kế hoạch bài giảng",
+      "step1Title": "Nhập chủ đề",
+      "step1Desc": "Gõ bất kỳ môn học nào, dán URL bài báo, hoặc thả văn bản vào. LingoSpark hoạt động với mọi thứ.",
+      "step2Title": "Tùy chỉnh buổi học",
+      "step2Desc": "Chọn cấp độ CEFR, thời lượng, loại buổi học (nhóm hoặc 1-1) và phong cách diễn đạt.",
+      "step3Title": "Dạy ngay hôm nay",
+      "step3Desc": "Nhận kế hoạch hoàn chỉnh trong vài giây. Chia sẻ qua mã QR, sao chép link, hoặc in thành tài liệu PDF."
+    },
+    "features": {
+      "sectionLabel": "Tất cả những gì bạn cần",
+      "heading": "Được xây dựng cho lớp học",
+      "under10s": "Dưới 10 giây",
+      "under10sDesc": "Từ chủ đề đến kế hoạch bài giảng hoàn chỉnh trong vài giây, không phải hàng giờ chuẩn bị.",
+      "sixSections": "6 phần bài giảng",
+      "sixSectionsDesc": "Giới thiệu, từ vựng, thành ngữ, khởi động, câu hỏi thảo luận và đóng vai.",
+      "qrSharing": "Chia sẻ mã QR",
+      "qrSharingDesc": "Học sinh quét để theo dõi trên điện thoại. Không cần tải app.",
+      "editable": "Chỉnh sửa hoàn toàn",
+      "editableDesc": "Nhấn vào bất kỳ từ hoặc câu hỏi nào để tùy chỉnh trước khi dạy.",
+      "printReady": "Sẵn sàng in",
+      "printReadyDesc": "Tạo PDF sạch hoặc in trực tiếp. Phù hợp cho tài liệu phát tay.",
+      "groupOrOne": "Nhóm hoặc 1-1",
+      "groupOrOneDesc": "Tối ưu cho cả thảo luận nhóm và dạy kèm riêng."
+    },
+    "example": {
+      "sectionLabel": "Ví dụ đầu ra",
+      "heading": "Xem những gì được tạo ra",
+      "desc": "Đây là ví dụ thực tế cho chủ đề",
+      "atLevel": "ở cấp độ A2.",
+      "rolePlayTeaser": "Bài đóng vai có sẵn",
+      "rolePlaySub": "+ Câu hỏi khởi động · Thành ngữ · Link chia sẻ QR",
+      "generateYours": "Tạo bài của bạn"
+    },
+    "testimonials": {
+      "sectionLabel": "Giáo viên nói gì",
+      "heading": "Được tin dùng bởi giáo viên ESL trên toàn thế giới"
+    },
+    "pricing": {
+      "sectionLabel": "Bảng giá",
+      "heading": "Bắt đầu miễn phí, nâng cấp khi sẵn sàng",
+      "subtext": "Không cần thẻ tín dụng để bắt đầu. Nâng cấp lên Pro để tạo bài giảng không giới hạn.",
+      "guestTier": "Khách",
+      "guestPrice": "Miễn phí",
+      "guestSub": "Không cần tài khoản",
+      "freeTier": "Tài khoản miễn phí",
+      "freeSub": "Cần đăng ký",
+      "proTier": "Pro",
+      "proSub": "hoặc $48/năm — tiết kiệm $11.88",
+      "bestValue": "GIÁ TRỊ NHẤT",
+      "tryNow": "Dùng thử",
+      "signUpFree": "Đăng ký miễn phí",
+      "getProYearly": "Mua Pro theo năm",
+      "monthlyInstead": "Theo tháng",
+      "redirecting": "Đang chuyển hướng…",
+      "securePayment": "Thanh toán bảo mật qua Stripe · Hủy bất cứ lúc nào",
+      "feature2lessons": "2 bài giảng mỗi tháng",
+      "feature4lessons": "4 bài giảng mỗi tháng",
+      "featureAllSections": "Tất cả phần bài giảng",
+      "featureQr": "Chia sẻ mã QR",
+      "featureHistory": "Lịch sử bài giảng",
+      "featureUnlimited": "Bài giảng không giới hạn",
+      "featureCancel": "Hủy bất cứ lúc nào"
+    },
+    "upgradeModal": {
+      "heading": "Bạn đã dùng hết 4 bài giảng miễn phí",
+      "subtext": "Nâng cấp lên Pro để tạo bài giảng không giới hạn — hủy bất cứ lúc nào.",
+      "getProYearly": "Mua Pro — $48/năm (giá trị nhất)",
+      "monthly": "Theo tháng — $4.99/tháng",
+      "securePayment": "Thanh toán bảo mật qua Stripe · Hủy bất cứ lúc nào"
+    },
+    "loginToast": {
+      "welcome": "Chào mừng, {name}! 👋",
+      "signedIn": "Bạn đã đăng nhập thành công."
+    },
+    "footer": {
+      "privacy": "Chính sách bảo mật",
+      "terms": "Điều khoản dịch vụ"
+    },
+    "decoding": "Đang tải bài giảng được chia sẻ…"
+  },
+  "auth": {
+    "signup": "Đăng ký",
+    "signin": "Đăng nhập",
+    "createFreeAccount": "Tạo tài khoản miễn phí",
+    "continueWithGoogle": "Tiếp tục với Google",
+    "orContinueWithEmail": "hoặc tiếp tục với email",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "emailPlaceholder": "ban@example.com",
+    "passwordPlaceholder": "••••••••",
+    "forgotPassword": "Quên mật khẩu?",
+    "freeTagline": "4 bài giảng/tháng miễn phí · Không cần thẻ tín dụng",
+    "tosAgree": "Tôi đồng ý với",
+    "tosTerms": "Điều khoản dịch vụ",
+    "tosAnd": "và",
+    "tosPrivacy": "Chính sách bảo mật",
+    "trialLimitMsg": "Bạn đã dùng hết 2 bài giảng miễn phí. Đăng ký để có {highlight}.",
+    "trialLimitHighlight": "4 bài giảng/tháng miễn phí",
+    "usageLimitMsg": "Bạn đã đạt giới hạn 4 bài giảng trong tháng.",
+    "welcomeBack": "Chào mừng trở lại",
+    "createAccount": "Tạo tài khoản miễn phí",
+    "accountCreated": "Tài khoản đã được tạo thành công!",
+    "welcomeToLingo": "Chào mừng đến với LingoSpark 🎉",
+    "forgotPasswordHeading": "Đặt lại mật khẩu",
+    "forgotPasswordSub": "Nhập email và chúng tôi sẽ gửi link đặt lại cho bạn.",
+    "sendResetLink": "Gửi link đặt lại",
+    "checkInbox": "Kiểm tra hộp thư",
+    "resetSentTo": "Chúng tôi đã gửi link đặt lại mật khẩu đến",
+    "backToSignIn": "Quay lại đăng nhập",
+    "back": "Quay lại",
+    "incorrectCredentials": "Email hoặc mật khẩu không đúng. Vui lòng thử lại.",
+    "failedGoogle": "Đăng nhập Google thất bại. Vui lòng thử lại.",
+    "breachedPassword": "Mật khẩu này đã xuất hiện trong {count} vụ rò rỉ dữ liệu. Vui lòng chọn mật khẩu khác."
+  },
+  "dashboard": {
+    "loadingLessons": "Đang tải bài giảng của bạn…",
+    "myLessons": "Bài giảng của tôi",
+    "lessonsGenerated": "{count} bài giảng đã tạo",
+    "deleteAccount": "Xóa",
+    "deleteAccountFull": "Xóa tài khoản",
+    "allDevices": "Tất cả thiết bị",
+    "logOut": "Đăng xuất",
+    "usageRemaining": "Còn {count} bài giảng · đặt lại vào {date}",
+    "proUnlimited": "Pro {plan} · Không giới hạn",
+    "newLesson": "Bài giảng mới",
+    "upgradedBanner": "🎉 Chào mừng lên Pro! Bạn có bài giảng không giới hạn.",
+    "proActive": "ĐANG HOẠT ĐỘNG",
+    "proYearlyPrice": "$48/năm · tiết kiệm $11.88 so với tháng",
+    "proMonthlyPrice": "$4.99/tháng · hủy bất cứ lúc nào",
+    "proRenews": "Gia hạn vào",
+    "perkUnlimited": "Bài giảng không giới hạn",
+    "perkPriority": "Tốc độ AI ưu tiên",
+    "perkCancel": "Hủy bất cứ lúc nào",
+    "manageBilling": "Quản lý thanh toán",
+    "billingOpening": "Đang mở…",
+    "upgradeFromFree": "Nâng cấp lên Pro — từ {price}/tháng",
+    "monthly": "Theo tháng",
+    "yearly": "Theo năm — $48",
+    "searchPlaceholder": "Tìm theo chủ đề…",
+    "noLessonsHeading": "Chưa có bài giảng",
+    "noLessonsDesc": "Tạo kế hoạch bài giảng đầu tiên và nó sẽ xuất hiện ở đây.",
+    "generateLesson": "Tạo bài giảng",
+    "noSearchResults": "Không tìm thấy bài giảng",
+    "deleteLesson": "Xóa bài giảng",
+    "upgrade": "Nâng cấp",
+    "bestValue": "GIÁ TRỊ NHẤT",
+    "redirecting": "Đang chuyển hướng…",
+    "deleteAccountModal": {
+      "heading": "Xóa tài khoản của bạn?",
+      "body": "Thao tác này sẽ xóa vĩnh viễn tài khoản và toàn bộ lịch sử bài giảng của bạn.",
+      "warning": "Không thể hoàn tác.",
+      "signedInAs": "Đang đăng nhập với",
+      "cancel": "Hủy",
+      "confirm": "Có, xóa tài khoản",
+      "deleting": "Đang xóa…"
+    }
+  },
+  "resetPassword": {
+    "heading": "Đặt mật khẩu mới",
+    "subtext": "Chọn mật khẩu mạnh cho tài khoản của bạn.",
+    "newPasswordLabel": "Mật khẩu mới",
+    "confirmPasswordLabel": "Xác nhận mật khẩu",
+    "updateBtn": "Cập nhật mật khẩu",
+    "successHeading": "Mật khẩu đã được cập nhật!",
+    "successSub": "Đang chuyển hướng về ứng dụng…",
+    "passwordMismatch": "Mật khẩu không khớp.",
+    "passwordTooShort": "Mật khẩu phải có ít nhất 6 ký tự."
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "desc": "Bài giảng hoặc trang này không tồn tại. Nó có thể đã bị xóa hoặc link không đúng.",
+    "backBtn": "Quay lại LingoSpark"
+  },
+  "room": {
+    "share": "Chia sẻ",
+    "copyLink": "Sao chép link",
+    "copied": "Đã sao chép!",
+    "printPdf": "In / PDF",
+    "home": "Trang chủ",
+    "generatedBy": "Được tạo bởi",
+    "tagline": "Công cụ tạo bài giảng ESL bằng AI"
+  },
+  "preview": {
+    "editTip": "✏️ Nhấn vào bất kỳ văn bản nào để chỉnh sửa trước khi in hoặc chia sẻ",
+    "pronunciationTitle": "Phát âm",
+    "ttsUnsupported": "Trình duyệt không hỗ trợ TTS",
+    "iceBreakers": "Khởi động",
+    "keyVocabulary": "Từ vựng chính",
+    "relatedIdioms": "Thành ngữ liên quan",
+    "discussionQuestions": "Câu hỏi thảo luận",
+    "rolePlay": "Đóng vai",
+    "theScenario": "Tình huống",
+    "roles": "Vai diễn",
+    "tonePractice": "Luyện thanh điệu",
+    "baseSyllable": "Âm tiết gốc"
+  }
+}

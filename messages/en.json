@@ -1,0 +1,261 @@
+{
+  "home": {
+    "nav": {
+      "myLessons": "My Lessons",
+      "signIn": "Sign in",
+      "tryFree": "Try free"
+    },
+    "hero": {
+      "badge": "Free to start · No credit card required",
+      "h1": "Your next ESL lesson",
+      "h1Orange": "ready in 10 seconds.",
+      "subtext": "Type a topic, paste a news URL, or drop in text — get vocabulary, ice breakers, discussion questions, and role play instantly.",
+      "ctaGenerate": "Generate free lesson →",
+      "ctaExample": "See example ↓",
+      "socialProof": "★★★★★ Loved by 500+ ESL teachers"
+    },
+    "form": {
+      "sectionLabel": "Generate your lesson",
+      "heading": "Build your first lesson plan",
+      "subtext": "Enter a topic and get a complete lesson plan in under 10 seconds.",
+      "usageRemaining": "{count} lesson{count, plural, one {} other {s}} remaining this month",
+      "usageRemainingGuest": "{count} free lesson{count, plural, one {} other {s}} remaining — sign up for 4/month",
+      "usagePro": "Pro · Unlimited lessons",
+      "tabs": {
+        "topic": "Topic",
+        "url": "News Link",
+        "text": "Paste Text"
+      },
+      "labels": {
+        "topic": "What topic would you like to discuss?",
+        "url": "Paste a news article URL",
+        "text": "Paste your reading text"
+      },
+      "placeholders": {
+        "topic": "e.g., Social Media, Climate Change, AI in Education…",
+        "url": "https://…",
+        "text": "Paste an article, transcript, or any reading text…"
+      },
+      "sessionSettings": "Session settings",
+      "generateBtn": "Generate Lesson Plan",
+      "retry": "Retry ↺"
+    },
+    "loadingSteps": {
+      "analyzing": "Analyzing topic...",
+      "crafting": "Crafting vocabulary...",
+      "building": "Building ice breakers...",
+      "writing": "Writing discussion questions...",
+      "finishing": "Finishing role play..."
+    },
+    "results": {
+      "newLesson": "New lesson",
+      "readyToShare": "Ready to share!",
+      "shareSubtext": "Share with students via QR or link.",
+      "topicLabel": "Topic",
+      "qrUnavailable": "QR unavailable — material not saved to database.",
+      "copy": "Copy",
+      "done": "Done",
+      "copyAsText": "Copy as text",
+      "copied": "Copied!",
+      "printPdf": "Print / PDF",
+      "studentView": "Student View"
+    },
+    "howItWorks": {
+      "sectionLabel": "How it works",
+      "heading": "Three steps to a lesson plan",
+      "step1Title": "Enter your topic",
+      "step1Desc": "Type any subject, paste a news article URL, or drop in a reading text. LingoSpark works with anything.",
+      "step2Title": "Customize the session",
+      "step2Desc": "Choose the CEFR level, duration, session type (group or 1-on-1), and tone of voice.",
+      "step3Title": "Teach it today",
+      "step3Desc": "Get a complete plan in seconds. Share via QR code, copy the link, or print as a PDF handout."
+    },
+    "features": {
+      "sectionLabel": "Everything you need",
+      "heading": "Built for the classroom",
+      "under10s": "Under 10 seconds",
+      "under10sDesc": "From topic to full lesson plan in seconds, not hours of prep work.",
+      "sixSections": "6 lesson sections",
+      "sixSectionsDesc": "Introduction, vocabulary, idioms, ice breakers, discussion questions, and role play.",
+      "qrSharing": "QR code sharing",
+      "qrSharingDesc": "Students scan to follow along on their phones. No app required.",
+      "editable": "Fully editable",
+      "editableDesc": "Click any word or question to customize before teaching.",
+      "printReady": "Print-ready",
+      "printReadyDesc": "Generate a clean PDF or print directly. Works great for handouts.",
+      "groupOrOne": "Group or 1-on-1",
+      "groupOrOneDesc": "Optimized for both full class discussions and private tutoring."
+    },
+    "example": {
+      "sectionLabel": "Example output",
+      "heading": "See what gets generated",
+      "desc": "Here's a real example for the topic",
+      "atLevel": "at A2 level.",
+      "rolePlayTeaser": "Role Play scenario included",
+      "rolePlaySub": "+ Ice breakers · Idioms · Shareable QR link",
+      "generateYours": "Generate yours"
+    },
+    "testimonials": {
+      "sectionLabel": "What teachers say",
+      "heading": "Trusted by ESL teachers worldwide"
+    },
+    "pricing": {
+      "sectionLabel": "Pricing",
+      "heading": "Start free, upgrade when ready",
+      "subtext": "No credit card required to start. Upgrade to Pro for unlimited lesson generation.",
+      "guestTier": "Guest",
+      "guestPrice": "Free",
+      "guestSub": "No account needed",
+      "freeTier": "Free Account",
+      "freeSub": "Sign up required",
+      "proTier": "Pro",
+      "proSub": "or $48/year — save $11.88",
+      "bestValue": "BEST VALUE",
+      "tryNow": "Try now",
+      "signUpFree": "Sign up free",
+      "getProYearly": "Get Pro yearly",
+      "monthlyInstead": "Monthly instead",
+      "redirecting": "Redirecting…",
+      "securePayment": "Secure payment via Stripe · Cancel anytime",
+      "feature2lessons": "2 lessons per month",
+      "feature4lessons": "4 lessons per month",
+      "featureAllSections": "All lesson sections",
+      "featureQr": "QR code sharing",
+      "featureHistory": "Lesson history",
+      "featureUnlimited": "Unlimited lessons",
+      "featureCancel": "Cancel anytime"
+    },
+    "upgradeModal": {
+      "heading": "You've used all 4 free lessons",
+      "subtext": "Upgrade to Pro for unlimited lesson generation — cancel anytime.",
+      "getProYearly": "Get Pro — $48/year (best value)",
+      "monthly": "Monthly — $4.99/month",
+      "securePayment": "Secure payment via Stripe · Cancel anytime"
+    },
+    "loginToast": {
+      "welcome": "Welcome, {name}! 👋",
+      "signedIn": "You're signed in successfully."
+    },
+    "footer": {
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service"
+    },
+    "decoding": "Loading shared lesson…"
+  },
+  "auth": {
+    "signup": "Sign up",
+    "signin": "Sign in",
+    "createFreeAccount": "Create free account",
+    "continueWithGoogle": "Continue with Google",
+    "orContinueWithEmail": "or continue with email",
+    "email": "Email",
+    "password": "Password",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "••••••••",
+    "forgotPassword": "Forgot password?",
+    "freeTagline": "4 lessons/month free · No credit card required",
+    "tosAgree": "I agree to the",
+    "tosTerms": "Terms of Service",
+    "tosAnd": "and",
+    "tosPrivacy": "Privacy Policy",
+    "trialLimitMsg": "You've used your 2 free lessons. Sign up for {highlight}.",
+    "trialLimitHighlight": "4 lessons/month free",
+    "usageLimitMsg": "You've reached your monthly limit of 4 lessons.",
+    "welcomeBack": "Welcome back",
+    "createAccount": "Create your free account",
+    "accountCreated": "Account created successfully!",
+    "welcomeToLingo": "Welcome to LingoSpark 🎉",
+    "forgotPasswordHeading": "Reset your password",
+    "forgotPasswordSub": "Enter your email and we'll send you a reset link.",
+    "sendResetLink": "Send reset link",
+    "checkInbox": "Check your inbox",
+    "resetSentTo": "We sent a password reset link to",
+    "backToSignIn": "Back to sign in",
+    "back": "Back",
+    "incorrectCredentials": "Incorrect email or password. Please try again.",
+    "failedGoogle": "Failed to sign in with Google. Please try again.",
+    "breachedPassword": "This password has appeared in a data breach {count} times. Please choose a different password."
+  },
+  "dashboard": {
+    "loadingLessons": "Loading your lessons…",
+    "myLessons": "My Lessons",
+    "lessonsGenerated": "{count} lesson{count, plural, one {} other {s}} generated",
+    "deleteAccount": "Delete",
+    "deleteAccountFull": "Delete account",
+    "allDevices": "All devices",
+    "logOut": "Log out",
+    "usageRemaining": "{count} lesson{count, plural, one {} other {s}} remaining · resets {date}",
+    "proUnlimited": "Pro {plan} · Unlimited",
+    "newLesson": "New lesson",
+    "upgradedBanner": "🎉 Welcome to Pro! You now have unlimited lessons.",
+    "proActive": "ACTIVE",
+    "proYearlyPrice": "$48/year · save $11.88 vs monthly",
+    "proMonthlyPrice": "$4.99/month · cancel anytime",
+    "proRenews": "Renews on",
+    "perkUnlimited": "Unlimited lessons",
+    "perkPriority": "Priority AI speed",
+    "perkCancel": "Cancel anytime",
+    "manageBilling": "Manage billing",
+    "billingOpening": "Opening…",
+    "upgradeFromFree": "Upgrade to Pro for unlimited lessons — from {price}/month",
+    "monthly": "Monthly",
+    "yearly": "Yearly — $48",
+    "searchPlaceholder": "Search by topic…",
+    "noLessonsHeading": "No lessons yet",
+    "noLessonsDesc": "Generate your first lesson plan and it will appear here.",
+    "generateLesson": "Generate a lesson",
+    "noSearchResults": "No lessons match",
+    "deleteLesson": "Delete lesson",
+    "upgrade": "Upgrade",
+    "bestValue": "BEST VALUE",
+    "redirecting": "Redirecting…",
+    "deleteAccountModal": {
+      "heading": "Delete your account?",
+      "body": "This will permanently delete your account and all your lesson history.",
+      "warning": "This cannot be undone.",
+      "signedInAs": "Signed in as",
+      "cancel": "Cancel",
+      "confirm": "Yes, delete account",
+      "deleting": "Deleting…"
+    }
+  },
+  "resetPassword": {
+    "heading": "Set new password",
+    "subtext": "Choose a strong password for your account.",
+    "newPasswordLabel": "New password",
+    "confirmPasswordLabel": "Confirm password",
+    "updateBtn": "Update password",
+    "successHeading": "Password updated!",
+    "successSub": "Redirecting you back to the app…",
+    "passwordMismatch": "Passwords don't match.",
+    "passwordTooShort": "Password must be at least 6 characters."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "This lesson or page doesn't exist. It may have been removed or the link is incorrect.",
+    "backBtn": "Back to LingoSpark"
+  },
+  "room": {
+    "share": "Share",
+    "copyLink": "Copy link",
+    "copied": "Copied!",
+    "printPdf": "Print / PDF",
+    "home": "Home",
+    "generatedBy": "Generated by",
+    "tagline": "AI ESL Lesson Planner"
+  },
+  "preview": {
+    "editTip": "✏️ Tap any text to edit before printing or sharing",
+    "pronunciationTitle": "Pronunciation",
+    "ttsUnsupported": "Browser doesn't support TTS",
+    "iceBreakers": "Ice Breakers",
+    "keyVocabulary": "Key Vocabulary",
+    "relatedIdioms": "Related Idioms",
+    "discussionQuestions": "Discussion Questions",
+    "rolePlay": "Role Play",
+    "theScenario": "The Scenario",
+    "roles": "Roles",
+    "tonePractice": "Tone Practice",
+    "baseSyllable": "Base syllable"
+  }
+}
