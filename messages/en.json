@@ -97,7 +97,15 @@
       "printPdf": "Print / PDF",
       "studentView": "Student View",
       "editHint": "You can edit the lesson text before copying or printing.",
-      "createAnother": "Create another"
+      "createAnother": "Create another",
+      "regenerateTitle": "Improve this lesson",
+      "regenerateVocabulary": "Regenerate vocabulary",
+      "regenerateQuestions": "Regenerate questions",
+      "regeneratePhrases": "Regenerate phrases",
+      "makeSimpler": "Make simpler",
+      "makeExamplesNatural": "Make examples natural",
+      "regenerating": "Updating…",
+      "regenerateError": "Could not improve this lesson. Please try again."
     },
     "howItWorks": {
       "sectionLabel": "How it works",

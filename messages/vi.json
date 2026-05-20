@@ -97,7 +97,15 @@
       "printPdf": "In / PDF",
       "studentView": "Xem như học sinh",
       "editHint": "Bạn có thể chỉnh sửa nội dung trước khi sao chép hoặc in.",
-      "createAnother": "Tạo bài khác"
+      "createAnother": "Tạo bài khác",
+      "regenerateTitle": "Cải thiện bài này",
+      "regenerateVocabulary": "Tạo lại từ vựng",
+      "regenerateQuestions": "Tạo lại câu hỏi",
+      "regeneratePhrases": "Tạo lại cụm từ",
+      "makeSimpler": "Làm đơn giản hơn",
+      "makeExamplesNatural": "Làm ví dụ tự nhiên hơn",
+      "regenerating": "Đang cập nhật…",
+      "regenerateError": "Không cải thiện được bài này. Vui lòng thử lại."
     },
     "howItWorks": {
       "sectionLabel": "Cách hoạt động",

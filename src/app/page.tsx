@@ -45,6 +45,9 @@ const EXAMPLE = {
 
 const HISTORY_KEY = "lingospark_history";
 const OLD_HISTORY_KEY = "text2talk_history";
+const REGENERATE_SECTIONS = ["vocabulary", "discussion_questions", "idioms", "simplify", "natural_examples"] as const;
+
+type RegenerateSection = typeof REGENERATE_SECTIONS[number];
 
 export default function Home() {
   const t = useTranslations("home");
@@ -87,6 +90,7 @@ export default function Home() {
   const [usageRemaining, setUsageRemaining]   = useState<number | null>(null);
   const [loginToast, setLoginToast]           = useState<string | null>(null);
   const [upgradingPlan, setUpgradingPlan]     = useState<"monthly" | "yearly" | null>(null);
+  const [regeneratingSection, setRegeneratingSection] = useState<RegenerateSection | null>(null);
   const formRef    = useRef<HTMLDivElement>(null);
   const exampleRef = useRef<HTMLDivElement>(null);
 
@@ -126,6 +130,23 @@ export default function Home() {
 
   const scrollToForm    = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   const scrollToExample = () => exampleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const analyticsMeta = (extra: Record<string, string | boolean | number | undefined> = {}) => ({
+    level,
+    duration,
+    sessionType,
+    tone,
+    language,
+    sourceType,
+    is_user: !!user,
+    is_pro: usageRemaining === -1,
+    ...extra,
+  });
+
+  const openAuthModal = (reason?: "trial_limit" | "usage_limit", source = "unknown") => {
+    track("signup_prompt_opened", analyticsMeta({ reason: reason ?? "manual", source }));
+    setAuthModalReason(reason);
+    setShowAuthModal(true);
+  };
 
   useEffect(() => {
     const saved = localStorage.getItem(HISTORY_KEY) ?? localStorage.getItem(OLD_HISTORY_KEY);
@@ -211,10 +232,16 @@ export default function Home() {
     return next;
   });
 
+  const updateGeneratedMaterial = (m: any) => {
+    setGeneratedMaterial(m);
+    saveToHistory(m);
+  };
+
   const handleGenerate = async (e: React.FormEvent, source: "hero" | "main" = "main") => {
     e.preventDefault();
     if (!topic) return;
     setIsGenerating(true); setGeneratingFrom(source); setGeneratedMaterial(null); setErrorMsg(null);
+    track("form_submit", analyticsMeta({ source }));
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
       const token = session?.access_token;
@@ -244,20 +271,20 @@ export default function Home() {
 
       if (res.status === 403) {
         if (data.error === "trial_limit" || data.error === "usage_limit") {
-          track("limit_hit", { type: data.error });
-          setAuthModalReason(data.error);
-          setShowAuthModal(true);
+          track("limit_hit", analyticsMeta({ type: data.error }));
+          openAuthModal(data.error, "generation_limit");
         }
         return;
       }
 
       if (!res.ok) throw new Error(data.error || "Generation failed. Please try again.");
 
-      track("lesson_generated", { level, duration, sessionType, tone, language, is_user: !!user });
+      track("lesson_generated", analyticsMeta());
       setGeneratedMaterial(data);
       saveToHistory(data);
       if (typeof data.remaining === "number") setUsageRemaining(data.remaining);
     } catch (err: any) {
+      track("generation_failed", analyticsMeta({ error: String(err?.message || "unknown").slice(0, 80) }));
       setErrorMsg(err.message || "Something went wrong. Please try again.");
     } finally { setIsGenerating(false); setGeneratingFrom(null); }
   };
@@ -270,6 +297,7 @@ export default function Home() {
 
   const handleUpgrade = async (plan: "monthly" | "yearly") => {
     track("upgrade_clicked", { plan, source: "landing" });
+    track("checkout_started", analyticsMeta({ plan, source: "landing" }));
     setUpgradingPlan(plan);
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -292,6 +320,7 @@ export default function Home() {
   const copyLink = async () => {
     const link = shortLink || shareableLink;
     if (!link) return;
+    track("copy_link_clicked", analyticsMeta({ has_short_link: !!shortLink }));
     try {
       await navigator.clipboard.writeText(link);
     } catch {
@@ -309,11 +338,63 @@ export default function Home() {
     if (!generatedMaterial) return;
     const { content, level, duration, topic } = generatedMaterial;
     let md = `# ${content.topic || topic}\nLevel: ${level} | Duration: ${duration}\n\n`;
+    if (content.intro) md += `${content.intro}\n\n`;
     if (content.ice_breakers?.length) md += `## Ice Breakers\n${content.ice_breakers.map((q: string, i: number) => `${i+1}. ${q}`).join("\n")}\n\n`;
-    if (content.vocabulary?.length)   md += `## Vocabulary\n${content.vocabulary.map((v: any) => `- **${v.word}**: ${v.meaning}`).join("\n")}\n\n`;
-    if (content.discussion_questions?.length) md += `## Discussion Questions\n${content.discussion_questions.map((q: string, i: number) => `${i+1}. ${q}`).join("\n")}`;
+    if (content.vocabulary?.length) {
+      md += `## Vocabulary\n${content.vocabulary.map((v: any) => `- **${v.word}**: ${v.meaning}${v.example ? `\n  Example: ${v.example}` : ""}`).join("\n")}\n\n`;
+    }
+    if (content.tone_practice?.length) {
+      md += `## Tone Practice\n${content.tone_practice.map((item: any) => `- ${item.base}: ${(item.pairs || []).map((p: any) => `${p.word} (${p.tone})`).join(", ")}`).join("\n")}\n\n`;
+    }
+    if (content.idioms?.length) {
+      md += `## ${generatedMaterial.language === "Vietnamese" ? "Useful Phrases" : "Idioms"}\n${content.idioms.map((i: any) => `- **${i.idiom}**: ${i.meaning}${i.example ? `\n  Example: ${i.example}` : ""}`).join("\n")}\n\n`;
+    }
+    if (content.discussion_questions?.length) md += `## Discussion Questions\n${content.discussion_questions.map((q: string, i: number) => `${i+1}. ${q}`).join("\n")}\n\n`;
+    if (content.role_play?.scenario) {
+      md += `## Role Play\nScenario: ${content.role_play.scenario}\n`;
+      if (content.role_play.roles?.length) md += `Roles:\n${content.role_play.roles.map((role: string) => `- ${role}`).join("\n")}\n`;
+    }
     navigator.clipboard.writeText(md.trim());
+    track("copy_text_clicked", analyticsMeta());
     setIsDocCopied(true); setTimeout(() => setIsDocCopied(false), 2000);
+  };
+
+  const handlePrint = () => {
+    track("print_clicked", analyticsMeta());
+    window.print();
+  };
+
+  const regenerateSection = async (section: RegenerateSection) => {
+    if (!generatedMaterial || regeneratingSection) return;
+    setRegeneratingSection(section);
+    setErrorMsg(null);
+    track("regenerate_section_clicked", analyticsMeta({ section }));
+    try {
+      const res = await fetch("/api/regenerate-section", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          content: generatedMaterial.content,
+          section,
+          topic: generatedMaterial.topic || topic,
+          level: generatedMaterial.level || level,
+          duration: generatedMaterial.duration || duration,
+          sessionType: generatedMaterial.sessionType || sessionType,
+          tone: generatedMaterial.tone || tone,
+          language: generatedMaterial.language || language,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || t("results.regenerateError"));
+      const nextMaterial = { ...generatedMaterial, content: data.content, topic: data.content?.topic || generatedMaterial.topic };
+      updateGeneratedMaterial(nextMaterial);
+      track("regenerate_section_success", analyticsMeta({ section }));
+    } catch (err: any) {
+      track("regenerate_section_failed", analyticsMeta({ section, error: String(err?.message || "unknown").slice(0, 80) }));
+      setErrorMsg(err?.message || t("results.regenerateError"));
+    } finally {
+      setRegeneratingSection(null);
+    }
   };
 
   const reset = () => { setGeneratedMaterial(null); setTopic(""); setErrorMsg(null); };
@@ -355,6 +436,11 @@ export default function Home() {
               <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-0.5">{t("results.topicLabel")}</p>
               <p className="text-sm text-zinc-300 font-medium truncate">{generatedMaterial.topic || topic}</p>
             </div>
+            {errorMsg && (
+              <div className="bg-red-500/10 border border-red-500/20 text-red-300 text-xs p-3 rounded-xl leading-relaxed">
+                {errorMsg}
+              </div>
+            )}
             {shortLink ? (
               <div className="bg-white rounded-2xl p-4 mx-auto shadow-sm"><QRCodeSVG value={shortLink} size={152} /></div>
             ) : (
@@ -371,12 +457,33 @@ export default function Home() {
                 {copied ? t("results.done") : t("results.copy")}
               </button>
             </div>
+            <div className="bg-zinc-900/70 border border-zinc-800 rounded-xl p-3 space-y-2">
+              <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-1">{t("results.regenerateTitle")}</p>
+              {([
+                { section: "vocabulary" as const, label: t("results.regenerateVocabulary") },
+                { section: "discussion_questions" as const, label: t("results.regenerateQuestions") },
+                { section: "idioms" as const, label: t("results.regeneratePhrases") },
+                { section: "simplify" as const, label: t("results.makeSimpler") },
+                { section: "natural_examples" as const, label: t("results.makeExamplesNatural") },
+              ]).map(({ section, label }) => (
+                <button
+                  key={section}
+                  type="button"
+                  onClick={() => regenerateSection(section)}
+                  disabled={regeneratingSection !== null}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-300 text-xs font-medium rounded-xl transition-colors"
+                >
+                  {regeneratingSection === section ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
+                  <span className="truncate">{regeneratingSection === section ? t("results.regenerating") : label}</span>
+                </button>
+              ))}
+            </div>
             <div className="flex flex-col gap-2">
               <button onClick={copyDocument} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
                 {isDocCopied ? <Check className="w-3.5 h-3.5" /> : <FileText className="w-3.5 h-3.5" />}
                 {isDocCopied ? t("results.copied") : t("results.copyAsText")}
               </button>
-              <button onClick={() => window.print()} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
+              <button onClick={handlePrint} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
                 <Printer className="w-3.5 h-3.5" /> {t("results.printPdf")}
               </button>
               <button onClick={reset} className="w-full flex items-center justify-center gap-2 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-colors">
@@ -435,7 +542,7 @@ export default function Home() {
             <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               <LanguageSwitcher className="text-zinc-400 hover:text-white hover:bg-zinc-800" />
               <button
-                onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
+                onClick={() => openAuthModal(undefined, "nav_sign_in")}
                 className="hidden sm:block px-2.5 sm:px-4 py-2 text-zinc-300 hover:text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
                 {t("nav.signIn")}
@@ -989,7 +1096,7 @@ export default function Home() {
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.featureAllSections")}</li>
               </ul>
               <button
-                onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
+                onClick={() => openAuthModal(undefined, "pricing_free")}
                 className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold rounded-full transition-all hover:-translate-y-0.5 hover:shadow-lg"
               >
                 {t("pricing.signUpFree")}
@@ -1015,7 +1122,7 @@ export default function Home() {
               </ul>
               <div className="flex flex-col gap-2">
                 <button
-                  onClick={() => user ? handleUpgrade("yearly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
+                  onClick={() => user ? handleUpgrade("yearly") : openAuthModal(undefined, "pricing_pro_yearly")}
                   disabled={upgradingPlan !== null}
                   className="w-full py-3 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-600 text-sm font-bold rounded-full transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2"
                 >
@@ -1023,7 +1130,7 @@ export default function Home() {
                   {upgradingPlan === "yearly" ? t("pricing.redirecting") : t("pricing.getProYearly")}
                 </button>
                 <button
-                  onClick={() => user ? handleUpgrade("monthly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
+                  onClick={() => user ? handleUpgrade("monthly") : openAuthModal(undefined, "pricing_pro_monthly")}
                   disabled={upgradingPlan !== null}
                   className="w-full py-3 bg-white/10 hover:bg-white/15 disabled:opacity-60 text-white text-sm font-semibold rounded-full transition-all"
                 >
