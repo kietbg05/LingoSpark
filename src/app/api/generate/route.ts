@@ -286,7 +286,8 @@ export async function POST(req: Request) {
     const { result, content, attempts } = await generateAndValidateLesson(
       model,
       prompt,
-      parsedLanguage
+      parsedLanguage,
+      level
     );
 
     /* ── Log Gemini token usage (fire-and-forget) ────────────── */
@@ -463,6 +464,7 @@ interface PromptParams {
 function buildESLPrompt({ topicRaw, level, duration, tone, isOnToOne }: PromptParams): string {
   const systemRole   = isOnToOne ? "expert private ESL tutor" : "expert English teacher";
   const taskDesc     = isOnToOne ? "Create a private tutoring lesson material." : "Create a discussion material for an English club.";
+  const levelGuide    = cefrTeachingGuide(level, "English");
   const sessionNotes = isOnToOne
     ? `- Ice breakers should be personal warm-up questions.
          - Discussion questions should be deep, open-ended prompts for a single student to speak extensively.
@@ -485,6 +487,17 @@ Duration: ${duration}
 Tone: ${tone} — adapt content style, vocabulary, and role-play scenario to this tone.
 ${sessionNotes}
 
+LESSON QUALITY RULES:
+- Design a teachable speaking lesson, not a generic worksheet.
+- The lesson should flow from low-pressure warm-up, to useful language, to opinion/problem-solving practice, to role play.
+- ${levelGuide}
+- Intro: name the topic and the speaking goal in natural teacher language.
+- Ice breakers: concrete, easy-to-answer questions that help learners enter the topic. Avoid generic prompts like "What do you think about this topic?".
+- Vocabulary: choose words learners can actually use during the lesson. Each example must be a natural one-sentence example, not a definition in disguise.
+- Related Idioms: choose 3 to 5 useful idioms, phrasal verbs, or fixed expressions that fit the level and topic. For A1/A2, simple fixed expressions are better than advanced idioms.
+- Discussion Questions: order questions from easier personal experience to deeper opinion or problem-solving. Make each question specific and classroom-ready.
+- Role Play: create a specific real-world situation with clear goals for both roles. The scenario should reuse some vocabulary or expressions from the lesson.
+
 LANGUAGE RULES:
 - This is an English ESL lesson. Every user-facing JSON string must be in English.
 - Do not include Vietnamese translations, Vietnamese explanations, or mixed Vietnamese/English content.
@@ -492,8 +505,8 @@ LANGUAGE RULES:
 
 VOCABULARY RULES:
 - Key Vocabulary: 3 to 7 words, appropriate for the exact CEFR level.
-- Related Idioms: MUST include 3 to 5 idioms, phrasal verbs, or fixed expressions related to the topic. For CEFR A1, use very simple expressions. Never omit the idioms array.
-- Intro: A short 2–3 sentence paragraph that sets the stage for the session — briefly introduce the topic and hint at what participants will discuss and practice. Match vocabulary to the CEFR level.
+- Never omit the idioms array.
+- Intro: A short 2–3 sentence paragraph that sets the stage for the session. Match vocabulary to the CEFR level.
 
 Output ONLY a raw minified JSON object with this exact structure — no markdown, no code blocks:
 {
@@ -509,6 +522,7 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
 
 function buildVSLPrompt({ topicRaw, level, duration, tone, isOnToOne }: PromptParams): string {
   const taskDesc     = isOnToOne ? "Create a private tutoring lesson material." : "Create a discussion material for a Vietnamese language class.";
+  const levelGuide    = cefrTeachingGuide(level, "Vietnamese");
   const sessionNotes = isOnToOne
     ? `- Ice breakers should be personal warm-up questions in Vietnamese only.
          - Discussion questions should be deep, open-ended prompts for a single student to speak Vietnamese extensively.
@@ -531,6 +545,17 @@ Duration: ${duration}
 Tone: ${tone} — adapt content style and role-play scenario to this tone.
 ${sessionNotes}
 
+LESSON QUALITY RULES:
+- Thiết kế một bài học có thể dạy ngay, không phải danh sách câu hỏi chung chung.
+- Bài học cần đi từ khởi động nhẹ, đến ngôn ngữ hữu ích, đến luyện nói sâu hơn, rồi đóng vai.
+- ${levelGuide}
+- Phần mở đầu phải nói rõ chủ đề và mục tiêu luyện nói bằng tiếng Việt tự nhiên.
+- Câu hỏi khởi động phải cụ thể, dễ trả lời, giúp học viên bước vào chủ đề.
+- Từ vựng phải dùng được trong buổi học; ví dụ phải là câu đời thường, không phải định nghĩa trá hình.
+- Cụm từ hữu ích/thành ngữ phải là cách nói học viên có thể dùng thật. Ưu tiên cụm từ phổ biến, dễ hiểu hơn tục ngữ khó.
+- Câu hỏi thảo luận cần tăng dần độ khó: trải nghiệm cá nhân → ý kiến → xử lý tình huống.
+- Đóng vai cần có bối cảnh đời thực và mục tiêu rõ cho từng vai; nên dùng lại một vài từ vựng/cụm từ trong bài.
+
 LANGUAGE RULES:
 - This is a Vietnamese VSL lesson. Every user-facing JSON string must be in Vietnamese.
 - Do not include English translations in parentheses.
@@ -545,7 +570,7 @@ VOCABULARY RULES:
   For each item:
   - "idiom": the expression itself.
   - "meaning": a short, learner-friendly Vietnamese explanation in plain language, not a stiff dictionary definition.
-  - "example": one simple, natural Vietnamese sentence that helps learners understand the expression. It may use the lesson topic, but do not force the topic into the sentence if it sounds unnatural. Avoid robotic examples about experts, artists, or abstract situations unless the teacher's topic explicitly needs them.
+  - "example": one simple, natural Vietnamese sentence that helps learners understand the expression. It should sound like something a learner or teacher could actually say. It may use the lesson topic, but do not force the topic into the sentence if it sounds unnatural. Avoid robotic examples about experts, artists, abstract situations, or "thể hiện hết khả năng" unless the teacher's topic explicitly needs them.
 - Tone Practice: Choose 2–3 monosyllabic Vietnamese words from the lesson vocabulary. For each, provide minimal pairs showing how changing the tone changes the meaning — list at least 3 tone variants (word + tone name + Vietnamese meaning).
 - Intro: A short 2–3 sentence paragraph in Vietnamese introducing the topic and hinting at what participants will discuss and practice. Match vocabulary to the CEFR level.
 - Ice Breakers, Discussion Questions, and Role Play scenario must be in Vietnamese only.
@@ -563,14 +588,42 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
 }`;
 }
 
+function cefrTeachingGuide(level: string, language: Language): string {
+  const isVietnamese = language === "Vietnamese";
+  if (level.includes("A1")) {
+    return isVietnamese
+      ? "CEFR A1: dùng câu rất ngắn, từ thông dụng, câu hỏi có lựa chọn, và mẫu câu để học viên bắt chước. Tránh thành ngữ khó hoặc câu trừu tượng."
+      : "CEFR A1: use very short sentences, everyday words, either/or questions, and simple sentence frames students can copy. Avoid abstract idioms.";
+  }
+  if (level.includes("A2")) {
+    return isVietnamese
+      ? "CEFR A2: dùng tình huống quen thuộc, câu hỏi cụ thể về đời sống, và ví dụ ngắn có thể nói lại ngay."
+      : "CEFR A2: use familiar situations, concrete life questions, and short examples students can reuse immediately.";
+  }
+  if (level.includes("B1")) {
+    return isVietnamese
+      ? "CEFR B1: cho học viên kể trải nghiệm, giải thích lựa chọn, so sánh hai phương án, và xử lý tình huống đơn giản."
+      : "CEFR B1: ask learners to describe experiences, explain choices, compare options, and handle simple situations.";
+  }
+  if (level.includes("B2")) {
+    return isVietnamese
+      ? "CEFR B2: thêm sắc thái, ưu/nhược điểm, tranh luận nhẹ, và nhiệm vụ cần thương lượng hoặc thuyết phục."
+      : "CEFR B2: add nuance, pros and cons, light debate, and tasks that require negotiation or persuasion.";
+  }
+  return isVietnamese
+    ? "CEFR C1: dùng câu hỏi có chiều sâu, giả định, đánh đổi, quan điểm văn hóa/xã hội, nhưng vẫn giữ ví dụ tự nhiên và dễ dạy."
+    : "CEFR C1: use deeper questions, hypotheticals, trade-offs, cultural/social perspectives, while keeping examples teachable and natural.";
+}
+
 async function generateAndValidateLesson(
   model: GeminiModel,
   prompt: string,
   language: Language,
+  level: string,
 ): Promise<{ result: GeminiResult; content: LessonContent; attempts: number }> {
   const first = await callGemini(model, prompt);
   const firstRaw = first.response.text();
-  const firstParsed = parseAndValidateGeminiResponse(firstRaw, language);
+  const firstParsed = parseAndValidateGeminiResponse(firstRaw, language, level);
 
   if (firstParsed.ok) {
     return { result: first, content: firstParsed.content, attempts: 1 };
@@ -581,9 +634,9 @@ async function generateAndValidateLesson(
     responseLength: firstRaw.length,
   });
 
-  const repair = await callGemini(model, buildRepairPrompt(prompt, firstParsed.reason));
+  const repair = await callGemini(model, buildRepairPrompt(prompt, firstParsed.reason, level, language));
   const repairRaw = repair.response.text();
-  const repairParsed = parseAndValidateGeminiResponse(repairRaw, language);
+  const repairParsed = parseAndValidateGeminiResponse(repairRaw, language, level);
 
   if (repairParsed.ok) {
     return { result: repair, content: repairParsed.content, attempts: 2 };
@@ -613,6 +666,7 @@ async function callGemini(model: GeminiModel, prompt: string): Promise<GeminiRes
 function parseAndValidateGeminiResponse(
   raw: string,
   language: Language,
+  level: string,
 ): { ok: true; content: LessonContent } | { ok: false; reason: string } {
   try {
     let json = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
@@ -620,7 +674,7 @@ function parseAndValidateGeminiResponse(
     if (s !== -1 && e >= s) json = json.slice(s, e + 1);
     json = json.replace(/,\s*([}\]])/g, "$1");
     const content = sanitizeContent(JSON.parse(json)) as LessonContent;
-    validateGeneratedLesson(content, language);
+    validateGeneratedLesson(content, language, level);
     return { ok: true, content };
   } catch (err) {
     return {
@@ -630,13 +684,18 @@ function parseAndValidateGeminiResponse(
   }
 }
 
-function buildRepairPrompt(originalPrompt: string, reason: string): string {
+function buildRepairPrompt(originalPrompt: string, reason: string, level: string, language: Language): string {
   return `${originalPrompt}
 
 REPAIR INSTRUCTION:
 Your previous response was rejected because: ${reason}.
 Return the full lesson again as one complete raw minified JSON object.
 Do not summarize, do not apologize, and do not omit any required key.
+Improve the teaching quality, not only the JSON shape:
+- The lesson must move from warm-up to useful language to deeper speaking practice.
+- Use concrete, classroom-ready prompts instead of generic questions.
+- Vocabulary and useful expressions must reappear naturally in examples, discussion, or role play.
+- Match ${level} carefully; beginner lessons need shorter sentences and safer sentence frames.
 Required counts:
 - intro: non-empty string
 - ice_breakers: at least 3 strings
@@ -645,7 +704,8 @@ Required counts:
 - discussion_questions: at least 3 strings
 - role_play.scenario: non-empty string
 - English lessons only: every user-facing value must be English
-- Vietnamese lessons only: every user-facing value must be Vietnamese, tone_practice must have at least one item and at least 3 pairs per item, and idiom examples must be natural learner-friendly sentences rather than forced dictionary-style explanations`;
+- Vietnamese lessons only: every user-facing value must be Vietnamese, tone_practice must have at least one item and at least 3 pairs per item, and idiom/useful-expression explanations and examples must sound natural, simple, and learner-friendly rather than forced dictionary-style explanations.
+Current lesson language: ${language}`;
 }
 
 async function incrementUsage(
@@ -707,9 +767,12 @@ function decodeHtmlEntities(value: string): string {
     .replace(/&#x27;/g, "'");
 }
 
-function validateGeneratedLesson(content: LessonContent, language: Language): void {
+function validateGeneratedLesson(content: LessonContent, language: Language, level: string): void {
   if (!content.intro?.trim()) {
     throw new Error("Missing intro");
+  }
+  if (content.intro.trim().length < 40) {
+    throw new Error("Intro is too thin");
   }
   if (content.ice_breakers.length < 3) {
     throw new Error("Missing ice breakers");
@@ -717,14 +780,35 @@ function validateGeneratedLesson(content: LessonContent, language: Language): vo
   if (content.vocabulary.length < 3 || content.vocabulary.length > 7) {
     throw new Error("Invalid vocabulary count");
   }
+  if (content.vocabulary.some(item => !item.word.trim() || !item.meaning.trim() || !item.example?.trim())) {
+    throw new Error("Incomplete vocabulary item");
+  }
   if (content.idioms.length < 3) {
     throw new Error("Missing idioms");
+  }
+  if (content.idioms.some(item => !item.idiom.trim() || !item.meaning.trim() || !item.example?.trim())) {
+    throw new Error("Incomplete idiom item");
   }
   if (content.discussion_questions.length < 3) {
     throw new Error("Missing discussion questions");
   }
+  if (!hasMostlyUnique(content.discussion_questions)) {
+    throw new Error("Discussion questions are too repetitive");
+  }
+  if (countGenericQuestions(content.discussion_questions, language) > 1) {
+    throw new Error("Discussion questions are too generic");
+  }
   if (!content.role_play?.scenario?.trim()) {
     throw new Error("Missing role play");
+  }
+  if (content.role_play.scenario.trim().length < 45) {
+    throw new Error("Role play scenario is too vague");
+  }
+  if (content.role_play.roles.length < 2 || content.role_play.roles.some(role => role.trim().length < 3)) {
+    throw new Error("Role play needs clear roles");
+  }
+  if (level.includes("A1") || level.includes("A2")) {
+    validateBeginnerLessonShape(content, language);
   }
   if (language === "Vietnamese") {
     if (!content.tone_practice?.length) {
@@ -733,9 +817,55 @@ function validateGeneratedLesson(content: LessonContent, language: Language): vo
     if (content.tone_practice.some(item => item.pairs.length < 3)) {
       throw new Error("Incomplete tone practice");
     }
+    validateNaturalVietnameseExpressions(content);
     validateVietnameseOnly(content);
   } else {
     validateEnglishOnly(content);
+  }
+}
+
+function hasMostlyUnique(values: string[]): boolean {
+  const normalized = values
+    .map(value => value.toLowerCase().replace(/[^a-z0-9À-ỹ\s]/g, "").replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  return new Set(normalized).size >= Math.min(3, normalized.length);
+}
+
+function countGenericQuestions(questions: string[], language: Language): number {
+  const patterns = language === "Vietnamese"
+    ? [
+        /bạn nghĩ gì về (chủ đề này|điều này|vấn đề này)\??$/i,
+        /hãy nói về (chủ đề này|điều này)\.?$/i,
+        /bạn có thích (chủ đề này|điều này) không\??$/i,
+      ]
+    : [
+        /what do you think about (this topic|it|this)\??$/i,
+        /tell me about (this topic|it|this)\.?$/i,
+        /do you like (this topic|it|this)\??$/i,
+      ];
+
+  return questions.filter(question => {
+    const clean = question.trim();
+    return patterns.some(pattern => pattern.test(clean));
+  }).length;
+}
+
+function validateBeginnerLessonShape(content: LessonContent, language: Language): void {
+  const longQuestionLimit = language === "Vietnamese" ? 28 : 24;
+  const questions = [...content.ice_breakers, ...content.discussion_questions];
+  const longQuestions = questions.filter(question => question.split(/\s+/).length > longQuestionLimit);
+  if (longQuestions.length > Math.ceil(questions.length / 2)) {
+    throw new Error("Beginner questions are too long");
+  }
+}
+
+function validateNaturalVietnameseExpressions(content: LessonContent): void {
+  const roboticPattern = /(chúng ta phải .* để (họ|mọi người) (thể hiện|phát huy) hết khả năng|khi làm việc với các .* chúng ta phải)/i;
+  const roboticItem = content.idioms.find(item =>
+    roboticPattern.test(item.meaning) || roboticPattern.test(item.example ?? "")
+  );
+  if (roboticItem) {
+    throw new Error("Vietnamese useful expression examples sound robotic");
   }
 }
 
