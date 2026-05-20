@@ -298,7 +298,7 @@ export function MaterialPreview({ topic, level, duration, tone, language, conten
           <section>
             <SectionHead
               icon={<Flame className="w-4 h-4 text-amber-500" />}
-              label={t("relatedIdioms")}
+              label={isVietnamese ? t("usefulPhrases") : t("relatedIdioms")}
               color="bg-amber-50"
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -541,7 +541,11 @@ LANGUAGE RULES:
 VOCABULARY RULES:
 - Key Vocabulary: 3 to 7 Vietnamese words or phrases, appropriate for the exact CEFR level.
   Each item must have the Vietnamese word with correct diacritics and tone marks, the tone name (e.g. "sắc", "huyền"), the Vietnamese meaning, and a short example sentence in Vietnamese.
-- Related Idioms: MUST include at least 3 Vietnamese idioms, common expressions, or fixed phrases (thành ngữ / tục ngữ / cụm từ thông dụng) related to the topic and matched to CEFR level. Provide Vietnamese meaning and a Vietnamese example. Never omit the idioms array.
+- Useful Expressions: MUST include at least 3 natural Vietnamese idioms, common expressions, or fixed phrases related to the lesson topic and matched to CEFR level. Prefer expressions that learners can actually use in conversation; do not choose obscure proverbs just to sound advanced. The JSON key must still be "idioms".
+  For each item:
+  - "idiom": the expression itself.
+  - "meaning": a short, learner-friendly Vietnamese explanation in plain language, not a stiff dictionary definition.
+  - "example": one simple, natural Vietnamese sentence that helps learners understand the expression. It may use the lesson topic, but do not force the topic into the sentence if it sounds unnatural. Avoid robotic examples about experts, artists, or abstract situations unless the teacher's topic explicitly needs them.
 - Tone Practice: Choose 2–3 monosyllabic Vietnamese words from the lesson vocabulary. For each, provide minimal pairs showing how changing the tone changes the meaning — list at least 3 tone variants (word + tone name + Vietnamese meaning).
 - Intro: A short 2–3 sentence paragraph in Vietnamese introducing the topic and hinting at what participants will discuss and practice. Match vocabulary to the CEFR level.
 - Ice Breakers, Discussion Questions, and Role Play scenario must be in Vietnamese only.
@@ -641,7 +645,7 @@ Required counts:
 - discussion_questions: at least 3 strings
 - role_play.scenario: non-empty string
 - English lessons only: every user-facing value must be English
-- Vietnamese lessons only: every user-facing value must be Vietnamese, with tone_practice having at least one item and at least 3 pairs per item`;
+- Vietnamese lessons only: every user-facing value must be Vietnamese, tone_practice must have at least one item and at least 3 pairs per item, and idiom examples must be natural learner-friendly sentences rather than forced dictionary-style explanations`;
 }
 
 async function incrementUsage(
