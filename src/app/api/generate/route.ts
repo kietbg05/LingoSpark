@@ -335,8 +335,11 @@ export async function POST(req: Request) {
       json = json.replace(/,\s*([}\]])/g, "$1");
       content = sanitizeContent(JSON.parse(json)) as LessonContent;
       validateGeneratedLesson(content, parsedLanguage);
-    } catch {
-      console.error("Failed to parse or validate Gemini response", { responseLength: raw.length });
+    } catch (err) {
+      console.error("Failed to parse or validate Gemini response", {
+        responseLength: raw.length,
+        reason: err instanceof Error ? err.message : "Unknown error",
+      });
       throw new GenerationError(
         "INVALID_AI_OUTPUT",
         "The AI returned an incomplete lesson. Please try again.",
@@ -503,8 +506,8 @@ Tone: ${tone} — adapt content style, vocabulary, and role-play scenario to thi
 ${sessionNotes}
 
 VOCABULARY RULES:
-- Key Vocabulary: NO MORE THAN 7 words, appropriate for the exact CEFR level.
-- Related Idioms: AT LEAST 3 to 5 idioms or phrasal verbs related to the topic, matched to CEFR level.
+- Key Vocabulary: 3 to 7 words, appropriate for the exact CEFR level.
+- Related Idioms: MUST include 3 to 5 idioms, phrasal verbs, or fixed expressions related to the topic. For CEFR A1, use very simple expressions. Never omit the idioms array.
 - Intro: A short 2–3 sentence paragraph that sets the stage for the session — briefly introduce the topic and hint at what participants will discuss and practice. Match vocabulary to the CEFR level.
 
 Output ONLY a raw minified JSON object with this exact structure — no markdown, no code blocks:
@@ -544,9 +547,9 @@ Tone: ${tone} — adapt content style and role-play scenario to this tone.
 ${sessionNotes}
 
 VOCABULARY RULES:
-- Key Vocabulary: NO MORE THAN 7 Vietnamese words or phrases, appropriate for the exact CEFR level.
+- Key Vocabulary: 3 to 7 Vietnamese words or phrases, appropriate for the exact CEFR level.
   Each item must have the Vietnamese word with correct diacritics and tone marks, the tone name (e.g. "sắc", "huyền"), the English meaning, and a short example sentence in Vietnamese.
-- Related Idioms: AT LEAST 3 Vietnamese idioms or common expressions (thành ngữ / tục ngữ) related to the topic, matched to CEFR level. Provide English meaning and a Vietnamese example.
+- Related Idioms: MUST include at least 3 Vietnamese idioms, common expressions, or fixed phrases (thành ngữ / tục ngữ / cụm từ thông dụng) related to the topic and matched to CEFR level. Provide English meaning and a Vietnamese example. Never omit the idioms array.
 - Tone Practice: Choose 2–3 monosyllabic words from the lesson vocabulary. For each, provide minimal pairs showing how changing the tone changes the meaning — list at least 3 tone variants (word + tone name + English meaning).
 - Intro: A short 2–3 sentence paragraph in Vietnamese (with English translation) introducing the topic and hinting at what participants will discuss and practice. Match vocabulary to the CEFR level.
 - Ice Breakers, Discussion Questions, and Role Play scenario should be in Vietnamese with English translations in parentheses.
