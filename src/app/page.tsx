@@ -6,7 +6,7 @@ import {
   Sparkles, Copy, Check, Link as LinkIcon, ArrowRight,
   Eye, FileText, Printer, Loader2, Zap, RotateCcw, ChevronDown,
   BookOpen, MessageCircle, Users, UserRound, Volume2, QrCode, Pencil,
-  LogOut, Crown, X,
+  LogOut, Crown, X, ShieldCheck,
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { QRCodeSVG } from "qrcode.react";
@@ -89,6 +89,40 @@ export default function Home() {
   const [upgradingPlan, setUpgradingPlan]     = useState<"monthly" | "yearly" | null>(null);
   const formRef    = useRef<HTMLDivElement>(null);
   const exampleRef = useRef<HTMLDivElement>(null);
+
+  const TOPIC_SUGGESTIONS = language === "Vietnamese"
+    ? [
+        { label: t("form.examples.market"), value: "Đi chợ cuối tuần" },
+        { label: t("form.examples.coffee"), value: "Gọi cà phê ở quán" },
+        { label: t("form.examples.travel"), value: "Hỏi đường khi đi du lịch" },
+        { label: t("form.examples.daily"), value: "Thói quen hằng ngày" },
+      ]
+    : [
+        { label: t("form.examples.coffee"), value: "Ordering coffee at a cafe" },
+        { label: t("form.examples.interview"), value: "Job interview practice" },
+        { label: t("form.examples.travel"), value: "Travel problems" },
+        { label: t("form.examples.daily"), value: "Daily routines" },
+      ];
+
+  const OUTCOME_ITEMS = [
+    t("form.outcomes.warmup"),
+    t("form.outcomes.vocabulary"),
+    t("form.outcomes.discussion"),
+    t("form.outcomes.rolePlay"),
+  ];
+
+  const sourceHint =
+    sourceType === "topic" ? t("form.hints.topic")
+    : sourceType === "url" ? t("form.hints.url")
+    : t("form.hints.text");
+
+  const levelHint =
+    level.includes("A1") || level.includes("A2") ? t("form.levelHints.beginner")
+    : level.includes("C1") ? t("form.levelHints.advanced")
+    : t("form.levelHints.intermediate");
+
+  const sessionHint =
+    sessionType === "1-on-1 Tutoring" ? t("form.sessionHints.oneOnOne") : t("form.sessionHints.group");
 
   const scrollToForm    = () => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   const scrollToExample = () => exampleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -315,6 +349,7 @@ export default function Home() {
               </div>
               <p className="text-base font-bold text-white">{t("results.readyToShare")}</p>
               <p className="text-xs text-zinc-500 mt-1 leading-relaxed">{t("results.shareSubtext")}</p>
+              <p className="text-[11px] text-zinc-600 mt-2 leading-relaxed">{t("results.editHint")}</p>
             </div>
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-center">
               <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-0.5">{t("results.topicLabel")}</p>
@@ -343,6 +378,9 @@ export default function Home() {
               </button>
               <button onClick={() => window.print()} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
                 <Printer className="w-3.5 h-3.5" /> {t("results.printPdf")}
+              </button>
+              <button onClick={reset} className="w-full flex items-center justify-center gap-2 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-colors">
+                <Sparkles className="w-3.5 h-3.5" /> {t("results.createAnother")}
               </button>
             </div>
           </aside>
@@ -478,23 +516,46 @@ export default function Home() {
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("form.sectionLabel")}</p>
             <h2 className="text-3xl font-bold text-slate-900">{t("form.heading")}</h2>
             <p className="text-slate-500 text-sm mt-2">{t("form.subtext")}</p>
-            {usageRemaining !== null && usageRemaining >= 0 && (
-              <p className={`text-xs mt-2 font-medium ${usageRemaining <= 1 ? "text-orange-500" : "text-slate-400"}`}>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {!user && usageRemaining === null && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
+                  <Sparkles className="w-3 h-3" /> {t("form.guestStartBadge")}
+                </span>
+              )}
+              {usageRemaining !== null && usageRemaining >= 0 && (
+                <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
+                  usageRemaining <= 1
+                    ? "border-orange-200 bg-orange-50 text-orange-700"
+                    : "border-slate-200 bg-slate-50 text-slate-500"
+                }`}>
+                  <Sparkles className="w-3 h-3" />
                 {user
                   ? t("form.usageRemaining", { count: usageRemaining })
                   : t("form.usageRemainingGuest", { count: usageRemaining })}
-              </p>
-            )}
-            {usageRemaining === -1 && (
-              <p className="text-xs mt-2 font-medium text-orange-500 flex items-center justify-center gap-1">
-                <Crown className="w-3 h-3" /> {t("form.usagePro")}
-              </p>
-            )}
+                </span>
+              )}
+              {usageRemaining === -1 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
+                  <Crown className="w-3 h-3" /> {t("form.usagePro")}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
             <div className="h-0.5 bg-orange-500" />
             <div className="p-8">
+              <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-sm font-bold text-slate-800">{t("form.previewHeading")}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {OUTCOME_ITEMS.map(item => (
+                    <div key={item} className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                      <Check className="w-3.5 h-3.5 shrink-0 text-green-500" />
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
               {errorMsg && (
                 <div className="mb-6 flex items-start justify-between gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl text-sm text-red-600">
                   <div className="flex items-start gap-3">
@@ -521,6 +582,7 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
+                <p className="text-xs text-slate-500 -mt-4 leading-relaxed">{sourceHint}</p>
 
                 <div className="space-y-1.5">
                   <label htmlFor="topic" className="block text-sm font-semibold text-slate-700">
@@ -538,6 +600,28 @@ export default function Home() {
                       placeholder={sourceType === "topic" ? t("form.placeholders.topic") : t("form.placeholders.url")}
                       className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed" />
                   )}
+                  {sourceType === "topic" && (
+                    <div className="pt-2">
+                      <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2">{t("form.tryExamples")}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {TOPIC_SUGGESTIONS.map(({ label, value }) => (
+                          <button
+                            key={value}
+                            type="button"
+                            disabled={isGenerating}
+                            onClick={() => setTopic(value)}
+                            className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-start gap-2 pt-1 text-xs text-slate-400 leading-relaxed">
+                    <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-500" />
+                    <span>{t("form.privacyNote")}</span>
+                  </div>
                 </div>
 
                 {/* ── Language toggle ─────────────────────────── */}
@@ -590,6 +674,10 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
+                <div className="rounded-2xl bg-orange-50 border border-orange-100 px-4 py-3 text-xs text-orange-800 leading-relaxed">
+                  <p className="font-bold text-orange-900">{t("form.teacherTip")}</p>
+                  <p className="mt-1">{levelHint} {sessionHint}</p>
+                </div>
 
                 <button type="submit" disabled={isGenerating || !topic}
                   className={`w-full py-4 px-6 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-sm font-bold rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2.5 group cursor-pointer ${!isGenerating && topic ? "cta-glow" : ""}`}>
@@ -616,6 +704,9 @@ export default function Home() {
                     </>
                   )}
                 </button>
+                {isGenerating && (
+                  <p className="text-center text-xs text-slate-400 -mt-3">{t("form.loadingNote")}</p>
+                )}
               </form>
             </div>
           </div>

@@ -21,10 +21,43 @@
       "usageRemaining": "{count} lesson{count, plural, one {} other {s}} remaining this month",
       "usageRemainingGuest": "{count} free lesson{count, plural, one {} other {s}} remaining — sign up for 4/month",
       "usagePro": "Pro · Unlimited lessons",
+      "guestStartBadge": "Guest: 2 free lessons to try",
+      "previewHeading": "Your lesson will include",
+      "tryExamples": "Try a topic",
+      "privacyNote": "We store only a short topic preview for history and usage logs.",
+      "teacherTip": "Teacher tip",
+      "loadingNote": "This usually takes a few seconds. Keep this tab open.",
       "tabs": {
         "topic": "Topic",
         "url": "News Link",
         "text": "Paste Text"
+      },
+      "hints": {
+        "topic": "Fastest option: type a classroom topic and let LingoSpark build the full lesson.",
+        "url": "Best for current events: paste a public article URL and we will extract the teaching topic.",
+        "text": "Best for your own material: paste an article, transcript, or reading passage."
+      },
+      "examples": {
+        "coffee": "Ordering coffee",
+        "interview": "Job interview",
+        "travel": "Travel problems",
+        "daily": "Daily routines",
+        "market": "Weekend market"
+      },
+      "outcomes": {
+        "warmup": "Warm-up questions",
+        "vocabulary": "3-7 vocab items",
+        "discussion": "Discussion prompts",
+        "rolePlay": "Role play"
+      },
+      "levelHints": {
+        "beginner": "Beginner levels use simpler language and safer sentence frames.",
+        "intermediate": "Intermediate levels add richer prompts without making the lesson too dense.",
+        "advanced": "Advanced levels use more abstract questions and academic/business phrasing."
+      },
+      "sessionHints": {
+        "group": "Group Discussion works best when you want students talking to each other.",
+        "oneOnOne": "1-on-1 Tutoring gives the teacher more guided prompts and direct practice."
       },
       "labels": {
         "topic": "What topic would you like to discuss?",
@@ -58,7 +91,9 @@
       "copyAsText": "Copy as text",
       "copied": "Copied!",
       "printPdf": "Print / PDF",
-      "studentView": "Student View"
+      "studentView": "Student View",
+      "editHint": "You can edit the lesson text before copying or printing.",
+      "createAnother": "Create another"
     },
     "howItWorks": {
       "sectionLabel": "How it works",

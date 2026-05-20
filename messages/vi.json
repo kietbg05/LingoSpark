@@ -21,10 +21,43 @@
       "usageRemaining": "Còn {count} bài giảng trong tháng này",
       "usageRemainingGuest": "Còn {count} bài giảng miễn phí — đăng ký để có 4/tháng",
       "usagePro": "Pro · Bài giảng không giới hạn",
+      "guestStartBadge": "Khách: 2 bài giảng miễn phí để dùng thử",
+      "previewHeading": "Bài giảng sẽ bao gồm",
+      "tryExamples": "Thử một chủ đề",
+      "privacyNote": "Chúng tôi chỉ lưu bản xem trước ngắn của chủ đề cho lịch sử và log sử dụng.",
+      "teacherTip": "Gợi ý cho giáo viên",
+      "loadingNote": "Thường chỉ mất vài giây. Hãy giữ tab này mở.",
       "tabs": {
         "topic": "Chủ đề",
         "url": "Link tin tức",
         "text": "Dán văn bản"
+      },
+      "hints": {
+        "topic": "Nhanh nhất: nhập một chủ đề lớp học và để LingoSpark tạo bài hoàn chỉnh.",
+        "url": "Phù hợp với tin tức hiện tại: dán URL bài viết công khai để lấy chủ đề dạy học.",
+        "text": "Phù hợp với tài liệu riêng: dán bài báo, transcript hoặc đoạn đọc."
+      },
+      "examples": {
+        "coffee": "Gọi cà phê",
+        "interview": "Phỏng vấn việc làm",
+        "travel": "Vấn đề du lịch",
+        "daily": "Thói quen hằng ngày",
+        "market": "Đi chợ cuối tuần"
+      },
+      "outcomes": {
+        "warmup": "Câu hỏi khởi động",
+        "vocabulary": "3-7 từ vựng",
+        "discussion": "Câu hỏi thảo luận",
+        "rolePlay": "Đóng vai"
+      },
+      "levelHints": {
+        "beginner": "Cấp độ cơ bản dùng ngôn ngữ đơn giản và mẫu câu dễ theo.",
+        "intermediate": "Cấp độ trung cấp thêm câu hỏi phong phú nhưng vẫn không quá nặng.",
+        "advanced": "Cấp độ nâng cao dùng câu hỏi trừu tượng hơn và văn phong học thuật/công việc."
+      },
+      "sessionHints": {
+        "group": "Thảo luận nhóm phù hợp khi bạn muốn học viên nói chuyện với nhau nhiều hơn.",
+        "oneOnOne": "Dạy kèm 1-1 có nhiều gợi ý dẫn dắt và luyện tập trực tiếp hơn."
       },
       "labels": {
         "topic": "Bạn muốn thảo luận về chủ đề gì?",
@@ -58,7 +91,9 @@
       "copyAsText": "Sao chép dạng văn bản",
       "copied": "Đã sao chép!",
       "printPdf": "In / PDF",
-      "studentView": "Xem như học sinh"
+      "studentView": "Xem như học sinh",
+      "editHint": "Bạn có thể chỉnh sửa nội dung trước khi sao chép hoặc in.",
+      "createAnother": "Tạo bài khác"
     },
     "howItWorks": {
       "sectionLabel": "Cách hoạt động",
