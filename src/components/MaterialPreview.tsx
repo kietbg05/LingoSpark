@@ -120,7 +120,7 @@ IdiomCard.displayName = "IdiomCard";
 export function MaterialPreview({ topic, level, duration, tone, language, content }: MaterialPreviewProps) {
   const t = useTranslations("preview");
   const displayTopic = content?.topic ?? topic;
-  const isVietnamese = language === "Vietnamese";
+  const isVietnamese = language === "Vietnamese" || (!language && content?.tone_practice?.length > 0);
   const [playingId, setPlayingId]   = useState<string | null>(null);
   const playingIdRef                = useRef<string | null>(null);
   const cachedVoiceRef              = useRef<{ key: "en" | "vi"; voice: SpeechSynthesisVoice | null } | null>(null);

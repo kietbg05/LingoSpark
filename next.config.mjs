@@ -90,6 +90,6 @@ export default withSentryConfig(withNextIntl(nextConfig), {
 
   // Don't block build if Sentry upload fails
   errorHandler(err, invokeErr, compilation) {
-    compilation.warnings.push("Sentry CLI: " + err.message);
+    compilation?.warnings?.push?.("Sentry CLI: " + err.message);
   },
 });
