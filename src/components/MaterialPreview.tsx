@@ -123,7 +123,7 @@ export function MaterialPreview({ topic, level, duration, tone, language, conten
   const isVietnamese = language === "Vietnamese";
   const [playingId, setPlayingId]   = useState<string | null>(null);
   const playingIdRef                = useRef<string | null>(null);
-  const cachedVoiceRef              = useRef<SpeechSynthesisVoice | null | undefined>(undefined);
+  const cachedVoiceRef              = useRef<{ key: "en" | "vi"; voice: SpeechSynthesisVoice | null } | null>(null);
 
   const speakText = useCallback((text: string, id: string) => {
     if (playingIdRef.current === id) {
@@ -135,17 +135,18 @@ export function MaterialPreview({ topic, level, duration, tone, language, conten
     if (!("speechSynthesis" in window)) { alert("Browser doesn't support TTS"); return; }
 
     const resolveVoice = () => {
-      if (cachedVoiceRef.current !== undefined) return cachedVoiceRef.current;
+      const voiceKey = isVietnamese ? "vi" : "en";
+      if (cachedVoiceRef.current?.key === voiceKey) return cachedVoiceRef.current.voice;
       const vs = window.speechSynthesis.getVoices();
       if (isVietnamese) {
-        const vi = vs.filter(v => v.lang.startsWith("vi"));
-        cachedVoiceRef.current = vi[0] ?? vs[0] ?? null;
-        return cachedVoiceRef.current;
+        const voice = vs.find(v => /^vi([-_]|$)/i.test(v.lang) || /vietnamese|tiếng việt/i.test(v.name)) ?? null;
+        cachedVoiceRef.current = { key: "vi", voice };
+        return voice;
       }
       const eng = vs.filter(v => v.lang.includes("en"));
       const names = ["Samantha","Victoria","Karen","Moira","Zira","Google US English","Fiona","Tessa"];
       const voice = eng.find(v => names.some(n => v.name.includes(n))) ?? eng.find(v => v.lang === "en-US") ?? eng[0] ?? vs[0] ?? null;
-      cachedVoiceRef.current = voice;
+      cachedVoiceRef.current = { key: "en", voice };
       return voice;
     };
 
