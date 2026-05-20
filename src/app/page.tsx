@@ -404,23 +404,22 @@ export default function Home() {
 
   /* ── Landing + Form ─────────────────────────────────────────── */
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen overflow-x-hidden bg-[#f5f5f7]">
 
       {/* ══════════════ HERO (dark) ════════════════════════════════ */}
-      <div className="relative bg-zinc-950 overflow-hidden">
+      <div className="relative w-screen max-w-[100vw] bg-zinc-950 overflow-hidden">
         <div className="bg-dot-grid absolute inset-0" />
-        <div className="animate-float pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-orange-500/[0.15] blur-[120px]" />
-        <div className="animate-float-delayed pointer-events-none absolute top-10 right-[5%] w-[350px] h-[350px] rounded-full bg-amber-400/[0.08] blur-[90px]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(249,115,22,0.18),transparent_38%),linear-gradient(180deg,rgba(9,9,11,0)_0%,#09090b_80%)]" />
 
         {/* Nav */}
-        <nav className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <nav className="fixed top-3 left-1/2 z-50 h-14 w-[calc(100%-1rem)] max-w-5xl -translate-x-1/2 rounded-full border border-white/10 bg-zinc-950/75 px-3 shadow-2xl shadow-black/30 backdrop-blur-xl sm:px-4 flex items-center justify-between gap-2">
           <Logo theme="dark" />
           {user ? (
             <div className="flex items-center gap-2 sm:gap-3 min-w-0">
               <LanguageSwitcher className="text-zinc-400 hover:text-white hover:bg-zinc-800" />
               <a
                 href="/dashboard"
-                className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 hover:border-zinc-500 text-white text-xs sm:text-sm font-semibold rounded-xl transition-all whitespace-nowrap"
+                className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white/10 hover:bg-white/15 border border-white/10 hover:border-white/20 text-white text-xs sm:text-sm font-semibold rounded-full transition-all whitespace-nowrap"
               >
                 <BookOpen className="w-3.5 h-3.5 shrink-0" />
                 <span>{t("nav.myLessons")}</span>
@@ -437,13 +436,13 @@ export default function Home() {
               <LanguageSwitcher className="text-zinc-400 hover:text-white hover:bg-zinc-800" />
               <button
                 onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
-                className="px-2.5 sm:px-4 py-2 text-zinc-300 hover:text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
+                className="hidden sm:block px-2.5 sm:px-4 py-2 text-zinc-300 hover:text-white text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
               >
                 {t("nav.signIn")}
               </button>
               <button
                 onClick={scrollToForm}
-                className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold rounded-xl transition-colors shadow-lg shadow-orange-500/30 whitespace-nowrap"
+                className="hidden sm:flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-orange-500 hover:bg-orange-400 text-white text-xs sm:text-sm font-semibold rounded-full transition-all shadow-lg shadow-orange-500/25 hover:-translate-y-0.5 whitespace-nowrap"
               >
                 {t("nav.tryFree")} <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
               </button>
@@ -452,45 +451,51 @@ export default function Home() {
         </nav>
 
         {/* Hero content */}
-        <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-6 pt-20 pb-16 text-center">
+        <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-6 pt-32 pb-20 text-center">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 bg-zinc-800 text-zinc-400 rounded-full px-4 py-1.5 mb-8 text-xs font-medium">
+          <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 mb-8 text-xs font-semibold text-zinc-300 shadow-2xl shadow-black/20 backdrop-blur">
             <span>✦</span>
-            <span>{t("hero.badge")}</span>
+            <span className="truncate">{t("hero.badge")}</span>
           </div>
 
           {/* H1 */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight tracking-tight mb-4">
-            {t("hero.h1")}
-            <br />
-            <span className="text-orange-400">
-              {t("hero.h1Orange")}
+          <h1 className="mx-auto max-w-4xl text-3xl min-[390px]:text-4xl sm:text-6xl md:text-7xl font-bold text-white leading-[1.06] sm:leading-[0.95] tracking-tight mb-5">
+            <span className="hidden sm:inline">
+              {t("hero.h1")}
+              <br />
+              <span className="text-orange-400">{t("hero.h1Orange")}</span>
+            </span>
+            <span className="sm:hidden">
+              <span className="block">{t("hero.mobileLine1")}</span>
+              <span className="block">{t("hero.mobileLine2")}</span>
+              <span className="block text-orange-400">{t("hero.mobileLine3")}</span>
+              <span className="block text-orange-400">{t("hero.mobileLine4")}</span>
             </span>
           </h1>
 
           {/* Subtext */}
-          <p className="text-zinc-400 text-lg max-w-xl mx-auto mt-4">
+          <p className="text-zinc-300 text-lg sm:text-xl leading-8 max-w-2xl mx-auto mt-5">
             {t("hero.subtext")}
           </p>
 
           {/* CTA buttons */}
-          <div className="mt-8 flex justify-center gap-3 flex-wrap">
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               onClick={scrollToForm}
-              className="px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold rounded-xl transition-colors"
+              className="w-full max-w-xs sm:w-auto px-6 py-3 bg-orange-500 hover:bg-orange-400 text-white text-sm font-semibold rounded-full transition-all shadow-xl shadow-orange-500/25 hover:-translate-y-0.5"
             >
               {t("hero.ctaGenerate")}
             </button>
             <button
               onClick={scrollToExample}
-              className="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 text-sm font-semibold rounded-xl transition-colors"
+              className="w-full max-w-xs sm:w-auto px-6 py-3 bg-white/10 hover:bg-white/15 border border-white/10 text-zinc-200 text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5"
             >
               {t("hero.ctaExample")}
             </button>
           </div>
 
           {/* Social proof */}
-          <div className="mt-10 flex items-center justify-center gap-3">
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
             <div className="flex -space-x-2">
               {[
                 { initials: "SK", bg: "bg-blue-500" },
@@ -504,18 +509,18 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <span className="text-zinc-400 text-sm">{t("hero.socialProof")}</span>
+            <span className="max-w-full text-center text-zinc-300 text-sm leading-relaxed">{t("hero.socialProof")}</span>
           </div>
         </div>
       </div>
 
       {/* ══════════════ FORM ══════════════════════════════════════ */}
-      <div ref={formRef} className="bg-white py-20 px-4">
+      <div ref={formRef} className="bg-[#f5f5f7] py-24 px-4">
         <div className="max-w-2xl mx-auto">
           <div className="text-center mb-10">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("form.sectionLabel")}</p>
-            <h2 className="text-3xl font-bold text-slate-900">{t("form.heading")}</h2>
-            <p className="text-slate-500 text-sm mt-2">{t("form.subtext")}</p>
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight">{t("form.heading")}</h2>
+            <p className="text-slate-600 text-sm mt-3">{t("form.subtext")}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
               {!user && usageRemaining === null && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-bold text-orange-700">
@@ -542,14 +547,14 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="max-w-2xl mx-auto bg-white rounded-[28px] border border-white shadow-2xl shadow-slate-900/10 overflow-hidden ring-1 ring-slate-900/5">
             <div className="h-0.5 bg-orange-500" />
-            <div className="p-8">
-              <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-sm font-bold text-slate-800">{t("form.previewHeading")}</p>
+            <div className="p-6 sm:p-8">
+              <div className="mb-6 rounded-[22px] border border-slate-200 bg-[#f8fafc] p-4 shadow-inner shadow-white">
+                <p className="text-sm font-bold text-slate-900">{t("form.previewHeading")}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   {OUTCOME_ITEMS.map(item => (
-                    <div key={item} className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                    <div key={item} className="flex items-center gap-2 text-xs font-semibold text-slate-700">
                       <Check className="w-3.5 h-3.5 shrink-0 text-green-500" />
                       <span>{item}</span>
                     </div>
@@ -574,15 +579,15 @@ export default function Home() {
                 </div>
               )}
               <form onSubmit={e => handleGenerate(e, "main")} className="space-y-6">
-                <div className="flex bg-slate-100 rounded-2xl p-1 gap-1">
+                <div className="flex bg-slate-100 rounded-full p-1 gap-1">
                   {SOURCE_TABS.map(({ id, label }) => (
                     <button key={id} type="button" onClick={() => setSourceType(id)}
-                      className={`flex-1 py-2 text-sm font-medium rounded-xl transition-all duration-150 ${sourceType === id ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}>
+                      className={`flex-1 py-2 text-sm font-semibold rounded-full transition-all duration-150 ${sourceType === id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-800"}`}>
                       {label}
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-slate-500 -mt-4 leading-relaxed">{sourceHint}</p>
+                <p className="text-xs text-slate-600 -mt-4 leading-relaxed">{sourceHint}</p>
 
                 <div className="space-y-1.5">
                   <label htmlFor="topic" className="block text-sm font-semibold text-slate-700">
@@ -593,12 +598,12 @@ export default function Home() {
                   {sourceType === "text" ? (
                     <textarea id="topic" required rows={4} value={topic} onChange={e => setTopic(e.target.value)}
                       placeholder={t("form.placeholders.text")}
-                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all resize-none" />
+                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 text-sm shadow-sm focus:border-orange-400 focus:ring-4 focus:ring-orange-400/15 focus:outline-none transition-all resize-none" />
                   ) : (
                     <input id="topic" required type={sourceType === "url" ? "url" : "text"} value={topic}
                       onChange={e => setTopic(e.target.value)} disabled={isGenerating}
                       placeholder={sourceType === "topic" ? t("form.placeholders.topic") : t("form.placeholders.url")}
-                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-slate-50 text-slate-800 placeholder:text-slate-400 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed" />
+                      className="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-slate-900 placeholder:text-slate-400 text-sm shadow-sm focus:border-orange-400 focus:ring-4 focus:ring-orange-400/15 focus:outline-none transition-all disabled:opacity-50 disabled:cursor-not-allowed" />
                   )}
                   {sourceType === "topic" && (
                     <div className="pt-2">
@@ -610,7 +615,7 @@ export default function Home() {
                             type="button"
                             disabled={isGenerating}
                             onClick={() => setTopic(value)}
-                            className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition-all hover:-translate-y-0.5 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700 hover:shadow-md hover:shadow-orange-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {label}
                           </button>
@@ -618,7 +623,7 @@ export default function Home() {
                       </div>
                     </div>
                   )}
-                  <div className="flex items-start gap-2 pt-1 text-xs text-slate-400 leading-relaxed">
+                  <div className="flex items-start gap-2 pt-1 text-xs text-slate-500 leading-relaxed">
                     <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-500" />
                     <span>{t("form.privacyNote")}</span>
                   </div>
@@ -640,7 +645,7 @@ export default function Home() {
                           ? lang === "Vietnamese"
                             ? "border-violet-400 bg-violet-50 text-violet-700 shadow-sm"
                             : "border-orange-400 bg-orange-50 text-orange-700 shadow-sm"
-                          : "border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-600"
+                          : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
                       }`}
                     >
                       <span className="text-base">{flag}</span>
@@ -651,7 +656,7 @@ export default function Home() {
 
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-px bg-slate-100" />
-                  <span className="text-xs text-slate-400 font-medium">{t("form.sessionSettings")}</span>
+                  <span className="text-xs text-slate-500 font-medium">{t("form.sessionSettings")}</span>
                   <div className="flex-1 h-px bg-slate-100" />
                 </div>
 
@@ -666,7 +671,7 @@ export default function Home() {
                       <label htmlFor={id} className="block text-[11px] font-bold uppercase tracking-widest text-slate-400">{label}</label>
                       <div className="relative">
                         <select id={id} value={value} onChange={e => (set as (v: string) => void)(e.target.value)} disabled={isGenerating}
-                          className="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-sm focus:bg-white focus:border-orange-400 focus:ring-4 focus:ring-orange-400/10 focus:outline-none transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                          className="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm shadow-sm focus:border-orange-400 focus:ring-4 focus:ring-orange-400/15 focus:outline-none transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                           {opts.map(o => <option key={o} value={o}>{o}</option>)}
                         </select>
                         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
@@ -680,7 +685,7 @@ export default function Home() {
                 </div>
 
                 <button type="submit" disabled={isGenerating || !topic}
-                  className={`w-full py-4 px-6 bg-orange-500 hover:bg-orange-600 active:scale-[0.99] text-white text-sm font-bold rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2.5 group cursor-pointer ${!isGenerating && topic ? "cta-glow" : ""}`}>
+                  className={`w-full py-4 px-6 bg-orange-500 hover:bg-orange-400 active:scale-[0.99] text-white text-sm font-bold rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-2.5 group cursor-pointer shadow-xl shadow-orange-500/20 hover:-translate-y-0.5 ${!isGenerating && topic ? "cta-glow" : ""}`}>
                   {isGenerating && generatingFrom === "main" ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin shrink-0" />
@@ -735,11 +740,11 @@ export default function Home() {
       </div>
 
       {/* ══════════════ HOW IT WORKS ══════════════════════════════ */}
-      <div id="how-it-works" className="bg-slate-50 py-20 px-4 border-y border-slate-100">
+      <div id="how-it-works" className="bg-[#f5f5f7] py-24 px-4 border-y border-slate-200/70">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("howItWorks.sectionLabel")}</p>
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight">
               {t("howItWorks.heading")}
             </h2>
           </div>
@@ -762,13 +767,13 @@ export default function Home() {
                 icon: <Users className="w-5 h-5 text-orange-500" />,
               },
             ].map(({ n, title, desc, icon }) => (
-              <div key={n} className="relative">
+              <div key={n} className="relative rounded-[26px] bg-white p-6 shadow-xl shadow-slate-900/5 ring-1 ring-slate-900/5 transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-slate-900/10">
                 <div className="flex items-center gap-3 mb-4">
                   <span className="text-5xl font-bold text-slate-100 leading-none select-none">{n}</span>
                   <div className="w-9 h-9 rounded-xl bg-orange-50 flex items-center justify-center">{icon}</div>
                 </div>
-                <h3 className="font-bold text-slate-800 text-lg mb-2">{title}</h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{desc}</p>
+                <h3 className="font-bold text-slate-900 text-lg mb-2">{title}</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
@@ -776,20 +781,20 @@ export default function Home() {
       </div>
 
       {/* ══════════════ FEATURES ══════════════════════════════════ */}
-      <div className="bg-white py-20 px-4">
+      <div className="bg-white py-24 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("features.sectionLabel")}</p>
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight">
               {t("features.heading")}
             </h2>
           </div>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-5">
             {FEATURES_META.map(({ icon, color, key }) => (
-              <div key={key} className="bg-white rounded-2xl border border-slate-100 p-6 hover:shadow-md hover:border-orange-100 transition-all duration-200">
+              <div key={key} className="bg-white rounded-[26px] border border-slate-100 p-6 shadow-lg shadow-slate-900/[0.04] hover:-translate-y-1 hover:shadow-2xl hover:shadow-slate-900/10 hover:border-orange-100 transition-all duration-200">
                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center mb-4 ${color}`}>{icon}</div>
-                <h3 className="font-bold text-slate-800 text-sm mb-1.5">{t(`features.${key}` as any)}</h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{t(`features.${key}Desc` as any)}</p>
+                <h3 className="font-bold text-slate-900 text-sm mb-1.5">{t(`features.${key}` as any)}</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">{t(`features.${key}Desc` as any)}</p>
               </div>
             ))}
           </div>
@@ -797,22 +802,22 @@ export default function Home() {
       </div>
 
       {/* ══════════════ EXAMPLE OUTPUT ════════════════════════════ */}
-      <div ref={exampleRef} className="bg-slate-50 py-20 px-4 border-y border-slate-100">
+      <div ref={exampleRef} className="bg-[#f5f5f7] py-24 px-4 border-y border-slate-200/70">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">Example output</p>
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight mb-4">
               See what gets generated
             </h2>
-            <p className="text-slate-500 text-sm max-w-md mx-auto">
+            <p className="text-slate-600 text-sm max-w-md mx-auto">
               Here's a real example for the topic <span className="font-semibold text-slate-700">"A Day at the Beach"</span> at A2 level.
             </p>
           </div>
 
           {/* example preview card */}
-          <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="rounded-[30px] border border-white overflow-hidden shadow-2xl shadow-slate-900/10 ring-1 ring-slate-900/5">
             {/* header */}
-            <div className="bg-zinc-900 px-6 py-5 flex items-center justify-between">
+            <div className="bg-zinc-950 px-6 py-5 flex items-center justify-between">
               <div>
                 <h3 className="text-white font-bold text-xl">{EXAMPLE.topic}</h3>
                 <div className="flex gap-2 mt-2">
@@ -836,13 +841,13 @@ export default function Home() {
                 </div>
                 <div className="grid sm:grid-cols-3 gap-3">
                   {EXAMPLE.vocab.map(v => (
-                    <div key={v.word} className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
+                    <div key={v.word} className="bg-white border border-slate-100 rounded-2xl p-4 shadow-lg shadow-slate-900/[0.04]">
                       <div className="flex items-center justify-between mb-1.5">
                         <span className="font-bold text-orange-500 text-sm">{v.word}</span>
                         <Volume2 className="w-3.5 h-3.5 text-slate-300" />
                       </div>
                       <p className="text-slate-600 text-xs leading-relaxed mb-2">{v.meaning}</p>
-                      <p className="text-slate-400 text-xs italic border-t border-slate-100 pt-2">"{v.example}"</p>
+                      <p className="text-slate-500 text-xs italic border-t border-slate-100 pt-2">"{v.example}"</p>
                     </div>
                   ))}
                 </div>
@@ -858,7 +863,7 @@ export default function Home() {
                 </div>
                 <div className="space-y-2.5">
                   {EXAMPLE.questions.map((q, i) => (
-                    <div key={i} className="flex gap-3 bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
+                    <div key={i} className="flex gap-3 bg-white border border-slate-100 rounded-2xl p-4 shadow-lg shadow-slate-900/[0.04]">
                       <span className="shrink-0 w-6 h-6 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 text-xs font-bold flex items-center justify-center">{i + 1}</span>
                       <p className="text-slate-700 text-sm leading-relaxed">{q}</p>
                     </div>
@@ -874,7 +879,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="font-bold text-slate-700 text-sm">Role Play scenario included</p>
-                    <p className="text-slate-400 text-xs mt-0.5">+ Ice breakers · Idioms · Shareable QR link</p>
+                    <p className="text-slate-500 text-xs mt-0.5">+ Ice breakers · Idioms · Shareable QR link</p>
                   </div>
                 </div>
                 <button onClick={scrollToForm} className="shrink-0 flex items-center gap-1.5 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-colors">
@@ -887,11 +892,11 @@ export default function Home() {
       </div>
 
       {/* ══════════════ TESTIMONIALS ══════════════════════════════ */}
-      <div className="bg-white py-20 px-4">
+      <div className="bg-white py-24 px-4">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("testimonials.sectionLabel")}</p>
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight">
               {t("testimonials.heading")}
             </h2>
           </div>
@@ -922,7 +927,7 @@ export default function Home() {
                 avatarBg: "bg-purple-500",
               },
             ].map(({ stars, quote, name, role, initials, avatarBg }) => (
-              <div key={name} className="bg-slate-50 border border-slate-100 rounded-2xl p-6 flex flex-col gap-4">
+              <div key={name} className="bg-white border border-slate-100 rounded-[26px] p-6 flex flex-col gap-4 shadow-xl shadow-slate-900/[0.05] transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-slate-900/10">
                 <p className="text-orange-400 text-sm tracking-wide">{stars}</p>
                 <p className="text-slate-700 text-sm leading-relaxed italic flex-1">"{quote}"</p>
                 <div className="flex items-center gap-3 pt-2 border-t border-slate-100">
@@ -931,7 +936,7 @@ export default function Home() {
                   </div>
                   <div>
                     <p className="font-semibold text-slate-800 text-sm">{name}</p>
-                    <p className="text-slate-400 text-xs">{role}</p>
+                    <p className="text-slate-500 text-xs">{role}</p>
                   </div>
                 </div>
               </div>
@@ -941,42 +946,42 @@ export default function Home() {
       </div>
 
       {/* ══════════════ PRICING ═══════════════════════════════════ */}
-      <div className="bg-slate-50 py-20 px-4 border-t border-slate-100">
+      <div className="bg-[#f5f5f7] py-24 px-4 border-t border-slate-200/70">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
             <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mb-3">{t("pricing.sectionLabel")}</p>
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-4xl font-bold text-slate-950 tracking-tight mb-4">
               {t("pricing.heading")}
             </h2>
-            <p className="text-slate-500 text-sm max-w-md mx-auto">
+            <p className="text-slate-600 text-sm max-w-md mx-auto">
               {t("pricing.subtext")}
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
             {/* Guest */}
-            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
+            <div className="bg-white border border-white rounded-[28px] p-7 flex flex-col gap-4 shadow-xl shadow-slate-900/[0.06] ring-1 ring-slate-900/5 transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-slate-900/10">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">{t("pricing.guestTier")}</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">{t("pricing.guestTier")}</p>
                 <p className="text-3xl font-bold text-slate-900">{t("pricing.guestPrice")}</p>
-                <p className="text-sm text-slate-500 mt-1">{t("pricing.guestSub")}</p>
+                <p className="text-sm text-slate-600 mt-1">{t("pricing.guestSub")}</p>
               </div>
               <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.feature2lessons")}</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.featureAllSections")}</li>
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.featureQr")}</li>
               </ul>
-              <button onClick={scrollToForm} className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors">
+              <button onClick={scrollToForm} className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold rounded-full transition-all hover:-translate-y-0.5 hover:shadow-lg">
                 {t("pricing.tryNow")}
               </button>
             </div>
 
             {/* Free account */}
-            <div className="bg-slate-50 border border-slate-200 rounded-3xl p-7 flex flex-col gap-4">
+            <div className="bg-white border border-white rounded-[28px] p-7 flex flex-col gap-4 shadow-xl shadow-slate-900/[0.06] ring-1 ring-slate-900/5 transition-all duration-200 hover:-translate-y-1 hover:shadow-2xl hover:shadow-slate-900/10">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">{t("pricing.freeTier")}</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">{t("pricing.freeTier")}</p>
                 <p className="text-3xl font-bold text-slate-900">{t("pricing.guestPrice")}</p>
-                <p className="text-sm text-slate-500 mt-1">{t("pricing.freeSub")}</p>
+                <p className="text-sm text-slate-600 mt-1">{t("pricing.freeSub")}</p>
               </div>
               <ul className="space-y-2.5 text-sm text-slate-600 flex-1">
                 <li className="flex items-center gap-2"><Check className="w-4 h-4 text-green-500 shrink-0" /> {t("pricing.feature4lessons")}</li>
@@ -985,34 +990,34 @@ export default function Home() {
               </ul>
               <button
                 onClick={() => { setAuthModalReason(undefined); setShowAuthModal(true); }}
-                className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-2xl transition-colors"
+                className="w-full py-3 border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold rounded-full transition-all hover:-translate-y-0.5 hover:shadow-lg"
               >
                 {t("pricing.signUpFree")}
               </button>
             </div>
 
             {/* Pro */}
-            <div className="bg-orange-500 rounded-3xl p-7 flex flex-col gap-4 relative overflow-hidden shadow-xl shadow-orange-500/20">
-              <div className="absolute top-4 right-4 bg-white/20 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">{t("pricing.bestValue")}</div>
+            <div className="bg-zinc-950 rounded-[28px] p-7 flex flex-col gap-4 relative overflow-hidden shadow-2xl shadow-zinc-900/20 ring-1 ring-zinc-800 transition-all duration-200 hover:-translate-y-1">
+              <div className="absolute top-4 right-4 bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-lg shadow-orange-500/25">{t("pricing.bestValue")}</div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-orange-200 mb-2">{t("pricing.proTier")}</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-orange-300 mb-2">{t("pricing.proTier")}</p>
                 <div className="flex items-end gap-1">
                   <p className="text-3xl font-bold text-white">$4.99</p>
                   <p className="text-orange-200 text-sm mb-1">/month</p>
                 </div>
-                <p className="text-orange-200 text-sm mt-1">{t("pricing.proSub")}</p>
+                <p className="text-zinc-300 text-sm mt-1">{t("pricing.proSub")}</p>
               </div>
-              <ul className="space-y-2.5 text-sm text-orange-50 flex-1">
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> {t("pricing.featureUnlimited")}</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> {t("pricing.featureHistory")}</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> {t("pricing.featureAllSections")}</li>
-                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-white shrink-0" /> {t("pricing.featureCancel")}</li>
+              <ul className="space-y-2.5 text-sm text-zinc-100 flex-1">
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-orange-300 shrink-0" /> {t("pricing.featureUnlimited")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-orange-300 shrink-0" /> {t("pricing.featureHistory")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-orange-300 shrink-0" /> {t("pricing.featureAllSections")}</li>
+                <li className="flex items-center gap-2"><Check className="w-4 h-4 text-orange-300 shrink-0" /> {t("pricing.featureCancel")}</li>
               </ul>
               <div className="flex flex-col gap-2">
                 <button
                   onClick={() => user ? handleUpgrade("yearly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
                   disabled={upgradingPlan !== null}
-                  className="w-full py-3 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-500 text-sm font-bold rounded-2xl transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-white hover:bg-orange-50 disabled:opacity-60 text-orange-600 text-sm font-bold rounded-full transition-all hover:-translate-y-0.5 flex items-center justify-center gap-2"
                 >
                   {upgradingPlan === "yearly" ? <span className="w-4 h-4 border-2 border-orange-300 border-t-orange-500 rounded-full animate-spin" /> : <Crown className="w-4 h-4" />}
                   {upgradingPlan === "yearly" ? t("pricing.redirecting") : t("pricing.getProYearly")}
@@ -1020,7 +1025,7 @@ export default function Home() {
                 <button
                   onClick={() => user ? handleUpgrade("monthly") : (setAuthModalReason(undefined), setShowAuthModal(true))}
                   disabled={upgradingPlan !== null}
-                  className="w-full py-3 bg-white/10 hover:bg-white/20 disabled:opacity-60 text-white text-sm font-semibold rounded-2xl transition-colors"
+                  className="w-full py-3 bg-white/10 hover:bg-white/15 disabled:opacity-60 text-white text-sm font-semibold rounded-full transition-all"
                 >
                   {upgradingPlan === "monthly" ? t("pricing.redirecting") : t("pricing.monthlyInstead")}
                 </button>
