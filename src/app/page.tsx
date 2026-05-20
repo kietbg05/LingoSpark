@@ -532,6 +532,31 @@ export default function Home() {
                   )}
                 </div>
 
+                {/* ── Language toggle ─────────────────────────── */}
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { lang: "English",    flag: "🇺🇸", label: "English ESL"    },
+                    { lang: "Vietnamese", flag: "🇻🇳", label: "Vietnamese VSL" },
+                  ].map(({ lang, flag, label }) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      disabled={isGenerating}
+                      onClick={() => setLanguage(lang)}
+                      className={`flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 text-sm font-bold transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${
+                        language === lang
+                          ? lang === "Vietnamese"
+                            ? "border-violet-400 bg-violet-50 text-violet-700 shadow-sm"
+                            : "border-orange-400 bg-orange-50 text-orange-700 shadow-sm"
+                          : "border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-600"
+                      }`}
+                    >
+                      <span className="text-base">{flag}</span>
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                </div>
+
                 <div className="flex items-center gap-3">
                   <div className="flex-1 h-px bg-slate-100" />
                   <span className="text-xs text-slate-400 font-medium">{t("form.sessionSettings")}</span>
@@ -540,7 +565,6 @@ export default function Home() {
 
                 <div className="grid grid-cols-2 gap-3">
                   {([
-                    { id: "language",    label: "Language", value: language,     set: setLanguage,    opts: ["English","Vietnamese"] },
                     { id: "sessionType", label: "Session",  value: sessionType, set: setSessionType, opts: ["Group Discussion","1-on-1 Tutoring"] },
                     { id: "level",       label: "Level",    value: level,        set: setLevel,       opts: ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] },
                     { id: "duration",    label: "Duration", value: duration,     set: setDuration,    opts: ["60 mins","90 mins"] },
