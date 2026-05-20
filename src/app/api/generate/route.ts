@@ -32,6 +32,8 @@ const VALID_SOURCE_TYPES  = ["topic","url","text"] as const;
 
 type Language = typeof VALID_LANGUAGES[number];
 type SourceType = typeof VALID_SOURCE_TYPES[number];
+type GeminiModel = ReturnType<typeof genAI.getGenerativeModel>;
+type GeminiResult = Awaited<ReturnType<GeminiModel["generateContent"]>>;
 type LessonContent = {
   topic: string;
   intro: string;
@@ -281,12 +283,11 @@ export async function POST(req: Request) {
       generationConfig: { maxOutputTokens: 8192 },
     });
 
-    const result = await withTimeout(
-      model.generateContent(prompt),
-      GEMINI_TIMEOUT_MS,
-      new GenerationError("GEMINI_TIMEOUT", "AI is taking too long. Please try again.", 504)
+    const { result, content, attempts } = await generateAndValidateLesson(
+      model,
+      prompt,
+      parsedLanguage
     );
-    const raw    = result.response.text();
 
     /* ── Log Gemini token usage (fire-and-forget) ────────────── */
     if (supabase) {
@@ -321,30 +322,9 @@ export async function POST(req: Request) {
             total_tokens:       totalTokens,
             estimated_cost_usd: estimatedCost,
             ...topicLogFields(topicRaw),
-            metadata:           { ip },
+            metadata:           { ip, attempts },
           }).then(({ error }) => { if (error) console.error("Usage log error:", error); });
         });
-    }
-
-    /* ── Parse response ──────────────────────────────────────── */
-    let content: LessonContent;
-    try {
-      let json = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
-      const s = json.indexOf("{"), e = json.lastIndexOf("}");
-      if (s !== -1 && e >= s) json = json.slice(s, e + 1);
-      json = json.replace(/,\s*([}\]])/g, "$1");
-      content = sanitizeContent(JSON.parse(json)) as LessonContent;
-      validateGeneratedLesson(content, parsedLanguage);
-    } catch (err) {
-      console.error("Failed to parse or validate Gemini response", {
-        responseLength: raw.length,
-        reason: err instanceof Error ? err.message : "Unknown error",
-      });
-      throw new GenerationError(
-        "INVALID_AI_OUTPUT",
-        "The AI returned an incomplete lesson. Please try again.",
-        500
-      );
     }
     const lessonTitle = makeLessonTitle((content as LessonContent).topic, topicOriginal);
 
@@ -565,6 +545,90 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
   "discussion_questions": ["string","string","string","string","string"],
   "role_play": { "scenario": "string", "roles": ["string","string"] }
 }`;
+}
+
+async function generateAndValidateLesson(
+  model: GeminiModel,
+  prompt: string,
+  language: Language,
+): Promise<{ result: GeminiResult; content: LessonContent; attempts: number }> {
+  const first = await callGemini(model, prompt);
+  const firstRaw = first.response.text();
+  const firstParsed = parseAndValidateGeminiResponse(firstRaw, language);
+
+  if (firstParsed.ok) {
+    return { result: first, content: firstParsed.content, attempts: 1 };
+  }
+
+  console.warn("Gemini response rejected; retrying once", {
+    reason: firstParsed.reason,
+    responseLength: firstRaw.length,
+  });
+
+  const repair = await callGemini(model, buildRepairPrompt(prompt, firstParsed.reason));
+  const repairRaw = repair.response.text();
+  const repairParsed = parseAndValidateGeminiResponse(repairRaw, language);
+
+  if (repairParsed.ok) {
+    return { result: repair, content: repairParsed.content, attempts: 2 };
+  }
+
+  console.error("Failed to parse or validate Gemini response after retry", {
+    firstReason: firstParsed.reason,
+    retryReason: repairParsed.reason,
+    responseLength: repairRaw.length,
+  });
+
+  throw new GenerationError(
+    "INVALID_AI_OUTPUT",
+    "The AI returned an incomplete lesson. Please try again.",
+    500
+  );
+}
+
+async function callGemini(model: GeminiModel, prompt: string): Promise<GeminiResult> {
+  return withTimeout(
+    model.generateContent(prompt),
+    GEMINI_TIMEOUT_MS,
+    new GenerationError("GEMINI_TIMEOUT", "AI is taking too long. Please try again.", 504)
+  );
+}
+
+function parseAndValidateGeminiResponse(
+  raw: string,
+  language: Language,
+): { ok: true; content: LessonContent } | { ok: false; reason: string } {
+  try {
+    let json = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
+    const s = json.indexOf("{"), e = json.lastIndexOf("}");
+    if (s !== -1 && e >= s) json = json.slice(s, e + 1);
+    json = json.replace(/,\s*([}\]])/g, "$1");
+    const content = sanitizeContent(JSON.parse(json)) as LessonContent;
+    validateGeneratedLesson(content, language);
+    return { ok: true, content };
+  } catch (err) {
+    return {
+      ok: false,
+      reason: err instanceof Error ? err.message : "Unknown parse or validation error",
+    };
+  }
+}
+
+function buildRepairPrompt(originalPrompt: string, reason: string): string {
+  return `${originalPrompt}
+
+REPAIR INSTRUCTION:
+Your previous response was rejected because: ${reason}.
+Return the full lesson again as one complete raw minified JSON object.
+Do not summarize, do not apologize, and do not omit any required key.
+Required counts:
+- intro: non-empty string
+- ice_breakers: at least 3 strings
+- vocabulary: 3 to 7 objects
+- idioms: at least 3 objects using the key "idiom"
+- discussion_questions: at least 3 strings
+- role_play.scenario: non-empty string
+- Vietnamese lessons only: tone_practice with at least one item and at least 3 pairs per item`;
 }
 
 async function incrementUsage(
