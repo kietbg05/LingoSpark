@@ -1,6 +1,6 @@
-# Text2Talk
+# LingoSpark
 
-Text2Talk is a frictionless web application built for English Clubs to automatically generate engaging discussion materials using AI.
+LingoSpark is a frictionless web application built for English clubs and ESL teachers to automatically generate engaging discussion materials using AI.
 
 ## Tech Stack
 - Next.js (App Router)
@@ -52,6 +52,6 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Features
 - **Organizer View**: A clean form to input Topic, Level, and Duration.
-- **AI Generation**: Leverages `gemini-1.5-pro` to structure discussion questions, vocabulary, and icebreakers strictly in JSON.
+- **AI Generation**: Leverages Google Gemini to structure discussion questions, vocabulary, idioms, and icebreakers strictly in JSON.
 - **Member View**: A mobile-optimized, frictionless reader view for members to follow along.
 - **QR Code Sharing**: Instantly share the unique room URL.

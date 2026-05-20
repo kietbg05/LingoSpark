@@ -39,6 +39,7 @@ export async function GET(req: Request) {
 
   const enriched = (logs ?? []).map(l => ({
     ...l,
+    topic: l.topic_preview ?? l.topic,
     email: l.user_id ? (emailMap[l.user_id] ?? "—") : "Guest",
   }));
 

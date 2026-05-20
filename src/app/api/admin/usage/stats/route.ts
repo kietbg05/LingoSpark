@@ -44,7 +44,7 @@ export async function GET(req: Request) {
 
   const { data: rawLogs } = await supabase
     .from("api_usage_logs")
-    .select("api_type, input_tokens, output_tokens, total_tokens, estimated_cost_usd, user_id, created_at, event_type, model_name, stripe_event, topic")
+    .select("api_type, input_tokens, output_tokens, total_tokens, estimated_cost_usd, user_id, created_at, event_type, model_name, stripe_event, topic, topic_preview")
     .gte("created_at", new Date(Date.now() - ms(interval)).toISOString())
     .order("created_at", { ascending: true });
 

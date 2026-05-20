@@ -1,8 +1,12 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { withSentryConfig } from "@sentry/nextjs";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -10,7 +14,9 @@ const nextConfig = {
   productionBrowserSourceMaps: false,
 
   // Turbopack (Next.js 16 default) handles minification natively — no webpack config needed
-  turbopack: {},
+  turbopack: {
+    root: __dirname,
+  },
 
   async headers() {
     // CSP: 'unsafe-eval' is required for Next.js dev (HMR) but should NOT be in production

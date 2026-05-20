@@ -43,6 +43,9 @@ const EXAMPLE = {
   duration: "60 mins",
 };
 
+const HISTORY_KEY = "lingospark_history";
+const OLD_HISTORY_KEY = "text2talk_history";
+
 export default function Home() {
   const t = useTranslations("home");
 
@@ -91,7 +94,12 @@ export default function Home() {
   const scrollToExample = () => exampleRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   useEffect(() => {
-    const saved = localStorage.getItem("text2talk_history");
+    const saved = localStorage.getItem(HISTORY_KEY) ?? localStorage.getItem(OLD_HISTORY_KEY);
+    const oldSaved = localStorage.getItem(OLD_HISTORY_KEY);
+    if (oldSaved && !localStorage.getItem(HISTORY_KEY)) {
+      localStorage.setItem(HISTORY_KEY, oldSaved);
+      localStorage.removeItem(OLD_HISTORY_KEY);
+    }
     if (saved) try { setHistory(JSON.parse(saved)); } catch {}
     const params = new URLSearchParams(window.location.search);
     if (params.get("error") === "auth_callback_failed") {
@@ -165,7 +173,7 @@ export default function Home() {
 
   const saveToHistory = (m: any) => setHistory(prev => {
     const next = [m, ...prev.filter(i => i.id !== m.id)].slice(0, 10);
-    localStorage.setItem("text2talk_history", JSON.stringify(next));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
     return next;
   });
 

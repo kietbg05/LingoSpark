@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import * as Sentry from "@sentry/nextjs";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
@@ -56,10 +57,29 @@ export async function POST() {
     return NextResponse.json({ error: insertErr.message }, { status: 500 });
   }
 
-  const result = await sendWelcomeEmail(user.email, name);
+  let result: Awaited<ReturnType<typeof sendWelcomeEmail>>;
+  try {
+    result = await sendWelcomeEmail(user.email, name);
+  } catch (err) {
+    Sentry.captureException(err, {
+      tags: { event_type: "welcome_email_sent" },
+      extra: { user_id: user.id },
+    });
+    await admin
+      .from("api_usage_logs")
+      .delete()
+      .eq("user_id", user.id)
+      .eq("event_type", "welcome_email_sent");
+    return NextResponse.json({ success: false, error: "Welcome email failed" }, { status: 500 });
+  }
 
   if (!result.success) {
     // Email sending failed — clean up the marker so a retry can succeed
+    Sentry.captureMessage("Welcome email failed", {
+      level: "error",
+      tags: { event_type: "welcome_email_sent" },
+      extra: { user_id: user.id, error: result.error },
+    });
     await admin
       .from("api_usage_logs")
       .delete()

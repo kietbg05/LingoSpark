@@ -9,6 +9,7 @@ const BLOCKED_HOST_PATTERNS = [
   /^169\.254\./,                         // link-local (AWS/GCP/Azure IMDS)
   /^0\./,                                // null route
   /^::1$/,                               // IPv6 loopback
+  /^::ffff:/i,                           // IPv4-mapped IPv6; avoid normalization bypasses
   /^fc00:/i,                             // IPv6 unique local
   /^fe80:/i,                             // IPv6 link-local
   /^localhost$/i,
@@ -36,7 +37,10 @@ export function isSafeUrl(raw: string): { safe: boolean; reason?: string } {
     return { safe: false, reason: `Scheme ${url.protocol} not allowed` };
   }
 
-  const host = url.hostname.replace(/^\[|\]$/g, ""); // strip IPv6 brackets
+  const host = url.hostname
+    .replace(/^\[|\]$/g, "")             // strip IPv6 brackets
+    .replace(/\.$/, "")                  // normalize localhost. / internal.
+    .toLowerCase();
 
   // Reject IP-as-decimal tricks (e.g., http://2130706433 = 127.0.0.1)
   if (/^\d+$/.test(host)) {

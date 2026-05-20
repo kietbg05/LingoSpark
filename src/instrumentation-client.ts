@@ -10,8 +10,8 @@ Sentry.init({
   // Add optional integrations for additional features
   integrations: [Sentry.replayIntegration()],
 
-  // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-  tracesSampleRate: 1,
+  // Keep local traces rich, but avoid burning production quota.
+  tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
   // Enable logs to be sent to Sentry
   enableLogs: true,
 
@@ -23,9 +23,15 @@ Sentry.init({
   // Define how likely Replay events are sampled when an error occurs.
   replaysOnErrorSampleRate: 1.0,
 
-  // Enable sending user PII (Personally Identifiable Information)
-  // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#sendDefaultPii
-  sendDefaultPii: true,
+  // Avoid sending accidental user-provided lesson content or identifiers.
+  sendDefaultPii: false,
+
+  beforeSend(event) {
+    if (event.request?.cookies) delete event.request.cookies;
+    if (event.user?.email) delete event.user.email;
+    if (event.user?.ip_address) delete event.user.ip_address;
+    return event;
+  },
 });
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

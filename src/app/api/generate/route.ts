@@ -20,17 +20,46 @@ const redis =
 
 const GUEST_LIMIT = 2;
 const USER_LIMIT  = 4;
+const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.1-flash-lite";
+const GEMINI_TIMEOUT_MS = 25_000;
 
 const VALID_LEVELS        = ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] as const;
 const VALID_DURATIONS     = ["60 mins","90 mins"] as const;
 const VALID_SESSION_TYPES = ["Group Discussion","1-on-1 Tutoring"] as const;
 const VALID_TONES         = ["Standard","Humorous","Business/Corporate","Academic"] as const;
 const VALID_LANGUAGES     = ["English","Vietnamese"] as const;
+const VALID_SOURCE_TYPES  = ["topic","url","text"] as const;
+
+type Language = typeof VALID_LANGUAGES[number];
+type SourceType = typeof VALID_SOURCE_TYPES[number];
+type LessonContent = {
+  topic: string;
+  intro: string;
+  ice_breakers: string[];
+  vocabulary: { word: string; tone_name?: string; meaning: string; example?: string }[];
+  tone_practice?: { base: string; pairs: { word: string; tone: string; meaning: string }[] }[];
+  idioms: { idiom: string; meaning: string; example?: string }[];
+  discussion_questions: string[];
+  role_play: { scenario: string; roles: string[] };
+};
+
+class GenerationError extends Error {
+  constructor(
+    message: string,
+    public clientMessage: string,
+    public status = 500,
+  ) {
+    super(message);
+    this.name = "GenerationError";
+  }
+}
 
 export async function POST(req: Request) {
   // Lifted to outer scope so the catch block can roll back a reserved usage slot
   let userId: string | null = null;
   let reservedSlot = false;
+  let reservedGuestSlot = false;
+  let deviceId = "anonymous";
   let rawTopic: unknown = null;
   try {
     /* ── Rate limiting ───────────────────────────────────────── */
@@ -69,11 +98,16 @@ export async function POST(req: Request) {
     if (!VALID_SESSION_TYPES.includes(sessionType))  return NextResponse.json({ error: "Invalid session type" }, { status: 400 });
     if (!VALID_TONES.includes(tone))                 return NextResponse.json({ error: "Invalid tone" },         { status: 400 });
     if (!VALID_LANGUAGES.includes(language))         return NextResponse.json({ error: "Invalid language" },     { status: 400 });
+    if (!VALID_SOURCE_TYPES.includes(sourceType as SourceType)) {
+      return NextResponse.json({ error: "Invalid source type" }, { status: 400 });
+    }
+    const parsedLanguage = language as Language;
+    const parsedSourceType = sourceType as SourceType;
 
     /* ── Auth check ──────────────────────────────────────────── */
     const cookieHeader = req.headers.get("cookie") ?? "";
     const rawDeviceId  = cookieHeader.match(/device-id=([^;]+)/)?.[1] ?? "anonymous";
-    const deviceId     = /^[0-9a-f-]{36}$/i.test(rawDeviceId) ? rawDeviceId : "anonymous";
+    deviceId           = /^[0-9a-f-]{36}$/i.test(rawDeviceId) ? rawDeviceId : "anonymous";
     const authHeader   = req.headers.get("authorization");
     const token        = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
 
@@ -156,20 +190,30 @@ export async function POST(req: Request) {
           return NextResponse.json({ error: "trial_limit", remaining: 0 }, { status: 403 });
         }
         currentCount = newCount - 1; // count before this request
+        reservedGuestSlot = true;
       } else {
         currentCount = 0; // no Redis — allow (fallback)
       }
     }
 
     // Normalize topic: trim, strip control chars, cap length
-    const topicOriginal = String(rawTopic).trim().replace(/[\x00-\x1F\x7F]/g, "").slice(0, 500);
-    let topicRaw = topicOriginal;
+    const topicOriginal = String(rawTopic)
+      .trim()
+      .replace(/[\x00-\x1F\x7F]/g, "")
+      .slice(0, parsedSourceType === "text" ? 3000 : 500);
+    let topicRaw = parsedSourceType === "text"
+      ? sanitizeInputForPrompt(topicOriginal)
+      : stripPromptMarkers(topicOriginal);
 
     // If sourceType is "url", validate (SSRF guard) then fetch article content
-    if (sourceType === "url") {
+    if (parsedSourceType === "url") {
       const safety = isSafeUrl(topicOriginal);
       if (!safety.safe) {
-        return NextResponse.json({ error: `URL not allowed: ${safety.reason}` }, { status: 400 });
+        throw new GenerationError(
+          "URL_NOT_ALLOWED",
+          `URL not allowed: ${safety.reason}`,
+          400
+        );
       }
       try {
         const urlRes = await fetch(topicOriginal, {
@@ -180,18 +224,17 @@ export async function POST(req: Request) {
         // SSRF defence-in-depth: re-validate final URL after redirects
         const finalSafety = isSafeUrl(urlRes.url);
         if (!finalSafety.safe) {
-          return NextResponse.json({ error: "URL redirected to disallowed host" }, { status: 400 });
+          throw new GenerationError(
+            "URL_REDIRECTED_TO_DISALLOWED_HOST",
+            "URL redirected to disallowed host",
+            400
+          );
         }
         const html = await urlRes.text();
-        const text = html
-          .replace(/<script[\s\S]*?<\/script>/gi, "")
-          .replace(/<style[\s\S]*?<\/style>/gi, "")
-          .replace(/<[^>]+>/g, " ")
-          .replace(/\s+/g, " ")
-          .trim()
-          .slice(0, 3000);
+        const text = sanitizeInputForPrompt(html);
         if (text.length > 100) topicRaw = text;
-      } catch {
+      } catch (err) {
+        if (err instanceof GenerationError) throw err;
         // Fetch failed — fall back to URL as plain topic (do NOT log URL — avoids info disclosure)
       }
     }
@@ -210,14 +253,16 @@ export async function POST(req: Request) {
           .eq("duration", duration)
           .eq("session_type", sessionType)
           .eq("tone", tone)
-          .eq("language", language)
+          .eq("language", parsedLanguage)
           .limit(1);
 
         if (cached && cached.length > 0) {
           const m = cached[0];
           await incrementUsage(userId, deviceId, currentCount, supabase, redis, isPro, reservedSlot);
           const remaining = remainingCount(userId, isPro, currentCount);
-          return NextResponse.json({ id: m.id, content: m.content, level: m.level, duration: m.duration, topic: m.topic, sessionType, tone, language, remaining, _owner: "lingospark.us" });
+          const cachedContent = sanitizeContent(m.content) as LessonContent;
+          const cachedTitle = makeLessonTitle(cachedContent.topic, m.topic);
+          return NextResponse.json({ id: m.id, content: cachedContent, level: m.level, duration: m.duration, topic: cachedTitle, sessionType, tone, language: parsedLanguage, remaining, _owner: "lingospark.us" });
         }
       } catch {
         // Cache miss — continue to Gemini
@@ -226,17 +271,21 @@ export async function POST(req: Request) {
 
     /* ── Build Gemini prompt ─────────────────────────────────── */
     const isOnToOne = sessionType === "1-on-1 Tutoring";
-    const prompt = language === "Vietnamese"
+    const prompt = parsedLanguage === "Vietnamese"
       ? buildVSLPrompt({ topicRaw, level, duration, tone, isOnToOne })
       : buildESLPrompt({ topicRaw, level, duration, tone, isOnToOne });
 
     /* ── Call Gemini ─────────────────────────────────────────── */
     const model = genAI.getGenerativeModel({
-      model: "gemini-3.1-flash-lite",
+      model: GEMINI_MODEL,
       generationConfig: { maxOutputTokens: 8192 },
     });
 
-    const result = await model.generateContent(prompt);
+    const result = await withTimeout(
+      model.generateContent(prompt),
+      GEMINI_TIMEOUT_MS,
+      new GenerationError("GEMINI_TIMEOUT", "AI is taking too long. Please try again.", 504)
+    );
     const raw    = result.response.text();
 
     /* ── Log Gemini token usage (fire-and-forget) ────────────── */
@@ -245,7 +294,7 @@ export async function POST(req: Request) {
       const inputTokens  = usage?.promptTokenCount     ?? 0;
       const outputTokens = usage?.candidatesTokenCount ?? 0;
       const totalTokens  = usage?.totalTokenCount      ?? 0;
-      const MODEL_NAME   = "gemini-3.1-flash-lite";
+      const MODEL_NAME   = GEMINI_MODEL;
 
       supabase.from("model_pricing")
         .select("input_price_per_1m, output_price_per_1m")
@@ -271,27 +320,30 @@ export async function POST(req: Request) {
             output_tokens:      outputTokens,
             total_tokens:       totalTokens,
             estimated_cost_usd: estimatedCost,
-            topic:              topicRaw,
+            ...topicLogFields(topicRaw),
             metadata:           { ip },
           }).then(({ error }) => { if (error) console.error("Usage log error:", error); });
         });
     }
 
     /* ── Parse response ──────────────────────────────────────── */
-    let content: unknown;
+    let content: LessonContent;
     try {
       let json = raw.replace(/```json/gi, "").replace(/```/g, "").trim();
       const s = json.indexOf("{"), e = json.lastIndexOf("}");
       if (s !== -1 && e >= s) json = json.slice(s, e + 1);
       json = json.replace(/,\s*([}\]])/g, "$1");
-      content = sanitizeContent(JSON.parse(json));
+      content = sanitizeContent(JSON.parse(json)) as LessonContent;
+      validateGeneratedLesson(content, parsedLanguage);
     } catch {
-      console.error("Failed to parse Gemini response:", raw);
-      return NextResponse.json(
-        { error: "The AI returned an unexpected format. Please try again." },
-        { status: 500 }
+      console.error("Failed to parse or validate Gemini response", { responseLength: raw.length });
+      throw new GenerationError(
+        "INVALID_AI_OUTPUT",
+        "The AI returned an incomplete lesson. Please try again.",
+        500
       );
     }
+    const lessonTitle = makeLessonTitle((content as LessonContent).topic, topicOriginal);
 
     /* ── Save to Supabase ────────────────────────────────────── */
     let dbId: string | null = null;
@@ -299,7 +351,7 @@ export async function POST(req: Request) {
       try {
         const { data, error } = await supabase
           .from("materials")
-          .insert([{ topic: topicKey, level, duration, session_type: sessionType, tone, language, content }])
+          .insert([{ topic: topicKey, level, duration, session_type: sessionType, tone, language: parsedLanguage, content }])
           .select("id")
           .single();
 
@@ -342,16 +394,16 @@ export async function POST(req: Request) {
       supabase.from("user_lessons").insert({
         user_id: userId,
         material_id: dbId,
-        topic: topicRaw,
+        topic: lessonTitle,
         level,
         duration,
         session_type: sessionType,
         tone,
-        language,
+        language: parsedLanguage,
       }).then(({ error }) => { if (error) console.error("Failed to save lesson history:", error); });
     }
 
-    return NextResponse.json({ id: dbId, content, level, duration, topic: topicRaw, sessionType, tone, language, remaining, _owner: "lingospark.us" });
+    return NextResponse.json({ id: dbId, content, level, duration, topic: lessonTitle, sessionType, tone, language: parsedLanguage, remaining, _owner: "lingospark.us" });
 
   } catch (err: any) {
     console.error("API route error:", err);
@@ -368,6 +420,14 @@ export async function POST(req: Request) {
           .eq("user_id", userId);
       }
     }
+    if (reservedGuestSlot && !userId && redis) {
+      try {
+        await redis.decr(`trial:${deviceId}`);
+        await redis.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
+      } catch {
+        // Best-effort guest rollback only.
+      }
+    }
 
     // Log generation failure for admin visibility
     if (supabase && userId) {
@@ -375,7 +435,7 @@ export async function POST(req: Request) {
         user_id:    userId,
         api_type:   "gemini",
         event_type: "generate_lesson_failed",
-        topic:      typeof rawTopic === "string" ? rawTopic.slice(0, 500) : null,
+        ...topicLogFields(typeof rawTopic === "string" ? rawTopic : ""),
         metadata:   {
           error: err?.message?.slice(0, 500) ?? "Unknown error",
           status: err?.status ?? null,
@@ -383,6 +443,12 @@ export async function POST(req: Request) {
       });
     }
 
+    if (err instanceof GenerationError) {
+      return NextResponse.json(
+        { error: err.clientMessage },
+        { status: err.status }
+      );
+    }
     if (err?.status === 429 || err?.message?.includes("429")) {
       return NextResponse.json(
         { error: "The AI service is overloaded. Please try again in a moment." },
@@ -526,3 +592,89 @@ function remainingCount(userId: string | null, isPro: boolean, currentCount: num
   return userId ? USER_LIMIT - currentCount - 1 : GUEST_LIMIT - currentCount - 1;
 }
 
+function sanitizeInputForPrompt(value: string): string {
+  return decodeHtmlEntities(value)
+    .replace(/<script[\s\S]*?<\/script>/gi, "")
+    .replace(/<style[\s\S]*?<\/style>/gi, "")
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\[INPUT_(START|END)\]/gi, "")
+    .replace(/[\x00-\x1F\x7F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 3000);
+}
+
+function stripPromptMarkers(value: string): string {
+  return value
+    .replace(/\[INPUT_(START|END)\]/gi, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 3000);
+}
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&#x27;/g, "'");
+}
+
+function validateGeneratedLesson(content: LessonContent, language: Language): void {
+  if (!content.intro?.trim()) {
+    throw new Error("Missing intro");
+  }
+  if (content.ice_breakers.length < 3) {
+    throw new Error("Missing ice breakers");
+  }
+  if (content.vocabulary.length < 3 || content.vocabulary.length > 7) {
+    throw new Error("Invalid vocabulary count");
+  }
+  if (content.idioms.length < 3) {
+    throw new Error("Missing idioms");
+  }
+  if (content.discussion_questions.length < 3) {
+    throw new Error("Missing discussion questions");
+  }
+  if (!content.role_play?.scenario?.trim()) {
+    throw new Error("Missing role play");
+  }
+  if (language === "Vietnamese") {
+    if (!content.tone_practice?.length) {
+      throw new Error("Missing tone practice");
+    }
+    if (content.tone_practice.some(item => item.pairs.length < 3)) {
+      throw new Error("Incomplete tone practice");
+    }
+  }
+}
+
+function topicLogFields(value: string): { topic_hash: string | null; topic_preview: string | null } {
+  const clean = value.trim();
+  if (!clean) return { topic_hash: null, topic_preview: null };
+  return {
+    topic_hash: createHash("sha256").update(clean).digest("hex"),
+    topic_preview: clean.slice(0, 200),
+  };
+}
+
+function makeLessonTitle(aiTitle: unknown, fallback: string): string {
+  const title = typeof aiTitle === "string" ? aiTitle.trim() : "";
+  const safeFallback = fallback.trim().replace(/\s+/g, " ").slice(0, 200);
+  return (title || safeFallback || "Untitled Lesson").slice(0, 200);
+}
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, error: Error): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(error), ms);
+  });
+  try {
+    return await Promise.race([promise, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
