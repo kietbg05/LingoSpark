@@ -485,6 +485,11 @@ Duration: ${duration}
 Tone: ${tone} — adapt content style, vocabulary, and role-play scenario to this tone.
 ${sessionNotes}
 
+LANGUAGE RULES:
+- This is an English ESL lesson. Every user-facing JSON string must be in English.
+- Do not include Vietnamese translations, Vietnamese explanations, or mixed Vietnamese/English content.
+- The teacher may enter Vietnamese in the input; translate the subject matter and produce the lesson in English only.
+
 VOCABULARY RULES:
 - Key Vocabulary: 3 to 7 words, appropriate for the exact CEFR level.
 - Related Idioms: MUST include 3 to 5 idioms, phrasal verbs, or fixed expressions related to the topic. For CEFR A1, use very simple expressions. Never omit the idioms array.
@@ -505,9 +510,9 @@ Output ONLY a raw minified JSON object with this exact structure — no markdown
 function buildVSLPrompt({ topicRaw, level, duration, tone, isOnToOne }: PromptParams): string {
   const taskDesc     = isOnToOne ? "Create a private tutoring lesson material." : "Create a discussion material for a Vietnamese language class.";
   const sessionNotes = isOnToOne
-    ? `- Ice breakers should be personal warm-up questions in Vietnamese (with English translation in parentheses).
+    ? `- Ice breakers should be personal warm-up questions in Vietnamese only.
          - Discussion questions should be deep, open-ended prompts for a single student to speak Vietnamese extensively.
-         - Role_play must be designed for exactly two people (Tutor and Student).`
+         - Role_play must be designed for exactly two people (Giáo viên and Học viên).`
     : "";
 
   return `
@@ -526,13 +531,20 @@ Duration: ${duration}
 Tone: ${tone} — adapt content style and role-play scenario to this tone.
 ${sessionNotes}
 
+LANGUAGE RULES:
+- This is a Vietnamese VSL lesson. Every user-facing JSON string must be in Vietnamese.
+- Do not include English translations in parentheses.
+- Do not use English explanations such as "meaning", "student", "teacher", "role play", or "discussion" inside values.
+- If the teacher input is English, translate the subject matter and produce the lesson in Vietnamese only.
+- The only allowed English in values is unavoidable proper nouns from the teacher's topic, if any.
+
 VOCABULARY RULES:
 - Key Vocabulary: 3 to 7 Vietnamese words or phrases, appropriate for the exact CEFR level.
-  Each item must have the Vietnamese word with correct diacritics and tone marks, the tone name (e.g. "sắc", "huyền"), the English meaning, and a short example sentence in Vietnamese.
-- Related Idioms: MUST include at least 3 Vietnamese idioms, common expressions, or fixed phrases (thành ngữ / tục ngữ / cụm từ thông dụng) related to the topic and matched to CEFR level. Provide English meaning and a Vietnamese example. Never omit the idioms array.
-- Tone Practice: Choose 2–3 monosyllabic words from the lesson vocabulary. For each, provide minimal pairs showing how changing the tone changes the meaning — list at least 3 tone variants (word + tone name + English meaning).
-- Intro: A short 2–3 sentence paragraph in Vietnamese (with English translation) introducing the topic and hinting at what participants will discuss and practice. Match vocabulary to the CEFR level.
-- Ice Breakers, Discussion Questions, and Role Play scenario should be in Vietnamese with English translations in parentheses.
+  Each item must have the Vietnamese word with correct diacritics and tone marks, the tone name (e.g. "sắc", "huyền"), the Vietnamese meaning, and a short example sentence in Vietnamese.
+- Related Idioms: MUST include at least 3 Vietnamese idioms, common expressions, or fixed phrases (thành ngữ / tục ngữ / cụm từ thông dụng) related to the topic and matched to CEFR level. Provide Vietnamese meaning and a Vietnamese example. Never omit the idioms array.
+- Tone Practice: Choose 2–3 monosyllabic Vietnamese words from the lesson vocabulary. For each, provide minimal pairs showing how changing the tone changes the meaning — list at least 3 tone variants (word + tone name + Vietnamese meaning).
+- Intro: A short 2–3 sentence paragraph in Vietnamese introducing the topic and hinting at what participants will discuss and practice. Match vocabulary to the CEFR level.
+- Ice Breakers, Discussion Questions, and Role Play scenario must be in Vietnamese only.
 
 Output ONLY a raw minified JSON object with this exact structure — no markdown, no code blocks:
 {
@@ -628,7 +640,8 @@ Required counts:
 - idioms: at least 3 objects using the key "idiom"
 - discussion_questions: at least 3 strings
 - role_play.scenario: non-empty string
-- Vietnamese lessons only: tone_practice with at least one item and at least 3 pairs per item`;
+- English lessons only: every user-facing value must be English
+- Vietnamese lessons only: every user-facing value must be Vietnamese, with tone_practice having at least one item and at least 3 pairs per item`;
 }
 
 async function incrementUsage(
@@ -716,7 +729,47 @@ function validateGeneratedLesson(content: LessonContent, language: Language): vo
     if (content.tone_practice.some(item => item.pairs.length < 3)) {
       throw new Error("Incomplete tone practice");
     }
+    validateVietnameseOnly(content);
+  } else {
+    validateEnglishOnly(content);
   }
+}
+
+function validateVietnameseOnly(content: LessonContent): void {
+  const text = lessonText(content);
+  const vietnameseChars = text.match(/[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/gi)?.length ?? 0;
+  if (vietnameseChars < 8) {
+    throw new Error("Vietnamese lesson is not Vietnamese enough");
+  }
+  const englishLeakPattern = /\b(teacher|student|tutor|discussion|question|role play|scenario|meaning|example|vocabulary|ice breaker|warm[- ]?up|pronunciation|translate|translation)\b/i;
+  if (englishLeakPattern.test(text)) {
+    throw new Error("Vietnamese lesson contains English UI/content words");
+  }
+}
+
+function validateEnglishOnly(content: LessonContent): void {
+  const text = lessonText(content);
+  const vietnameseChars = text.match(/[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/gi)?.length ?? 0;
+  if (vietnameseChars > 5) {
+    throw new Error("English lesson contains Vietnamese text");
+  }
+}
+
+function lessonText(content: LessonContent): string {
+  return [
+    content.topic,
+    content.intro,
+    ...content.ice_breakers,
+    ...content.vocabulary.flatMap(v => [v.word, v.tone_name ?? "", v.meaning, v.example ?? ""]),
+    ...(content.tone_practice ?? []).flatMap(item => [
+      item.base,
+      ...item.pairs.flatMap(pair => [pair.word, pair.tone, pair.meaning]),
+    ]),
+    ...content.idioms.flatMap(i => [i.idiom, i.meaning, i.example ?? ""]),
+    ...content.discussion_questions,
+    content.role_play.scenario,
+    ...content.role_play.roles,
+  ].join(" ");
 }
 
 function topicLogFields(value: string): { topic_hash: string | null; topic_preview: string | null } {
