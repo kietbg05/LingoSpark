@@ -110,7 +110,10 @@
       "makeSimpler": "Make simpler",
       "makeExamplesNatural": "Make examples natural",
       "regenerating": "Updating…",
-      "regenerateError": "Could not improve this lesson. Please try again."
+      "regenerateError": "Could not improve this lesson. Please try again.",
+      "undoLastChange": "Undo last change",
+      "undoing": "Undoing…",
+      "undoError": "Could not undo the last change. Please try again."
     },
     "howItWorks": {
       "sectionLabel": "How it works",

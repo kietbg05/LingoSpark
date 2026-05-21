@@ -110,7 +110,10 @@
       "makeSimpler": "Làm đơn giản hơn",
       "makeExamplesNatural": "Làm ví dụ tự nhiên hơn",
       "regenerating": "Đang cập nhật…",
-      "regenerateError": "Không cải thiện được bài này. Vui lòng thử lại."
+      "regenerateError": "Không cải thiện được bài này. Vui lòng thử lại.",
+      "undoLastChange": "Hoàn tác thay đổi cuối",
+      "undoing": "Đang hoàn tác…",
+      "undoError": "Không hoàn tác được thay đổi cuối. Vui lòng thử lại."
     },
     "howItWorks": {
       "sectionLabel": "Cách hoạt động",

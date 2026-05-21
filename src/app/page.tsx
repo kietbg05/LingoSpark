@@ -92,6 +92,8 @@ export default function Home() {
   const [upgradingPlan, setUpgradingPlan]     = useState<"monthly" | "yearly" | null>(null);
   const [regeneratingSection, setRegeneratingSection] = useState<RegenerateSection | null>(null);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "local">("idle");
+  const [undoMaterial, setUndoMaterial] = useState<any | null>(null);
+  const [isUndoing, setIsUndoing] = useState(false);
   const formRef    = useRef<HTMLDivElement>(null);
   const exampleRef = useRef<HTMLDivElement>(null);
 
@@ -170,6 +172,7 @@ export default function Home() {
           const d = JSON.parse(json);
           setGeneratedMaterial(d);
           setSaveStatus(d._localOnly === true ? "local" : "idle");
+          setUndoMaterial(null);
           setTopic(d.topic ?? ""); setLevel(d.level ?? "CEFR B1 Intermediate");
           setDuration(d.duration ?? "60 mins"); setSessionType(d.sessionType ?? "Group Discussion");
           setTone(d.tone ?? "Standard"); setLanguage(d.language ?? "English");
@@ -244,7 +247,7 @@ export default function Home() {
     e.preventDefault();
     if (!topic) return;
     setIsGenerating(true); setGeneratingFrom(source); setGeneratedMaterial(null); setErrorMsg(null);
-    setSaveStatus("idle");
+    setSaveStatus("idle"); setUndoMaterial(null);
     track("form_submit", analyticsMeta({ source }));
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -285,7 +288,7 @@ export default function Home() {
 
       track("lesson_generated", analyticsMeta());
       setGeneratedMaterial(data);
-      setSaveStatus("idle");
+      setSaveStatus("idle"); setUndoMaterial(null);
       saveToHistory(data);
       if (typeof data.remaining === "number") setUsageRemaining(data.remaining);
     } catch (err: any) {
@@ -428,6 +431,7 @@ export default function Home() {
         content: data.content,
         topic: data.content?.topic || generatedMaterial.topic,
       };
+      setUndoMaterial(generatedMaterial);
       setSaveStatus("saving");
       const savedMaterial = await saveMaterialChanges(nextMaterial);
       if (savedMaterial?.saved) {
@@ -452,7 +456,47 @@ export default function Home() {
     }
   };
 
-  const reset = () => { setGeneratedMaterial(null); setTopic(""); setErrorMsg(null); setSaveStatus("idle"); };
+  const undoLastChange = async () => {
+    if (!undoMaterial || isUndoing) return;
+    setIsUndoing(true);
+    setErrorMsg(null);
+    setSaveStatus("saving");
+    track("regenerate_undo_clicked", analyticsMeta());
+    try {
+      const restoredMaterial = {
+        ...undoMaterial,
+        _updatedAt: new Date().toISOString(),
+      };
+      const savedMaterial = await saveMaterialChanges(restoredMaterial);
+      if (savedMaterial?.saved) {
+        updateGeneratedMaterial({
+          ...restoredMaterial,
+          ...savedMaterial,
+          _localOnly: false,
+          _savedAt: new Date().toISOString(),
+        });
+        setSaveStatus("saved");
+        track("regenerate_undo_saved", analyticsMeta());
+      } else {
+        updateGeneratedMaterial({
+          ...restoredMaterial,
+          _localOnly: true,
+          _updatedAt: new Date().toISOString(),
+        });
+        setSaveStatus("local");
+      }
+      setUndoMaterial(null);
+      track("regenerate_undo_success", analyticsMeta());
+    } catch (err: any) {
+      track("regenerate_undo_failed", analyticsMeta({ error: String(err?.message || "unknown").slice(0, 80) }));
+      setSaveStatus(undoMaterial ? "local" : "idle");
+      setErrorMsg(err?.message || t("results.undoError"));
+    } finally {
+      setIsUndoing(false);
+    }
+  };
+
+  const reset = () => { setGeneratedMaterial(null); setTopic(""); setErrorMsg(null); setSaveStatus("idle"); setUndoMaterial(null); };
 
   /* ── Decoding ───────────────────────────────────────────────── */
   if (isDecoding) return (
@@ -550,6 +594,17 @@ export default function Home() {
                   <span className="truncate">{regeneratingSection === section ? t("results.regenerating") : label}</span>
                 </button>
               ))}
+              {undoMaterial && (
+                <button
+                  type="button"
+                  onClick={undoLastChange}
+                  disabled={regeneratingSection !== null || isUndoing}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-zinc-950 hover:bg-zinc-800 border border-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed text-zinc-200 text-xs font-semibold rounded-xl transition-colors"
+                >
+                  {isUndoing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RotateCcw className="w-3.5 h-3.5" />}
+                  <span className="truncate">{isUndoing ? t("results.undoing") : t("results.undoLastChange")}</span>
+                </button>
+              )}
             </div>
             <div className="flex flex-col gap-2">
               <button onClick={copyDocument} className="w-full flex items-center justify-center gap-2 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium rounded-xl transition-colors">
@@ -902,7 +957,7 @@ export default function Home() {
               <div className="space-y-2">
                 {history.map((item, idx) => (
                   <button key={item.id || idx}
-                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setLanguage(item.language || "English"); setSaveStatus(item._localOnly === true ? "local" : "idle"); setGeneratedMaterial(item); }}
+                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setLanguage(item.language || "English"); setSaveStatus(item._localOnly === true ? "local" : "idle"); setUndoMaterial(null); setGeneratedMaterial(item); }}
                     className="w-full text-left bg-white border border-slate-200 rounded-2xl hover:border-orange-300 hover:shadow-md hover:shadow-orange-500/5 p-4 transition-all duration-200 flex justify-between items-center group">
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-700 text-sm truncate">{item.topic}</p>
