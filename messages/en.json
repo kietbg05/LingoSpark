@@ -90,6 +90,8 @@
       "shareSubtext": "Share with students via QR or link.",
       "topicLabel": "Topic",
       "qrUnavailable": "QR unavailable — material not saved to database.",
+      "qrLocalChanges": "QR unavailable for regenerated changes — copy the link below to share the latest version.",
+      "localChangesNote": "Regenerated version · copy link shares these changes",
       "copy": "Copy",
       "done": "Done",
       "copyAsText": "Copy as text",

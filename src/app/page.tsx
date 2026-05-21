@@ -179,7 +179,8 @@ export default function Home() {
 
   useEffect(() => {
     if (!generatedMaterial) { setShareableLink(""); setShortLink(""); return; }
-    const short = generatedMaterial.id ? `${window.location.origin}/room/${generatedMaterial.id}` : "";
+    const isLocalOnly = generatedMaterial._localOnly === true;
+    const short = generatedMaterial.id && !isLocalOnly ? `${window.location.origin}/room/${generatedMaterial.id}` : "";
     setShortLink(short);
     compressToEncodedURIComponent(JSON.stringify(generatedMaterial))
       .then(enc => setShareableLink(`${window.location.origin}/?data=${enc}`))
@@ -386,7 +387,13 @@ export default function Home() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("results.regenerateError"));
-      const nextMaterial = { ...generatedMaterial, content: data.content, topic: data.content?.topic || generatedMaterial.topic };
+      const nextMaterial = {
+        ...generatedMaterial,
+        _localOnly: true,
+        _updatedAt: new Date().toISOString(),
+        content: data.content,
+        topic: data.content?.topic || generatedMaterial.topic,
+      };
       updateGeneratedMaterial(nextMaterial);
       track("regenerate_section_success", analyticsMeta({ section }));
     } catch (err: any) {
@@ -435,6 +442,9 @@ export default function Home() {
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-center">
               <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-0.5">{t("results.topicLabel")}</p>
               <p className="text-sm text-zinc-300 font-medium truncate">{generatedMaterial.topic || topic}</p>
+              {generatedMaterial._localOnly === true && (
+                <p className="mt-1 text-[10px] leading-relaxed text-orange-300">{t("results.localChangesNote")}</p>
+              )}
             </div>
             {errorMsg && (
               <div className="bg-red-500/10 border border-red-500/20 text-red-300 text-xs p-3 rounded-xl leading-relaxed">
@@ -445,7 +455,7 @@ export default function Home() {
               <div className="bg-white rounded-2xl p-4 mx-auto shadow-sm"><QRCodeSVG value={shortLink} size={152} /></div>
             ) : (
               <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs text-center p-3 rounded-xl leading-relaxed">
-                {t("results.qrUnavailable")}
+                {generatedMaterial._localOnly === true ? t("results.qrLocalChanges") : t("results.qrUnavailable")}
               </div>
             )}
             <div className="flex items-center bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
