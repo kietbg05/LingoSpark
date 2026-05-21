@@ -91,6 +91,7 @@ export default function Home() {
   const [loginToast, setLoginToast]           = useState<string | null>(null);
   const [upgradingPlan, setUpgradingPlan]     = useState<"monthly" | "yearly" | null>(null);
   const [regeneratingSection, setRegeneratingSection] = useState<RegenerateSection | null>(null);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "local">("idle");
   const formRef    = useRef<HTMLDivElement>(null);
   const exampleRef = useRef<HTMLDivElement>(null);
 
@@ -168,6 +169,7 @@ export default function Home() {
         .then(json => {
           const d = JSON.parse(json);
           setGeneratedMaterial(d);
+          setSaveStatus(d._localOnly === true ? "local" : "idle");
           setTopic(d.topic ?? ""); setLevel(d.level ?? "CEFR B1 Intermediate");
           setDuration(d.duration ?? "60 mins"); setSessionType(d.sessionType ?? "Group Discussion");
           setTone(d.tone ?? "Standard"); setLanguage(d.language ?? "English");
@@ -242,6 +244,7 @@ export default function Home() {
     e.preventDefault();
     if (!topic) return;
     setIsGenerating(true); setGeneratingFrom(source); setGeneratedMaterial(null); setErrorMsg(null);
+    setSaveStatus("idle");
     track("form_submit", analyticsMeta({ source }));
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
@@ -282,6 +285,7 @@ export default function Home() {
 
       track("lesson_generated", analyticsMeta());
       setGeneratedMaterial(data);
+      setSaveStatus("idle");
       saveToHistory(data);
       if (typeof data.remaining === "number") setUsageRemaining(data.remaining);
     } catch (err: any) {
@@ -371,24 +375,28 @@ export default function Home() {
     const token = session?.access_token;
     if (!token) return null;
 
-    const res = await fetch(`/api/materials/${material.id}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({
-        content: material.content,
-        topic: material.topic,
-        level: material.level || level,
-        duration: material.duration || duration,
-        sessionType: material.sessionType || sessionType,
-        tone: material.tone || tone,
-        language: material.language || language,
-      }),
-    });
-    if (!res.ok) return null;
-    return res.json();
+    try {
+      const res = await fetch(`/api/materials/${material.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          content: material.content,
+          topic: material.topic,
+          level: material.level || level,
+          duration: material.duration || duration,
+          sessionType: material.sessionType || sessionType,
+          tone: material.tone || tone,
+          language: material.language || language,
+        }),
+      });
+      if (!res.ok) return null;
+      return res.json();
+    } catch {
+      return null;
+    }
   };
 
   const regenerateSection = async (section: RegenerateSection) => {
@@ -420,6 +428,7 @@ export default function Home() {
         content: data.content,
         topic: data.content?.topic || generatedMaterial.topic,
       };
+      setSaveStatus("saving");
       const savedMaterial = await saveMaterialChanges(nextMaterial);
       if (savedMaterial?.saved) {
         updateGeneratedMaterial({
@@ -428,9 +437,11 @@ export default function Home() {
           _localOnly: false,
           _savedAt: new Date().toISOString(),
         });
+        setSaveStatus("saved");
         track("regenerate_section_saved", analyticsMeta({ section }));
       } else {
         updateGeneratedMaterial(nextMaterial);
+        setSaveStatus("local");
       }
       track("regenerate_section_success", analyticsMeta({ section }));
     } catch (err: any) {
@@ -441,7 +452,7 @@ export default function Home() {
     }
   };
 
-  const reset = () => { setGeneratedMaterial(null); setTopic(""); setErrorMsg(null); };
+  const reset = () => { setGeneratedMaterial(null); setTopic(""); setErrorMsg(null); setSaveStatus("idle"); };
 
   /* ── Decoding ───────────────────────────────────────────────── */
   if (isDecoding) return (
@@ -479,8 +490,23 @@ export default function Home() {
             <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-center">
               <p className="text-[10px] text-zinc-600 uppercase tracking-widest font-bold mb-0.5">{t("results.topicLabel")}</p>
               <p className="text-sm text-zinc-300 font-medium truncate">{generatedMaterial.topic || topic}</p>
-              {generatedMaterial._localOnly === true && (
-                <p className="mt-1 text-[10px] leading-relaxed text-orange-300">{t("results.localChangesNote")}</p>
+              {saveStatus !== "idle" && (
+                <div className={`mt-2 inline-flex max-w-full items-center justify-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold leading-none ${
+                  saveStatus === "saved"
+                    ? "border-green-500/20 bg-green-500/10 text-green-300"
+                    : saveStatus === "saving"
+                      ? "border-blue-500/20 bg-blue-500/10 text-blue-300"
+                      : "border-orange-500/20 bg-orange-500/10 text-orange-300"
+                }`}>
+                  {saveStatus === "saving" && <Loader2 className="w-3 h-3 animate-spin shrink-0" />}
+                  {saveStatus === "saved" && <Check className="w-3 h-3 shrink-0" />}
+                  {saveStatus === "local" && <LinkIcon className="w-3 h-3 shrink-0" />}
+                  <span className="truncate">
+                    {saveStatus === "saving" && t("results.saveSaving")}
+                    {saveStatus === "saved" && t("results.saveSaved")}
+                    {saveStatus === "local" && t("results.saveLocalOnly")}
+                  </span>
+                </div>
               )}
             </div>
             {errorMsg && (
@@ -876,7 +902,7 @@ export default function Home() {
               <div className="space-y-2">
                 {history.map((item, idx) => (
                   <button key={item.id || idx}
-                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setLanguage(item.language || "English"); setGeneratedMaterial(item); }}
+                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setLanguage(item.language || "English"); setSaveStatus(item._localOnly === true ? "local" : "idle"); setGeneratedMaterial(item); }}
                     className="w-full text-left bg-white border border-slate-200 rounded-2xl hover:border-orange-300 hover:shadow-md hover:shadow-orange-500/5 p-4 transition-all duration-200 flex justify-between items-center group">
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-700 text-sm truncate">{item.topic}</p>
