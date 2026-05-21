@@ -365,6 +365,32 @@ export default function Home() {
     window.print();
   };
 
+  const saveMaterialChanges = async (material: any): Promise<any | null> => {
+    if (!material?.id) return null;
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const token = session?.access_token;
+    if (!token) return null;
+
+    const res = await fetch(`/api/materials/${material.id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        content: material.content,
+        topic: material.topic,
+        level: material.level || level,
+        duration: material.duration || duration,
+        sessionType: material.sessionType || sessionType,
+        tone: material.tone || tone,
+        language: material.language || language,
+      }),
+    });
+    if (!res.ok) return null;
+    return res.json();
+  };
+
   const regenerateSection = async (section: RegenerateSection) => {
     if (!generatedMaterial || regeneratingSection) return;
     setRegeneratingSection(section);
@@ -394,7 +420,18 @@ export default function Home() {
         content: data.content,
         topic: data.content?.topic || generatedMaterial.topic,
       };
-      updateGeneratedMaterial(nextMaterial);
+      const savedMaterial = await saveMaterialChanges(nextMaterial);
+      if (savedMaterial?.saved) {
+        updateGeneratedMaterial({
+          ...nextMaterial,
+          ...savedMaterial,
+          _localOnly: false,
+          _savedAt: new Date().toISOString(),
+        });
+        track("regenerate_section_saved", analyticsMeta({ section }));
+      } else {
+        updateGeneratedMaterial(nextMaterial);
+      }
       track("regenerate_section_success", analyticsMeta({ section }));
     } catch (err: any) {
       track("regenerate_section_failed", analyticsMeta({ section, error: String(err?.message || "unknown").slice(0, 80) }));
@@ -514,7 +551,7 @@ export default function Home() {
       </div>
 
       <footer className="text-center py-5 border-t border-slate-100 print:hidden">
-        <p className="text-xs text-slate-400">Made with <span className="text-orange-500 font-semibold">LingoSpark</span> · {t("room.tagline")}</p>
+        <p className="text-xs text-slate-400">Made with <span className="text-orange-500 font-semibold">LingoSpark</span> · AI ESL Lesson Planner</p>
       </footer>
     </div>
   );
