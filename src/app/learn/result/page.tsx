@@ -1,0 +1,120 @@
+// Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
+import { supabaseClient } from "@/lib/supabase-client";
+import { Logo } from "@/components/Logo";
+import type { CEFRBand } from "@/lib/learn/cefr";
+
+const BAND_BG: Record<string, string> = {
+  A1: "bg-green-50  border-green-200  text-green-700",
+  A2: "bg-teal-50   border-teal-200   text-teal-700",
+  B1: "bg-blue-50   border-blue-200   text-blue-700",
+  B2: "bg-violet-50 border-violet-200 text-violet-700",
+  C1: "bg-orange-50 border-orange-200 text-orange-700",
+};
+
+const BAND_RING: Record<string, string> = {
+  A1: "ring-green-300",
+  A2: "ring-teal-300",
+  B1: "ring-blue-300",
+  B2: "ring-violet-300",
+  C1: "ring-orange-300",
+};
+
+export default function ResultPage() {
+  const t      = useTranslations("learn.result");
+  const router = useRouter();
+
+  const [cefrLevel, setCefrLevel] = useState<CEFRBand | null>(null);
+  const [loading,   setLoading]   = useState(true);
+  const [error,     setError]     = useState<string | null>(null);
+
+  useEffect(() => {
+    supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
+      if (!session) { router.replace("/"); return; }
+
+      try {
+        const res = await fetch("/api/learn/profile", {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+
+        if (!res.ok) throw new Error("Failed to load profile");
+
+        const { profile } = await res.json();
+        if (!profile) { router.replace("/learn/onboarding"); return; }
+
+        setCefrLevel(profile.cefr_level as CEFRBand);
+        setLoading(false);
+      } catch {
+        setError("Could not load your result. Please try again.");
+        setLoading(false);
+      }
+    });
+  }, [router]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+            <Sparkles className="w-5 h-5 text-blue-400 animate-pulse" />
+          </div>
+          <p className="text-sm text-slate-400">{t("loading")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Header */}
+      <header className="bg-zinc-900 border-b border-zinc-800">
+        <div className="max-w-3xl mx-auto px-5 h-14 flex items-center">
+          <a href="/dashboard"><Logo theme="dark" /></a>
+        </div>
+      </header>
+
+      <main className="max-w-sm mx-auto px-5 py-16 flex flex-col items-center text-center gap-8">
+        {error ? (
+          <p className="text-sm text-red-500">{error}</p>
+        ) : cefrLevel ? (
+          <>
+            {/* Big CEFR badge */}
+            <div className={`w-32 h-32 rounded-3xl border-2 ring-4 ring-offset-2 flex flex-col items-center justify-center gap-1 ${BAND_BG[cefrLevel]} ${BAND_RING[cefrLevel]}`}>
+              <span className="text-4xl font-extrabold tracking-tight">{cefrLevel}</span>
+              <span className="text-xs font-semibold opacity-70">{t(`levels.${cefrLevel}`)}</span>
+            </div>
+
+            <div className="space-y-2">
+              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+                {t("heading")}
+              </h1>
+              <p className="text-sm text-slate-500">{t("subtext")}</p>
+            </div>
+
+            <div className="flex flex-col gap-3 w-full">
+              <a
+                href="/dashboard"
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-2xl transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                {t("backToDashboard")}
+              </a>
+              <button
+                onClick={() => router.push("/learn/assessment")}
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-sm font-semibold rounded-2xl transition-colors"
+              >
+                <RefreshCw className="w-4 h-4" />
+                {t("retakeBtn")}
+              </button>
+            </div>
+          </>
+        ) : null}
+      </main>
+    </div>
+  );
+}

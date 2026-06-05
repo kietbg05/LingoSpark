@@ -419,6 +419,23 @@ export default function Dashboard() {
           </div>
         )}
 
+        {/* ── AI Learning entry card ─────────────────────────── */}
+        <a
+          href="/learn"
+          className="mb-6 flex items-center justify-between gap-4 p-4 bg-white border border-slate-200 rounded-2xl hover:border-blue-200 hover:shadow-sm transition-all group"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center group-hover:bg-blue-100 transition-colors shrink-0">
+              <BookOpen className="w-5 h-5 text-blue-500" />
+            </div>
+            <div>
+              <p className="text-sm font-bold text-slate-800">{t("learnModuleHeading")}</p>
+              <p className="text-xs text-slate-500">{t("learnModuleSubtext")}</p>
+            </div>
+          </div>
+          <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-blue-400 transition-colors shrink-0" />
+        </a>
+
         {/* ── Search bar ─────────────────────────────────────── */}
         {lessons.length > 0 && (
           <div className="relative mb-5">

@@ -231,6 +231,47 @@
     "failedGoogle": "Đăng nhập Google thất bại. Vui lòng thử lại.",
     "breachedPassword": "Mật khẩu này đã xuất hiện trong {count} vụ rò rỉ dữ liệu. Vui lòng chọn mật khẩu khác."
   },
+  "learn": {
+    "onboarding": {
+      "heading": "Chào mừng bạn đến với học tiếng Anh",
+      "subtext": "Chúng tôi sẽ kiểm tra trình độ tiếng Anh hiện tại của bạn về từ vựng, ngữ pháp và đọc hiểu. Bài kiểm tra mất khoảng 5–10 phút.",
+      "startBtn": "Bắt đầu kiểm tra",
+      "note": "Tất cả câu hỏi đều là trắc nghiệm. Trả lời trung thực để có kết quả chính xác nhất.",
+      "skills": {
+        "vocabulary": "Từ vựng",
+        "grammar": "Ngữ pháp",
+        "listening": "Đọc hiểu"
+      }
+    },
+    "assessment": {
+      "loading": "Đang tải bài kiểm tra…",
+      "saving": "Đang lưu kết quả…",
+      "band": "Cấp độ",
+      "question": "Câu",
+      "of": "/",
+      "correct": "Chính xác!",
+      "incorrect": "Chưa đúng.",
+      "skills": {
+        "vocabulary": "Từ vựng",
+        "grammar": "Ngữ pháp",
+        "listening": "Đọc hiểu"
+      }
+    },
+    "result": {
+      "loading": "Đang tải kết quả…",
+      "heading": "Trình độ tiếng Anh của bạn",
+      "subtext": "Dựa trên kết quả bài kiểm tra.",
+      "backToDashboard": "Quay lại trang chủ",
+      "retakeBtn": "Làm lại bài kiểm tra",
+      "levels": {
+        "A1": "Sơ cấp",
+        "A2": "Tiểu học",
+        "B1": "Trung cấp",
+        "B2": "Trung cao cấp",
+        "C1": "Nâng cao"
+      }
+    }
+  },
   "dashboard": {
     "loadingLessons": "Đang tải bài giảng của bạn…",
     "myLessons": "Bài giảng của tôi",
@@ -264,6 +305,8 @@
     "upgrade": "Nâng cấp",
     "bestValue": "GIÁ TRỊ NHẤT",
     "redirecting": "Đang chuyển hướng…",
+    "learnModuleHeading": "Luyện tiếng Anh",
+    "learnModuleSubtext": "Làm bài kiểm tra CEFR ngắn và bắt đầu học theo trình độ của bạn.",
     "deleteAccountModal": {
       "heading": "Xóa tài khoản của bạn?",
       "body": "Thao tác này sẽ xóa vĩnh viễn tài khoản và toàn bộ lịch sử bài giảng của bạn.",

@@ -231,6 +231,47 @@
     "failedGoogle": "Failed to sign in with Google. Please try again.",
     "breachedPassword": "This password has appeared in a data breach {count} times. Please choose a different password."
   },
+  "learn": {
+    "onboarding": {
+      "heading": "Welcome to English Learning",
+      "subtext": "We will test your current English level across vocabulary, grammar, and reading comprehension. This takes about 5–10 minutes.",
+      "startBtn": "Start Assessment",
+      "note": "All questions are multiple choice. Answer honestly for the best result.",
+      "skills": {
+        "vocabulary": "Vocabulary",
+        "grammar": "Grammar",
+        "listening": "Reading Comprehension"
+      }
+    },
+    "assessment": {
+      "loading": "Loading assessment…",
+      "saving": "Saving your results…",
+      "band": "Level",
+      "question": "Question",
+      "of": "of",
+      "correct": "Correct!",
+      "incorrect": "Not quite.",
+      "skills": {
+        "vocabulary": "Vocabulary",
+        "grammar": "Grammar",
+        "listening": "Reading Comprehension"
+      }
+    },
+    "result": {
+      "loading": "Loading your result…",
+      "heading": "Your English Level",
+      "subtext": "Based on your assessment results.",
+      "backToDashboard": "Back to Dashboard",
+      "retakeBtn": "Retake Assessment",
+      "levels": {
+        "A1": "Beginner",
+        "A2": "Elementary",
+        "B1": "Intermediate",
+        "B2": "Upper Intermediate",
+        "C1": "Advanced"
+      }
+    }
+  },
   "dashboard": {
     "loadingLessons": "Loading your lessons…",
     "myLessons": "My Lessons",
@@ -264,6 +305,8 @@
     "upgrade": "Upgrade",
     "bestValue": "BEST VALUE",
     "redirecting": "Redirecting…",
+    "learnModuleHeading": "Practice English",
+    "learnModuleSubtext": "Take a short CEFR assessment and start learning at your level.",
     "deleteAccountModal": {
       "heading": "Delete your account?",
       "body": "This will permanently delete your account and all your lesson history.",
