@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 // Stripe types may not resolve in strict mode; use 'any' for invoice fields below
 
 export async function GET(req: Request) {
@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const limit  = Math.min(Number(url.searchParams.get("limit") ?? "50"), 100);
   const cursor = url.searchParams.get("cursor") ?? undefined;
 
-  const invoices = await stripe.invoices.list({
+  const invoices = await getStripe().invoices.list({
     limit,
     ...(cursor ? { starting_after: cursor } : {}),
     expand: ["data.customer"],

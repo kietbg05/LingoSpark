@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { stripe, PRICE_IDS, type Plan } from "@/lib/stripe";
+import { getStripe, PRICE_IDS, type Plan } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
 
 export async function POST(req: Request) {
@@ -34,7 +34,7 @@ export async function POST(req: Request) {
     let customerId = sub?.stripe_customer_id;
 
     if (!customerId) {
-      const customer = await stripe.customers.create({
+      const customer = await getStripe().customers.create({
         email: user.email,
         metadata: { user_id: user.id },
       });
@@ -48,7 +48,7 @@ export async function POST(req: Request) {
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://lingospark.us";
 
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripe().checkout.sessions.create({
       customer: customerId,
       mode: "subscription",
       line_items: [{ price: PRICE_IDS[plan], quantity: 1 }],

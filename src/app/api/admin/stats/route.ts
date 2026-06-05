@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 
 export async function GET(req: Request) {
   const admin = await verifyAdmin(req.headers.get("authorization"));
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
       .select("plan, stripe_customer_id")
       .eq("status", "active"),
     supabase.from("usage").select("count"),
-    stripe.balance.retrieve().catch(() => null),
+    getStripe().balance.retrieve().catch(() => null),
   ]);
 
   const activeCount = activeSubs?.length ?? 0;

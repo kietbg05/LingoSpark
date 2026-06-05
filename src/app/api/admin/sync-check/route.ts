@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/admin";
 import { supabase } from "@/lib/supabase";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 
 export async function GET(req: Request) {
   const admin = await verifyAdmin(req.headers.get("authorization"));
@@ -23,7 +23,7 @@ export async function GET(req: Request) {
     let starting_after: string | undefined;
     // Safety cap at 50 pages = 5000 subs to avoid runaway loops
     for (let page = 0; page < 50; page++) {
-      const stripeList = await stripe.subscriptions.list({
+      const stripeList = await getStripe().subscriptions.list({
         status: "active",
         limit: 100,
         starting_after,
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
   for (const subId of subIds) {
     try {
       // Fetch full subscription from Stripe
-      const sub = await stripe.subscriptions.retrieve(subId);
+      const sub = await getStripe().subscriptions.retrieve(subId);
       const customerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
       const interval   = sub.items.data[0]?.price.recurring?.interval;
 
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
       // If no user found by customer_id, try to find via Stripe customer email
       let userId = existing?.user_id ?? null;
       if (!userId) {
-        const customer = await stripe.customers.retrieve(customerId);
+        const customer = await getStripe().customers.retrieve(customerId);
         const email = "deleted" in customer ? null : customer.email;
         if (email) {
           const { data: { users } } = await supabase.auth.admin.listUsers({ perPage: 1000 });

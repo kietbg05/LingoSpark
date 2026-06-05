@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
 import type Stripe from "stripe";
 
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
 
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(body, sig, webhookSecret);
+    event = getStripe().webhooks.constructEvent(body, sig, webhookSecret);
   } catch (err: any) {
     console.error("[webhook] Signature verification failed:", err.message);
     return NextResponse.json({ error: `Webhook error: ${err.message}` }, { status: 400 });
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
           break;
         }
 
-        const subscription = await stripe.subscriptions.retrieve(subId);
+        const subscription = await getStripe().subscriptions.retrieve(subId);
         const interval     = subscription.items.data[0]?.price.recurring?.interval;
 
         const { error: upsertError } = await supabase.from("subscriptions").upsert(
@@ -193,7 +193,7 @@ export async function POST(req: Request) {
         if (invoice.billing_reason === "subscription_create") break;
 
         const subId = invoice.subscription as string;
-        const subscription = await stripe.subscriptions.retrieve(subId);
+        const subscription = await getStripe().subscriptions.retrieve(subId);
         const interval = subscription.items.data[0]?.price.recurring?.interval;
 
         const { error: paidError } = await supabase.from("subscriptions").update({
@@ -251,7 +251,7 @@ export async function POST(req: Request) {
         let cusId: string | null = customerId;
         if (!cusId && typeof dispute.charge === "string") {
           try {
-            const charge = await stripe.charges.retrieve(dispute.charge);
+            const charge = await getStripe().charges.retrieve(dispute.charge);
             cusId = typeof charge.customer === "string" ? charge.customer : charge.customer?.id ?? null;
           } catch (err) {
             console.error(`[webhook] event=${event.id} failed to fetch charge:`, err);
@@ -288,7 +288,7 @@ export async function POST(req: Request) {
         let cusId: string | null = customerId;
         if (!cusId && typeof dispute.charge === "string") {
           try {
-            const charge = await stripe.charges.retrieve(dispute.charge);
+            const charge = await getStripe().charges.retrieve(dispute.charge);
             cusId = typeof charge.customer === "string" ? charge.customer : charge.customer?.id ?? null;
           } catch {}
         }
@@ -298,7 +298,7 @@ export async function POST(req: Request) {
         // If we won the dispute, restore Pro access (active sub still in Stripe)
         if (dispute.status === "won") {
           // Fetch active subscription from Stripe to verify still active before restoring
-          const stripeSubs = await stripe.subscriptions.list({ customer: cusId, status: "active", limit: 1 });
+          const stripeSubs = await getStripe().subscriptions.list({ customer: cusId, status: "active", limit: 1 });
           if (stripeSubs.data.length > 0) {
             const sub = stripeSubs.data[0];
             const interval = sub.items.data[0]?.price.recurring?.interval;

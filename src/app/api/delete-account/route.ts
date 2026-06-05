@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 
 export async function DELETE() {
   // 1. Verify the requester is authenticated
@@ -38,7 +38,7 @@ export async function DELETE() {
 
   if (sub?.stripe_subscription_id && sub.status === "active") {
     try {
-      await stripe.subscriptions.cancel(sub.stripe_subscription_id);
+      await getStripe().subscriptions.cancel(sub.stripe_subscription_id);
     } catch (err) {
       console.error("Failed to cancel Stripe subscription:", err);
       // Non-fatal: still proceed with account deletion
