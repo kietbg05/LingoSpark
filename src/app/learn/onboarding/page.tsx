@@ -42,7 +42,7 @@ export default function OnboardingPage() {
       if (!res.ok) throw new Error("Failed to save onboarding");
       router.push("/learn/assessment");
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError(t("error"));
       setStarting(false);
     }
   }

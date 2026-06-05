@@ -50,7 +50,7 @@ export default function ResultPage() {
         setCefrLevel(profile.cefr_level as CEFRBand);
         setLoading(false);
       } catch {
-        setError("Could not load your result. Please try again.");
+        setError(t("error"));
         setLoading(false);
       }
     });
@@ -80,7 +80,15 @@ export default function ResultPage() {
 
       <main className="max-w-sm mx-auto px-5 py-16 flex flex-col items-center text-center gap-8">
         {error ? (
-          <p className="text-sm text-red-500">{error}</p>
+          <div className="flex flex-col items-center gap-4">
+            <p className="text-sm text-red-500">{error}</p>
+            <button
+              onClick={() => window.location.reload()}
+              className="px-6 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-2xl hover:bg-blue-700 transition-colors"
+            >
+              {t("retryBtn")}
+            </button>
+          </div>
         ) : cefrLevel ? (
           <>
             {/* Big CEFR badge */}

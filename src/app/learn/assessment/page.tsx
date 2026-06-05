@@ -25,6 +25,8 @@ interface AnswerRecord {
 
 type Phase = "loading" | "testing" | "saving" | "error";
 
+const INFLIGHT_KEY = "lingospark_assessment_start_in_flight";
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function shuffle<T>(arr: T[]): T[] {
@@ -106,34 +108,50 @@ export default function AssessmentPage() {
 
       router.push("/learn/result");
     } catch {
-      setErrorMsg("Could not save your results. Please try again.");
+      setErrorMsg(t("errorSave"));
       setPhase("error");
     }
-  }, [router]);
+  }, [router, t]);
 
   // ── Init: auth + start session ─────────────────────────────────────────────
 
   useEffect(() => {
-    supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session) { router.replace("/"); return; }
+    if (sessionStorage.getItem(INFLIGHT_KEY)) return;
+    sessionStorage.setItem(INFLIGHT_KEY, "1");
+    let cancelled = false;
 
-      setAccessToken(session.access_token);
+    (async () => {
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (cancelled) return;
+        if (!session) { router.replace("/"); return; }
 
-      const res = await fetch("/api/learn/assessment/start", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
+        setAccessToken(session.access_token);
 
-      if (!res.ok) { setErrorMsg("Could not start assessment. Please try again."); setPhase("error"); return; }
+        const res = await fetch("/api/learn/assessment/start", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
 
-      const { session_id } = await res.json();
-      setSessionId(session_id);
+        if (cancelled) return;
 
-      // Load first band questions
-      setBandQuestions(loadBandQuestions("A1"));
-      setPhase("testing");
-    });
-  }, [router]);
+        if (!res.ok) { setErrorMsg(t("errorStart")); setPhase("error"); return; }
+
+        const { session_id } = await res.json();
+        if (cancelled) return;
+
+        setSessionId(session_id);
+        setBandQuestions(loadBandQuestions("A1"));
+        setPhase("testing");
+      } catch {
+        if (!cancelled) { setErrorMsg(t("errorStart")); setPhase("error"); }
+      } finally {
+        sessionStorage.removeItem(INFLIGHT_KEY);
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [router, t]);
 
   // ── Answer handler ─────────────────────────────────────────────────────────
 
@@ -219,7 +237,7 @@ export default function AssessmentPage() {
             onClick={() => window.location.reload()}
             className="px-6 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-2xl hover:bg-blue-700 transition-colors"
           >
-            Try Again
+            {t("retryBtn")}
           </button>
         </div>
       </div>

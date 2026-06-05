@@ -237,6 +237,7 @@
       "subtext": "Chúng tôi sẽ kiểm tra trình độ tiếng Anh hiện tại của bạn về từ vựng, ngữ pháp và đọc hiểu. Bài kiểm tra mất khoảng 5–10 phút.",
       "startBtn": "Bắt đầu kiểm tra",
       "note": "Tất cả câu hỏi đều là trắc nghiệm. Trả lời trung thực để có kết quả chính xác nhất.",
+      "error": "Đã xảy ra lỗi. Vui lòng thử lại.",
       "skills": {
         "vocabulary": "Từ vựng",
         "grammar": "Ngữ pháp",
@@ -251,6 +252,9 @@
       "of": "/",
       "correct": "Chính xác!",
       "incorrect": "Chưa đúng.",
+      "errorStart": "Không thể bắt đầu bài kiểm tra. Vui lòng thử lại.",
+      "errorSave": "Không thể lưu kết quả. Vui lòng thử lại.",
+      "retryBtn": "Thử lại",
       "skills": {
         "vocabulary": "Từ vựng",
         "grammar": "Ngữ pháp",
@@ -263,9 +267,11 @@
       "subtext": "Dựa trên kết quả bài kiểm tra.",
       "backToDashboard": "Quay lại trang chủ",
       "retakeBtn": "Làm lại bài kiểm tra",
+      "error": "Không thể tải kết quả. Vui lòng thử lại.",
+      "retryBtn": "Thử lại",
       "levels": {
         "A1": "Sơ cấp",
-        "A2": "Tiểu học",
+        "A2": "Cơ bản",
         "B1": "Trung cấp",
         "B2": "Trung cao cấp",
         "C1": "Nâng cao"
