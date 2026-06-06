@@ -226,7 +226,7 @@ export default function Dashboard() {
       {/* ── Header ─────────────────────────────────────────────── */}
       <header className="bg-zinc-900 border-b border-zinc-800">
         <div className="max-w-5xl mx-auto px-5 h-14 flex items-center justify-between">
-          <a href="/"><Logo theme="dark" /></a>
+          <a href="/teach"><Logo theme="dark" /></a>
           <div className="flex items-center gap-3">
             <LanguageSwitcher className="text-zinc-400 hover:text-white hover:bg-zinc-800" />
             <span className="text-xs text-zinc-500 hidden sm:block truncate max-w-[180px]">{user?.email}</span>
@@ -286,7 +286,7 @@ export default function Dashboard() {
             )}
 
             <a
-              href="/"
+              href="/teach"
               className="flex items-center gap-2 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-2xl transition-colors shadow-lg shadow-orange-500/20"
             >
               <Plus className="w-4 h-4" /> {t("newLesson")}
@@ -459,7 +459,7 @@ export default function Dashboard() {
             <h3 className="text-lg font-bold text-slate-800 mb-2">{t("noLessonsHeading")}</h3>
             <p className="text-sm text-slate-500 mb-6">{t("noLessonsDesc")}</p>
             <a
-              href="/"
+              href="/teach"
               className="inline-flex items-center gap-2 px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold rounded-2xl transition-colors"
             >
               <Sparkles className="w-4 h-4" /> {t("generateLesson")}
