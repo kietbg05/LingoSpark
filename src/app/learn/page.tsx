@@ -13,7 +13,7 @@ export default function LearnPage() {
   useEffect(() => {
     supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
       if (!session) {
-        router.replace("/");
+        router.replace("/learn/landing");
         return;
       }
 
