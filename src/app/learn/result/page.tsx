@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowLeft, Bot, RefreshCw, Sparkles } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 import { Logo } from "@/components/Logo";
 import type { CEFRBand } from "@/lib/learn/cefr";
@@ -105,6 +105,13 @@ export default function ResultPage() {
             </div>
 
             <div className="flex flex-col gap-3 w-full">
+              <a
+                href="/learn/tutor"
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-2xl transition-colors shadow-lg shadow-blue-500/20"
+              >
+                <Bot className="w-4 h-4" />
+                Bắt đầu học với gia sư AI
+              </a>
               <a
                 href="/dashboard"
                 className="flex items-center justify-center gap-2 px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold rounded-2xl transition-colors"
