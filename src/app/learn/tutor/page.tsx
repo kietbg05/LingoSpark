@@ -115,7 +115,14 @@ export default function LearnTutorPage() {
       });
 
       if (!res.ok) {
-        throw new TutorRequestError(res.status);
+        const errorBody = await readTutorErrorBody(res);
+        if (process.env.NODE_ENV === "development") {
+          console.error("AI tutor chat request failed", {
+            status: res.status,
+            body: errorBody,
+          });
+        }
+        throw new TutorRequestError(res.status, errorBody);
       }
 
       const data = await res.json();
@@ -298,22 +305,38 @@ function BubbleIcon({ role }: { role: ChatRole }) {
 }
 
 class TutorRequestError extends Error {
-  constructor(public status: number) {
+  constructor(public status: number, public body: unknown) {
     super(`Tutor request failed with status ${status}`);
     this.name = "TutorRequestError";
   }
 }
 
+async function readTutorErrorBody(res: Response): Promise<unknown> {
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
 function messageForStatus(status: number | null): string {
   switch (status) {
+    case 400:
+      return "Tin nhắn không hợp lệ.";
     case 401:
       return "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.";
     case 412:
-      return "Bạn cần hoàn tất phần bắt đầu trước khi học với gia sư AI.";
+      return "Bạn cần hoàn tất hồ sơ học viên trước.";
     case 429:
-      return "Bạn đang gửi hơi nhanh. Hãy chờ một chút rồi thử lại.";
+      return "Bạn gửi quá nhanh. Vui lòng thử lại sau.";
+    case 500:
+      return "Lỗi lưu dữ liệu học tập. Vui lòng thử lại.";
+    case 502:
+      return "Gia sư AI đang gặp lỗi từ model. Vui lòng thử lại.";
     case 503:
-      return "Gia sư AI đang tạm thời không khả dụng. Vui lòng thử lại sau.";
+      return "Gia sư AI chưa được cấu hình.";
+    case 504:
+      return "Gia sư AI phản hồi quá lâu. Vui lòng thử lại.";
     default:
       return "Chưa gửi được tin nhắn. Vui lòng thử lại.";
   }
