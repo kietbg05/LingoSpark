@@ -26,6 +26,11 @@ interface AnswerRecord {
 type Phase = "loading" | "testing" | "saving" | "error";
 
 const START_TIMEOUT_MS = 10_000;
+const NOT_LEARNED_CHOICE_LABEL = "Tôi chưa học cái này";
+const NOT_LEARNED_CHOICE_INDEX = 4;
+const NOT_LEARNED_QUESTION_ID_SUFFIX = "__not_learned";
+const ANTI_GUESS_INSTRUCTION =
+  "Nếu bạn chưa biết câu trả lời, hãy chọn “Tôi chưa học cái này”. Đừng đoán bừa, vì app sẽ chọn bài học quá khó cho bạn.";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -207,11 +212,14 @@ export default function AssessmentPage() {
     if (showFeedback || phase !== "testing" || !accessToken) return;
 
     const question    = bandQuestions[currentQIndex];
-    const isCorrect   = choiceIndex === question.correct_index;
+    const isNotLearned = choiceIndex === NOT_LEARNED_CHOICE_INDEX;
+    const isCorrect   = !isNotLearned && choiceIndex === question.correct_index;
     const newBandState = recordAnswer(bandState, isCorrect);
 
     const newAnswer: AnswerRecord = {
-      question_id: question.id,
+      question_id: isNotLearned
+        ? `${question.id}${NOT_LEARNED_QUESTION_ID_SUFFIX}`
+        : question.id,
       skill_area:  question.skill_area,
       cefr_band:   question.cefr_band,
       is_correct:  isCorrect,
@@ -347,6 +355,10 @@ export default function AssessmentPage() {
           </span>
         </div>
 
+        <p className="text-sm leading-relaxed text-slate-500 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3">
+          {ANTI_GUESS_INSTRUCTION}
+        </p>
+
         {/* Prompt */}
         <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
           <p className="text-base font-semibold text-slate-800 whitespace-pre-line leading-relaxed">
@@ -356,7 +368,7 @@ export default function AssessmentPage() {
 
         {/* Choices */}
         <div className="flex flex-col gap-3">
-          {question.choices.map((choice, i) => {
+          {[...question.choices, NOT_LEARNED_CHOICE_LABEL].map((choice, i) => {
             const isSelected = selectedChoice === i;
             const isCorrect  = i === question.correct_index;
 

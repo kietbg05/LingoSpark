@@ -95,6 +95,10 @@ export default function OnboardingPage() {
           {t("note")}
         </p>
 
+        <p className="text-sm leading-relaxed text-slate-500 bg-blue-50 border border-blue-100 rounded-2xl px-4 py-3 max-w-md">
+          {t("antiGuessNote")}
+        </p>
+
         {error && (
           <p className="text-sm text-red-500">{error}</p>
         )}

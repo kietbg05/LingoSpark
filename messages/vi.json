@@ -237,6 +237,7 @@
       "subtext": "Chúng tôi sẽ kiểm tra trình độ tiếng Anh hiện tại của bạn về từ vựng, ngữ pháp và đọc hiểu. Bài kiểm tra mất khoảng 5–10 phút.",
       "startBtn": "Bắt đầu kiểm tra",
       "note": "Tất cả câu hỏi đều là trắc nghiệm. Trả lời trung thực để có kết quả chính xác nhất.",
+      "antiGuessNote": "Nếu bạn chưa biết câu trả lời, hãy chọn “Tôi chưa học cái này”. Đừng đoán bừa, vì app sẽ chọn bài học quá khó cho bạn.",
       "error": "Đã xảy ra lỗi. Vui lòng thử lại.",
       "skills": {
         "vocabulary": "Từ vựng",

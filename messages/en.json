@@ -237,6 +237,7 @@
       "subtext": "We will test your current English level across vocabulary, grammar, and reading comprehension. This takes about 5–10 minutes.",
       "startBtn": "Start Assessment",
       "note": "All questions are multiple choice. Answer honestly for the best result.",
+      "antiGuessNote": "If you do not know the answer, choose “Tôi chưa học cái này”. Do not guess randomly, because the app may choose lessons that are too difficult for you.",
       "error": "Something went wrong. Please try again.",
       "skills": {
         "vocabulary": "Vocabulary",

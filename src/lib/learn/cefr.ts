@@ -5,8 +5,8 @@ export const CEFR_BANDS = ["A1", "A2", "B1", "B2", "C1"] as const;
 export type CEFRBand = (typeof CEFR_BANDS)[number];
 
 // Tuning knobs in one place
-export const PASS_THRESHOLD         = 0.70; // correct rate needed to advance a band
-export const MIN_QUESTIONS_PER_BAND = 3;    // minimum questions before any decision
+export const PASS_THRESHOLD         = 0.80; // correct rate needed to advance a band
+export const MIN_QUESTIONS_PER_BAND = 4;    // minimum questions before any upward move
 export const CONSECUTIVE_FAIL_CAP   = 3;    // stop after N wrong answers in a row
 export const QUESTION_CAP_PER_BAND  = 5;    // max questions shown per band
 

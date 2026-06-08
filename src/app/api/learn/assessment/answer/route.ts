@@ -11,6 +11,7 @@ interface AnswerPayload {
 
 const VALID_SKILLS = ["vocabulary", "grammar", "listening"] as const;
 const VALID_BANDS  = ["A1", "A2", "B1", "B2", "C1"] as const;
+const NOT_LEARNED_QUESTION_ID_SUFFIX = "__not_learned";
 
 export async function POST(req: Request) {
   if (!supabase) return NextResponse.json({ error: "Service unavailable" }, { status: 503 });
@@ -40,8 +41,13 @@ export async function POST(req: Request) {
 
     // Validate and shape each answer row
     const rows = (answers as AnswerPayload[]).map(a => {
+      const questionId = typeof a.question_id === "string" ? a.question_id.trim() : "";
+      const baseQuestionId = questionId.endsWith(NOT_LEARNED_QUESTION_ID_SUFFIX)
+        ? questionId.slice(0, -NOT_LEARNED_QUESTION_ID_SUFFIX.length)
+        : questionId;
+
       if (
-        typeof a.question_id !== "string" ||
+        !baseQuestionId ||
         !VALID_SKILLS.includes(a.skill_area as typeof VALID_SKILLS[number]) ||
         !VALID_BANDS.includes(a.cefr_band as typeof VALID_BANDS[number]) ||
         typeof a.is_correct !== "boolean"
@@ -50,7 +56,7 @@ export async function POST(req: Request) {
       return {
         session_id:  session_id,
         user_id:     user.id,
-        question_id: a.question_id,
+        question_id: questionId,
         skill_area:  a.skill_area,
         cefr_band:   a.cefr_band,
         is_correct:  a.is_correct,
