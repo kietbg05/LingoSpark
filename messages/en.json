@@ -277,6 +277,25 @@
         "B2": "Upper Intermediate",
         "C1": "Advanced"
       }
+    },
+    "listeningAssessment": {
+      "loading": "Preparing listening check…",
+      "eyebrow": "Listening comprehension check",
+      "intro": "This check only measures listening comprehension. Listen to the audio and choose the correct answer. There is no speaking and no correction in this test.",
+      "band": "Listening",
+      "question": "Question",
+      "of": "of",
+      "audioLabel": "Listen to the audio",
+      "audioHint": "You can replay it if needed.",
+      "listeningOnly": "Listening",
+      "resultHeading": "Your Listening Result",
+      "resultSubtext": "Listening score: {score}/100 · {correct}/{total} correct.",
+      "safeResultNote": "This result is saved only to your listening profile. It does not lower your main CEFR level and does not unlock conversation or correction.",
+      "backToResult": "Back to main result",
+      "retakeBtn": "Retake listening",
+      "retryBtn": "Try again",
+      "errorStart": "Could not start the listening check. Please try again.",
+      "errorAnswer": "Could not save your answer. Please try again."
     }
   },
   "dashboard": {

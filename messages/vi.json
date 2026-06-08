@@ -277,6 +277,25 @@
         "B2": "Trung cao cấp",
         "C1": "Nâng cao"
       }
+    },
+    "listeningAssessment": {
+      "loading": "Đang chuẩn bị bài nghe…",
+      "eyebrow": "Kiểm tra nghe hiểu",
+      "intro": "Bài này chỉ kiểm tra khả năng nghe hiểu. Bạn chỉ nghe audio và chọn đáp án đúng. Không có phần nói và không có sửa lỗi trong bài kiểm tra này.",
+      "band": "Nghe",
+      "question": "Câu",
+      "of": "/",
+      "audioLabel": "Nghe audio",
+      "audioHint": "Bạn có thể nghe lại nếu cần.",
+      "listeningOnly": "Nghe",
+      "resultHeading": "Kết quả nghe hiểu của bạn",
+      "resultSubtext": "Điểm nghe: {score}/100 · Đúng {correct}/{total} câu.",
+      "safeResultNote": "Kết quả này chỉ lưu vào hồ sơ nghe hiểu. Nó không làm giảm trình độ CEFR chính và không mở khóa hội thoại hay sửa lỗi.",
+      "backToResult": "Quay lại kết quả chính",
+      "retakeBtn": "Làm lại bài nghe",
+      "retryBtn": "Thử lại",
+      "errorStart": "Không thể bắt đầu bài nghe. Vui lòng thử lại.",
+      "errorAnswer": "Không thể lưu câu trả lời. Vui lòng thử lại."
     }
   },
   "dashboard": {
