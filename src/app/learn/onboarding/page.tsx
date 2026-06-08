@@ -18,7 +18,7 @@ export default function OnboardingPage() {
   // Auth guard
   useEffect(() => {
     supabaseClient.auth.getSession().then(({ data: { session } }) => {
-      if (!session) router.replace("/");
+      if (!session) router.replace("/learn/landing");
       else setLoading(false);
     });
   }, [router]);
@@ -28,7 +28,7 @@ export default function OnboardingPage() {
     setError(null);
     try {
       const { data: { session } } = await supabaseClient.auth.getSession();
-      if (!session) { router.replace("/"); return; }
+      if (!session) { router.replace("/learn/landing"); return; }
 
       const res = await fetch("/api/learn/profile", {
         method: "POST",

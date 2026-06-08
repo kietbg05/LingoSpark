@@ -1,8 +1,41 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowLeft, BookOpen, CheckCircle2, Sparkles } from "lucide-react";
+import { AuthModal } from "@/components/AuthModal";
 import { Logo } from "@/components/Logo";
+import { supabaseClient } from "@/lib/supabase-client";
 
 export default function LearnLandingPage() {
+  const router = useRouter();
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(false);
+
+  async function handleStart() {
+    setCheckingSession(true);
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+
+      if (session) {
+        router.push("/learn");
+        return;
+      }
+
+      setShowAuthModal(true);
+    } catch {
+      setShowAuthModal(true);
+    } finally {
+      setCheckingSession(false);
+    }
+  }
+
+  function handleAuthSuccess() {
+    setShowAuthModal(false);
+    router.push("/learn");
+  }
+
   return (
     <div className="min-h-screen bg-zinc-950 flex flex-col">
       {/* Nav */}
@@ -52,14 +85,18 @@ export default function LearnLandingPage() {
           </div>
 
           {/* CTA */}
-          <a
-            href="/learn"
+          <button
+            onClick={handleStart}
+            disabled={checkingSession}
             className="inline-flex items-center gap-2 px-7 py-3.5 bg-blue-500 hover:bg-blue-400 text-white text-sm font-bold rounded-full transition-all shadow-xl shadow-blue-500/20 hover:-translate-y-0.5"
           >
-            <BookOpen className="w-4 h-4" />
+            {checkingSession
+              ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              : <BookOpen className="w-4 h-4" />
+            }
             Bắt đầu miễn phí
             <ArrowRight className="w-4 h-4" />
-          </a>
+          </button>
         </div>
       </main>
 
@@ -72,6 +109,15 @@ export default function LearnLandingPage() {
           <span>© 2026 LingoSpark</span>
         </div>
       </footer>
+
+      {showAuthModal && (
+        <AuthModal
+          redirectPath="/learn"
+          initialTab="signup"
+          onClose={() => setShowAuthModal(false)}
+          onSuccess={handleAuthSuccess}
+        />
+      )}
     </div>
   );
 }

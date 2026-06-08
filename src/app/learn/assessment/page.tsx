@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Sparkles, CheckCircle, XCircle } from "lucide-react";
@@ -25,7 +25,7 @@ interface AnswerRecord {
 
 type Phase = "loading" | "testing" | "saving" | "error";
 
-const INFLIGHT_KEY = "lingospark_assessment_start_in_flight";
+const START_TIMEOUT_MS = 10_000;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -42,6 +42,28 @@ function loadBandQuestions(band: CEFRBand): Question[] {
   return shuffle(getQuestionsByBand(band)).slice(0, QUESTION_CAP_PER_BAND);
 }
 
+async function startAssessmentSession(token: string): Promise<string> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), START_TIMEOUT_MS);
+
+  try {
+    const res = await fetch("/api/learn/assessment/start", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal,
+    });
+
+    if (!res.ok) throw new Error("Start API failed");
+
+    const { session_id } = await res.json();
+    if (typeof session_id !== "string") throw new Error("Missing session_id");
+
+    return session_id;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 const BAND_COLOR: Record<CEFRBand, string> = {
   A1: "bg-green-50  text-green-700  border-green-200",
   A2: "bg-teal-50   text-teal-700   border-teal-200",
@@ -55,6 +77,7 @@ const BAND_COLOR: Record<CEFRBand, string> = {
 export default function AssessmentPage() {
   const t      = useTranslations("learn.assessment");
   const router = useRouter();
+  const startSessionPromiseRef = useRef<Promise<string> | null>(null);
 
   // Auth
   const [accessToken, setAccessToken] = useState<string | null>(null);
@@ -75,16 +98,28 @@ export default function AssessmentPage() {
 
   // ── Finish assessment ──────────────────────────────────────────────────────
 
+  const ensureSessionId = useCallback(async (token: string): Promise<string> => {
+    if (sessionId) return sessionId;
+
+    if (!startSessionPromiseRef.current) {
+      startSessionPromiseRef.current = startAssessmentSession(token);
+    }
+
+    const sid = await startSessionPromiseRef.current;
+    setSessionId(sid);
+    return sid;
+  }, [sessionId]);
+
   const finishAssessment = useCallback(async (
     finalAnswers: AnswerRecord[],
     finalPassedBands: CEFRBand[],
     token: string,
-    sid: string,
   ) => {
     setPhase("saving");
     const cefrResult = deriveCEFRResult(finalPassedBands);
 
     try {
+      const sid = await ensureSessionId(token);
       const headers = {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
@@ -111,42 +146,37 @@ export default function AssessmentPage() {
       setErrorMsg(t("errorSave"));
       setPhase("error");
     }
-  }, [router, t]);
+  }, [ensureSessionId, router, t]);
 
   // ── Init: auth + start session ─────────────────────────────────────────────
 
   useEffect(() => {
-    if (sessionStorage.getItem(INFLIGHT_KEY)) return;
-    sessionStorage.setItem(INFLIGHT_KEY, "1");
     let cancelled = false;
 
     (async () => {
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (cancelled) return;
-        if (!session) { router.replace("/"); return; }
+        if (!session) { router.replace("/learn/landing"); return; }
 
         setAccessToken(session.access_token);
-
-        const res = await fetch("/api/learn/assessment/start", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${session.access_token}` },
-        });
-
-        if (cancelled) return;
-
-        if (!res.ok) { setErrorMsg(t("errorStart")); setPhase("error"); return; }
-
-        const { session_id } = await res.json();
-        if (cancelled) return;
-
-        setSessionId(session_id);
         setBandQuestions(loadBandQuestions("A1"));
         setPhase("testing");
+
+        const startPromise = startAssessmentSession(session.access_token);
+        startSessionPromiseRef.current = startPromise;
+        startPromise
+          .then((sid) => {
+            if (!cancelled) setSessionId(sid);
+          })
+          .catch(() => {
+            if (!cancelled && startSessionPromiseRef.current === startPromise) {
+              startSessionPromiseRef.current = null;
+              setErrorMsg(t("errorStart"));
+            }
+          });
       } catch {
         if (!cancelled) { setErrorMsg(t("errorStart")); setPhase("error"); }
-      } finally {
-        sessionStorage.removeItem(INFLIGHT_KEY);
       }
     })();
 
@@ -155,8 +185,26 @@ export default function AssessmentPage() {
 
   // ── Answer handler ─────────────────────────────────────────────────────────
 
+  async function retryStartSession() {
+    if (!accessToken) return;
+
+    setErrorMsg(null);
+    const startPromise = startAssessmentSession(accessToken);
+    startSessionPromiseRef.current = startPromise;
+
+    try {
+      const sid = await startPromise;
+      setSessionId(sid);
+    } catch {
+      if (startSessionPromiseRef.current === startPromise) {
+        startSessionPromiseRef.current = null;
+      }
+      setErrorMsg(t("errorStart"));
+    }
+  }
+
   async function handleAnswer(choiceIndex: number) {
-    if (showFeedback || phase !== "testing" || !sessionId || !accessToken) return;
+    if (showFeedback || phase !== "testing" || !accessToken) return;
 
     const question    = bandQuestions[currentQIndex];
     const isCorrect   = choiceIndex === question.correct_index;
@@ -186,14 +234,14 @@ export default function AssessmentPage() {
 
       if (!next) {
         // Passed C1 — top of scale
-        await finishAssessment(newAllAnswers, newPassed, accessToken, sessionId);
+        await finishAssessment(newAllAnswers, newPassed, accessToken);
       } else {
         setBandState(freshBandState(next));
         setBandQuestions(loadBandQuestions(next));
         setCurrentQIndex(0);
       }
     } else if (shouldStop(newBandState) || currentQIndex + 1 >= bandQuestions.length) {
-      await finishAssessment(newAllAnswers, passedBands, accessToken, sessionId);
+      await finishAssessment(newAllAnswers, passedBands, accessToken);
     } else {
       setBandState(newBandState);
       setCurrentQIndex(i => i + 1);
@@ -277,6 +325,18 @@ export default function AssessmentPage() {
 
       {/* Question card */}
       <main className="max-w-xl mx-auto px-5 py-10 flex flex-col gap-6">
+        {errorMsg && (
+          <div className="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between">
+            <p className="text-sm text-red-600">{errorMsg}</p>
+            <button
+              onClick={retryStartSession}
+              className="shrink-0 px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors"
+            >
+              {t("retryBtn")}
+            </button>
+          </div>
+        )}
+
         {/* Skill area + question counter */}
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">

@@ -35,7 +35,7 @@ export default function ResultPage() {
 
   useEffect(() => {
     supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
-      if (!session) { router.replace("/"); return; }
+      if (!session) { router.replace("/learn/landing"); return; }
 
       try {
         const res = await fetch("/api/learn/profile", {

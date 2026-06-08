@@ -9,6 +9,8 @@ import { useTranslations } from "next-intl";
 
 interface AuthModalProps {
   reason?: "trial_limit" | "usage_limit";
+  redirectPath?: string;
+  initialTab?: "signup" | "signin";
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -25,9 +27,9 @@ function GoogleIcon() {
   );
 }
 
-export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
+export function AuthModal({ reason, redirectPath = "/", initialTab, onClose, onSuccess }: AuthModalProps) {
   const t = useTranslations("auth");
-  const [tab, setTab]             = useState<"signup" | "signin">(reason ? "signup" : "signin");
+  const [tab, setTab]             = useState<"signup" | "signin">(initialTab ?? (reason ? "signup" : "signin"));
   const [email, setEmail]         = useState("");
   const [password, setPassword]   = useState("");
   const [loading, setLoading]     = useState(false);
@@ -59,7 +61,9 @@ export function AuthModal({ reason, onClose, onSuccess }: AuthModalProps) {
     try {
       const { error } = await supabaseClient.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectPath)}`,
+        },
       });
       if (error) {
         setError(error.message);
