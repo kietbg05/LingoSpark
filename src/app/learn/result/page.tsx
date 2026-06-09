@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Bot, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowLeft, Bot, Mic, RefreshCw, Sparkles } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 import { Logo } from "@/components/Logo";
 import type { CEFRBand } from "@/lib/learn/cefr";
@@ -27,6 +27,7 @@ const BAND_RING: Record<string, string> = {
 
 export default function ResultPage() {
   const t      = useTranslations("learn.result");
+  const pt     = useTranslations("learn.pronunciationPractice");
   const router = useRouter();
 
   const [cefrLevel, setCefrLevel] = useState<CEFRBand | null>(null);
@@ -105,6 +106,27 @@ export default function ResultPage() {
             </div>
 
             <div className="flex flex-col gap-3 w-full">
+              {(cefrLevel === "A1" || cefrLevel === "A2") && (
+                <a
+                  href="/learn/pronunciation-readiness"
+                  className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 hover:bg-amber-100 px-4 py-3 text-left transition-colors"
+                >
+                  <span className="mt-0.5 w-9 h-9 rounded-xl bg-white/80 border border-amber-200 flex items-center justify-center shrink-0 text-amber-600">
+                    <Mic className="w-4 h-4" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-sm font-bold text-amber-900">
+                      {pt("ctaTitle")}
+                    </span>
+                    <span className="mt-1 block text-xs leading-relaxed text-amber-800/80">
+                      {pt("ctaBody")}
+                    </span>
+                    <span className="mt-2 inline-flex text-xs font-bold text-amber-700">
+                      {pt("ctaButton")}
+                    </span>
+                  </span>
+                </a>
+              )}
               <a
                 href="/learn/tutor"
                 className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-2xl transition-colors shadow-lg shadow-blue-500/20"
