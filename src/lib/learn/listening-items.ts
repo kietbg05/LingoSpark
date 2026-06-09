@@ -10,12 +10,13 @@ export interface ListeningItem {
   id: string;
   cefrBand: CEFRBand;
   audioSrc: string;
+  audioScript: string;
   question: string;
   choices: [string, string, string, string];
   correctIndex: 0 | 1 | 2 | 3;
 }
 
-export type ListeningItemMeta = Omit<ListeningItem, "correctIndex">;
+export type ListeningItemMeta = Omit<ListeningItem, "audioScript" | "correctIndex">;
 
 export interface ListeningAnswerForScore {
   cefr_band: string;
@@ -27,36 +28,40 @@ export const LISTENING_ITEMS: ListeningItem[] = [
     id: "phase3a_a1_001",
     cefrBand: "A1",
     audioSrc: "/audio/listening/phase3a/a1-001.mp3",
-    question: "Người nói muốn uống gì?",
-    choices: ["Nước", "Cà phê", "Trà", "Sữa"],
+    audioScript: "Hello, my name is Ben. I am in the park. I like apples, and I drink water every day.",
+    question: "Ben đang ở đâu?",
+    choices: ["Ở công viên", "Ở trường", "Ở chợ", "Ở nhà"],
     correctIndex: 0,
   },
   {
     id: "phase3a_a1_002",
     cefrBand: "A1",
     audioSrc: "/audio/listening/phase3a/a1-002.mp3",
-    question: "Cuộc hẹn bắt đầu lúc mấy giờ?",
-    choices: ["7 giờ", "8 giờ", "9 giờ", "10 giờ"],
-    correctIndex: 2,
+    audioScript: "This is Anna. She gets up at seven. She eats breakfast at home. Then she goes to school.",
+    question: "Anna thức dậy lúc mấy giờ?",
+    choices: ["6 giờ", "7 giờ", "8 giờ", "9 giờ"],
+    correctIndex: 1,
   },
   {
     id: "phase3a_a2_001",
     cefrBand: "A2",
     audioSrc: "/audio/listening/phase3a/a2-001.mp3",
-    question: "Vì sao Mai đến muộn?",
-    choices: ["Xe buýt đến trễ", "Cô ấy bị ốm", "Trời mưa to", "Cô ấy quên lịch"],
+    audioScript: "Hi Linh, I went to the supermarket yesterday, but it was closed. I will go again tomorrow morning to buy milk and bread.",
+    question: "Khi nào người nói sẽ đi siêu thị lại?",
+    choices: ["Sáng mai", "Tối nay", "Chiều hôm qua", "Tuần sau"],
     correctIndex: 0,
   },
   {
     id: "phase3a_b1_001",
     cefrBand: "B1",
     audioSrc: "/audio/listening/phase3a/b1-001.mp3",
-    question: "Người nói nghĩ gì về khóa học mới?",
+    audioScript: "I started taking the bus to work last month. It is slower than driving, but I can read on the way and spend less money on petrol.",
+    question: "Vì sao người nói vẫn thích đi xe buýt?",
     choices: [
-      "Quá dễ cho mọi học viên",
-      "Hữu ích nhưng cần thêm thời gian luyện tập",
-      "Không phù hợp với người mới bắt đầu",
-      "Chỉ tập trung vào ngữ pháp",
+      "Vì xe buýt luôn nhanh hơn lái xe",
+      "Vì có thể đọc sách và tiết kiệm tiền xăng",
+      "Vì nơi làm việc rất gần nhà",
+      "Vì người nói không biết lái xe",
     ],
     correctIndex: 1,
   },
@@ -67,7 +72,7 @@ export function getListeningItem(itemId: string): ListeningItem | null {
 }
 
 export function getListeningItemMetadata(): ListeningItemMeta[] {
-  return LISTENING_ITEMS.map(({ correctIndex, ...item }) => item);
+  return LISTENING_ITEMS.map(({ audioScript, correctIndex, ...item }) => item);
 }
 
 export function isValidSelectedIndex(value: unknown): value is 0 | 1 | 2 | 3 {
