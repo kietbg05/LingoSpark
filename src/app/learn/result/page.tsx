@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Bot, Mic, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowLeft, Bot, Headphones, Mic, RefreshCw, Sparkles } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 import { Logo } from "@/components/Logo";
 import type { CEFRBand } from "@/lib/learn/cefr";
@@ -128,8 +128,15 @@ export default function ResultPage() {
                 </a>
               )}
               <a
-                href="/learn/tutor"
+                href="/learn/listening-assessment"
                 className="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-2xl transition-colors shadow-lg shadow-blue-500/20"
+              >
+                <Headphones className="w-4 h-4" />
+                Tiếp tục quiz nghe hiểu
+              </a>
+              <a
+                href="/learn/tutor"
+                className="flex items-center justify-center gap-2 px-6 py-3 bg-white hover:bg-slate-50 border border-blue-200 text-blue-700 text-sm font-bold rounded-2xl transition-colors"
               >
                 <Bot className="w-4 h-4" />
                 Bắt đầu học với gia sư AI
