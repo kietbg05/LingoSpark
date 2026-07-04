@@ -44,6 +44,15 @@ export function AuthModal({ reason, redirectPath = "/", initialTab, onClose, onS
     setTab(t); setError(null); setSignupSuccess(false); setAgreedToTerms(false); setForgotPassword(false); setResetSent(false);
   };
 
+  const waitForSession = async () => {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) return session;
+      await new Promise(resolve => setTimeout(resolve, 150));
+    }
+    return null;
+  };
+
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true); setError(null);
@@ -111,6 +120,12 @@ export function AuthModal({ reason, redirectPath = "/", initialTab, onClose, onS
         setLoading(false);
         return;
       }
+      const session = await waitForSession();
+      if (!session) {
+        setError("Sign-in succeeded, but the browser did not save the session. Please try again.");
+        setLoading(false);
+        return;
+      }
       setSignupSuccess(true);
       // Fire welcome email (fire-and-forget)
       fetch("/api/auth/send-welcome", { method: "POST" }).catch(() => {});
@@ -124,7 +139,12 @@ export function AuthModal({ reason, redirectPath = "/", initialTab, onClose, onS
             : error.message
         );
       } else {
-        onSuccess();
+        const session = await waitForSession();
+        if (session) {
+          onSuccess();
+        } else {
+          setError("Sign-in succeeded, but the browser did not save the session. Please try again.");
+        }
       }
     }
 

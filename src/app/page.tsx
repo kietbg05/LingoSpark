@@ -3,7 +3,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, ArrowRight, BookOpen, GraduationCap } from "lucide-react";
+import { ArrowRight, BookOpen, GraduationCap } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export default function ProductChooser() {
@@ -20,44 +20,30 @@ export default function ProductChooser() {
 
   return (
     <div className="min-h-screen bg-zinc-950 flex flex-col">
-      {/* Nav */}
-      <nav className="flex items-center justify-center px-5 h-16 border-b border-white/5">
-        <Logo theme="dark" />
-      </nav>
-
       {/* Main */}
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-16">
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 mb-6 text-xs font-semibold text-zinc-300">
-            <Sparkles className="w-3.5 h-3.5 text-orange-400" />
-            <span>Chào mừng đến với LingoSpark</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight mb-3">
-            Bạn muốn làm gì hôm nay?
-          </h1>
-          <p className="text-zinc-400 text-sm sm:text-base max-w-sm mx-auto leading-relaxed">
-            Choose your experience below.
-          </p>
+      <main className="flex-1 flex flex-col items-center justify-center px-4 py-16 sm:py-20">
+        <div className="mb-14 sm:mb-16">
+          <Logo theme="dark" size="lg" />
         </div>
 
-        <div className="w-full max-w-2xl grid sm:grid-cols-2 gap-4">
+        <div className="w-full max-w-3xl grid sm:grid-cols-2 gap-4">
           {/* Teacher card */}
           <a
             href="/teach"
-            className="group relative flex flex-col gap-5 rounded-[28px] border border-white/8 bg-white/5 p-7 hover:bg-white/8 hover:border-orange-500/30 transition-all duration-200 hover:-translate-y-1"
+            className="group relative flex min-h-72 flex-col gap-5 rounded-lg border border-white/10 bg-white/[0.04] p-7 transition-all duration-200 hover:-translate-y-1 hover:border-orange-400/40 hover:bg-white/[0.07]"
           >
-            <div className="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/20 flex items-center justify-center group-hover:bg-orange-500/20 transition-colors">
+            <div className="w-11 h-11 rounded-lg bg-orange-500/15 border border-orange-500/20 flex items-center justify-center group-hover:bg-orange-500/20 transition-colors">
               <GraduationCap className="w-6 h-6 text-orange-400" />
             </div>
             <div className="flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-orange-400 mb-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-orange-400 mb-2">
                 Dành cho giáo viên &amp; gia sư
               </p>
-              <h2 className="text-xl font-bold text-white mb-2 leading-snug">
-                Lesson Plan
+              <h2 className="text-2xl font-bold text-white mb-3 leading-snug">
+                Soạn giáo án nhanh
               </h2>
               <p className="text-zinc-400 text-sm leading-relaxed">
-                Tạo giáo án tiếng Anh bằng AI trong vài giây. Từ vựng, câu hỏi thảo luận, đóng vai — sẵn sàng chia sẻ.
+                Tạo lesson plan tiếng Anh rõ ràng, có hoạt động, câu hỏi thảo luận và role-play để dùng ngay trên lớp.
               </p>
             </div>
             <div className="flex items-center gap-1.5 text-orange-400 text-sm font-semibold">
@@ -68,20 +54,20 @@ export default function ProductChooser() {
           {/* Student card */}
           <a
             href="/learn/landing"
-            className="group relative flex flex-col gap-5 rounded-[28px] border border-white/8 bg-white/5 p-7 hover:bg-white/8 hover:border-blue-500/30 transition-all duration-200 hover:-translate-y-1"
+            className="group relative flex min-h-72 flex-col gap-5 rounded-lg border border-white/10 bg-white/[0.04] p-7 transition-all duration-200 hover:-translate-y-1 hover:border-blue-400/40 hover:bg-white/[0.07]"
           >
-            <div className="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
+            <div className="w-11 h-11 rounded-lg bg-blue-500/15 border border-blue-500/20 flex items-center justify-center group-hover:bg-blue-500/20 transition-colors">
               <BookOpen className="w-6 h-6 text-blue-400" />
             </div>
             <div className="flex-1">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-blue-400 mb-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-blue-400 mb-2">
                 Dành cho học viên
               </p>
-              <h2 className="text-xl font-bold text-white mb-2 leading-snug">
-                Gia sư tự học
+              <h2 className="text-2xl font-bold text-white mb-3 leading-snug">
+                Học cùng gia sư AI
               </h2>
               <p className="text-zinc-400 text-sm leading-relaxed">
-                Học tiếng Anh theo tốc độ của riêng bạn với gia sư AI cá nhân hóa.
+                Luyện tiếng Anh theo trình độ và mục tiêu cá nhân, bắt đầu bằng lộ trình phù hợp với bạn.
               </p>
             </div>
             <div className="flex items-center gap-1.5 text-blue-400 text-sm font-semibold">

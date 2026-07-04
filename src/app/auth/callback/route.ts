@@ -6,6 +6,7 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const rawNext = searchParams.get("next") ?? "/";
   const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/";
+  const failurePath = next.startsWith("/learn") ? "/learn/landing" : "/";
 
   if (code) {
     // Must set cookies on the response object, not via next/headers
@@ -34,5 +35,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(`${origin}/?error=auth_callback_failed`);
+  return NextResponse.redirect(`${origin}${failurePath}?error=auth_callback_failed`);
 }
