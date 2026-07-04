@@ -3,6 +3,7 @@
 
 import { useState, useRef, useCallback, memo } from "react";
 import { useTranslations } from "next-intl";
+import { getLearningProgressionLabel } from "@/lib/learn/progression";
 
 // Escape HTML so dangerouslySetInnerHTML is safe with AI-generated text
 const esc = (s: string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -120,6 +121,7 @@ IdiomCard.displayName = "IdiomCard";
 export function MaterialPreview({ topic, level, duration, tone, language, content }: MaterialPreviewProps) {
   const t = useTranslations("preview");
   const displayTopic = content?.topic ?? topic;
+  const displayLevel = getLearningProgressionLabel(level);
   const isVietnamese = language === "Vietnamese" || (!language && content?.tone_practice?.length > 0);
   const [playingId, setPlayingId]   = useState<string | null>(null);
   const playingIdRef                = useRef<string | null>(null);
@@ -185,7 +187,7 @@ export function MaterialPreview({ topic, level, duration, tone, language, conten
                 </span>
               )}
               <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full print:text-black print:bg-slate-100">
-                {level}
+                {displayLevel}
               </span>
               <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full print:text-black print:bg-slate-100">
                 {duration}

@@ -1,6 +1,7 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { getLearningProgressionDisplay } from "@/lib/learn/progression";
 
 const VALID_BANDS = ["A1", "A2", "B1", "B2", "C1"] as const;
 
@@ -56,7 +57,10 @@ export async function POST(req: Request) {
 
     if (profileError) return NextResponse.json({ error: "DB error" }, { status: 500 });
 
-    return NextResponse.json({ cefr_result });
+    return NextResponse.json({
+      cefr_result,
+      levelDisplay: getLearningProgressionDisplay(cefr_result),
+    });
   } catch {
     return NextResponse.json({ error: "Bad request" }, { status: 400 });
   }

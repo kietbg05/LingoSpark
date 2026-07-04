@@ -18,6 +18,10 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
+import {
+  getLearningProgressionDisplay,
+  type LearningProgressionDisplay,
+} from "@/lib/learn/progression";
 
 type Phase = "loading" | "practice" | "submitting" | "completed" | "error";
 type RecordingState = "idle" | "recording" | "ready";
@@ -25,6 +29,7 @@ type RecordingState = "idle" | "recording" | "ready";
 interface PronunciationItem {
   id: string;
   cefrBand: "A1" | "A2";
+  levelDisplay?: LearningProgressionDisplay;
   phrase: string;
   vietnameseHint: string;
   focus: string;
@@ -34,6 +39,18 @@ interface PronunciationResult {
   readiness_score: number;
   total_items: number;
   total_rating: number;
+}
+
+const AUDIO_MIME_TYPE_CANDIDATES = [
+  "audio/webm;codecs=opus",
+  "audio/webm",
+  "audio/ogg;codecs=opus",
+  "audio/mp4",
+];
+
+function getSupportedAudioMimeType(): string | undefined {
+  if (typeof MediaRecorder === "undefined") return undefined;
+  return AUDIO_MIME_TYPE_CANDIDATES.find((mimeType) => MediaRecorder.isTypeSupported(mimeType));
 }
 
 export default function PronunciationReadinessPage() {
@@ -145,7 +162,10 @@ export default function PronunciationReadinessPage() {
       setMicFallback(null);
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
+      const mimeType = getSupportedAudioMimeType();
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
       chunksRef.current = [];
       streamRef.current = stream;
       mediaRecorderRef.current = recorder;
@@ -156,12 +176,25 @@ export default function PronunciationReadinessPage() {
 
       recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, {
-          type: recorder.mimeType || "audio/webm",
+          type: recorder.mimeType || mimeType || "audio/webm",
         });
+
+        if (chunksRef.current.length === 0 || blob.size === 0) {
+          chunksRef.current = [];
+          mediaRecorderRef.current = null;
+          stream.getTracks().forEach((track) => track.stop());
+          streamRef.current = null;
+          setMicFallback(t("emptyRecording"));
+          setRecordingState("idle");
+          return;
+        }
+
         const nextAudioUrl = URL.createObjectURL(blob);
         audioUrlRef.current = nextAudioUrl;
         setAudioUrl(nextAudioUrl);
         setRecordingState("ready");
+        chunksRef.current = [];
+        mediaRecorderRef.current = null;
         stream.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
       };
@@ -171,14 +204,22 @@ export default function PronunciationReadinessPage() {
     } catch {
       setMicFallback(t("micFallback"));
       setRecordingState("idle");
+      mediaRecorderRef.current = null;
+      chunksRef.current = [];
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     }
   }
 
   function stopRecording() {
-    if (mediaRecorderRef.current?.state === "recording") {
-      mediaRecorderRef.current.stop();
+    const recorder = mediaRecorderRef.current;
+    if (recorder?.state === "recording") {
+      try {
+        recorder.requestData();
+      } catch {
+        // Some browsers only emit final data on stop.
+      }
+      recorder.stop();
     }
   }
 
@@ -332,6 +373,7 @@ export default function PronunciationReadinessPage() {
 
   const isBusy = phase === "submitting";
   const canSubmit = rating !== null && !isBusy && recordingState !== "recording";
+  const itemDisplay = item.levelDisplay ?? getLearningProgressionDisplay(item.cefrBand);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -339,7 +381,7 @@ export default function PronunciationReadinessPage() {
         <div className="max-w-3xl mx-auto px-5 h-14 flex items-center justify-between">
           <a href="/dashboard"><Logo theme="dark" /></a>
           <span className="text-xs font-bold px-2.5 py-1 rounded-full border bg-amber-50 text-amber-700 border-amber-200">
-            {t("band")} {item.cefrBand}
+            {t("band")} {itemDisplay.displayStep}
           </span>
         </div>
       </header>
@@ -425,8 +467,10 @@ export default function PronunciationReadinessPage() {
             )}
             {audioUrl && (
               <audio
+                key={audioUrl}
                 src={audioUrl}
                 controls
+                preload="metadata"
                 className="w-full sm:flex-1"
               />
             )}

@@ -3,6 +3,10 @@
 // Gemini Live, audio upload/storage, AI scoring, harsh correction, or unlocks.
 
 import type { CEFRBand } from "./cefr";
+import {
+  getLearningProgressionDisplay,
+  type LearningProgressionDisplay,
+} from "./progression";
 
 export type PronunciationPracticeBand = Extract<CEFRBand, "A1" | "A2">;
 
@@ -14,7 +18,9 @@ export interface PronunciationItem {
   focus: string;
 }
 
-export type PronunciationItemMeta = PronunciationItem;
+export type PronunciationItemMeta = PronunciationItem & {
+  levelDisplay: LearningProgressionDisplay;
+};
 
 export interface PronunciationRatingForScore {
   self_rating: number;
@@ -88,7 +94,12 @@ export function getPronunciationItemMetadata(level: string): PronunciationItemMe
   const allowedBands: PronunciationPracticeBand[] =
     normalizedLevel === "A2" ? ["A1", "A2"] : ["A1"];
 
-  return PRONUNCIATION_ITEMS.filter((item) => allowedBands.includes(item.cefrBand));
+  return PRONUNCIATION_ITEMS
+    .filter((item) => allowedBands.includes(item.cefrBand))
+    .map((item) => ({
+      ...item,
+      levelDisplay: getLearningProgressionDisplay(item.cefrBand),
+    }));
 }
 
 export function isPronunciationPracticeLevel(level: unknown): level is PronunciationPracticeBand {

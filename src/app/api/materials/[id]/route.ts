@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { sanitizeContent } from "@/lib/sanitizeContent";
+import { DEFAULT_INTERNAL_LESSON_LEVEL, normalizeLessonLevelForApi } from "@/lib/lesson-levels";
 
-const VALID_LEVELS = ["CEFR A1 Beginner", "CEFR A2 Beginner", "CEFR B1 Intermediate", "CEFR B2 Upper Intermediate", "CEFR C1 Advanced"] as const;
 const VALID_DURATIONS = ["60 mins", "90 mins"] as const;
 const VALID_SESSION_TYPES = ["Group Discussion", "1-on-1 Tutoring"] as const;
 const VALID_TONES = ["Standard", "Humorous", "Business/Corporate", "Academic"] as const;
@@ -40,7 +40,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const level = validOrDefault(body.level, VALID_LEVELS, "CEFR B1 Intermediate");
+  const level = normalizeLessonLevelForApi(body.level) ?? DEFAULT_INTERNAL_LESSON_LEVEL;
   const duration = validOrDefault(body.duration, VALID_DURATIONS, "60 mins");
   const sessionType = validOrDefault(body.sessionType, VALID_SESSION_TYPES, "Group Discussion");
   const tone = validOrDefault(body.tone, VALID_TONES, "Standard");

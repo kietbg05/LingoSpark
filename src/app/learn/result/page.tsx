@@ -7,32 +7,25 @@ import { useTranslations } from "next-intl";
 import { ArrowLeft, Bot, Headphones, Mic, RefreshCw, Sparkles } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase-client";
 import { Logo } from "@/components/Logo";
-import type { CEFRBand } from "@/lib/learn/cefr";
+import {
+  getLearningProgressionDisplay,
+  type LearningProgressionDisplay,
+} from "@/lib/learn/progression";
 
-const BAND_BG: Record<string, string> = {
-  A1: "bg-green-50  border-green-200  text-green-700",
-  A2: "bg-teal-50   border-teal-200   text-teal-700",
-  B1: "bg-blue-50   border-blue-200   text-blue-700",
-  B2: "bg-violet-50 border-violet-200 text-violet-700",
-  C1: "bg-orange-50 border-orange-200 text-orange-700",
-};
-
-const BAND_RING: Record<string, string> = {
-  A1: "ring-green-300",
-  A2: "ring-teal-300",
-  B1: "ring-blue-300",
-  B2: "ring-violet-300",
-  C1: "ring-orange-300",
-};
+interface LearnerProfile {
+  cefr_level: string;
+  levelDisplay?: LearningProgressionDisplay;
+}
 
 export default function ResultPage() {
   const t      = useTranslations("learn.result");
   const pt     = useTranslations("learn.pronunciationPractice");
   const router = useRouter();
 
-  const [cefrLevel, setCefrLevel] = useState<CEFRBand | null>(null);
-  const [loading,   setLoading]   = useState(true);
-  const [error,     setError]     = useState<string | null>(null);
+  const [internalLevel, setInternalLevel] = useState<string | null>(null);
+  const [levelDisplay,  setLevelDisplay]  = useState<LearningProgressionDisplay | null>(null);
+  const [loading,       setLoading]       = useState(true);
+  const [error,         setError]         = useState<string | null>(null);
 
   useEffect(() => {
     supabaseClient.auth.getSession().then(async ({ data: { session } }) => {
@@ -45,10 +38,11 @@ export default function ResultPage() {
 
         if (!res.ok) throw new Error("Failed to load profile");
 
-        const { profile } = await res.json();
+        const { profile } = await res.json() as { profile: LearnerProfile | null };
         if (!profile) { router.replace("/learn/onboarding"); return; }
 
-        setCefrLevel(profile.cefr_level as CEFRBand);
+        setInternalLevel(profile.cefr_level);
+        setLevelDisplay(profile.levelDisplay ?? getLearningProgressionDisplay(profile.cefr_level));
         setLoading(false);
       } catch {
         setError(t("error"));
@@ -90,23 +84,26 @@ export default function ResultPage() {
               {t("retryBtn")}
             </button>
           </div>
-        ) : cefrLevel ? (
+        ) : levelDisplay ? (
           <>
-            {/* Big CEFR badge */}
-            <div className={`w-32 h-32 rounded-3xl border-2 ring-4 ring-offset-2 flex flex-col items-center justify-center gap-1 ${BAND_BG[cefrLevel]} ${BAND_RING[cefrLevel]}`}>
-              <span className="text-4xl font-extrabold tracking-tight">{cefrLevel}</span>
-              <span className="text-xs font-semibold opacity-70">{t(`levels.${cefrLevel}`)}</span>
+            <div className="w-32 h-32 rounded-3xl border-2 border-blue-200 bg-blue-50 text-blue-700 ring-4 ring-blue-200 ring-offset-2 flex flex-col items-center justify-center gap-1">
+              <span className="text-xs font-bold uppercase tracking-wide opacity-75">Step</span>
+              <span className="text-4xl font-extrabold tracking-tight">{levelDisplay.displayStep}</span>
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+              <p className="text-xs font-bold uppercase tracking-wide text-blue-600">
                 {t("heading")}
+              </p>
+              <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                {levelDisplay.displayTitle}
               </h1>
-              <p className="text-sm text-slate-500">{t("subtext")}</p>
+              <p className="text-sm leading-relaxed text-slate-500">{levelDisplay.displayDescription}</p>
+              <p className="text-xs text-slate-400">{t("subtext")}</p>
             </div>
 
             <div className="flex flex-col gap-3 w-full">
-              {(cefrLevel === "A1" || cefrLevel === "A2") && (
+              {(internalLevel === "A1" || internalLevel === "A2") && (
                 <a
                   href="/learn/pronunciation-readiness"
                   className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 hover:bg-amber-100 px-4 py-3 text-left transition-colors"

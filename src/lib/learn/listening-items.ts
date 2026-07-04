@@ -5,6 +5,10 @@
 // readiness around 80%+, and enough receptive vocabulary; do not gate it here.
 
 import type { CEFRBand } from "./cefr";
+import {
+  getLearningProgressionDisplay,
+  type LearningProgressionDisplay,
+} from "./progression";
 
 export interface ListeningItem {
   id: string;
@@ -16,7 +20,9 @@ export interface ListeningItem {
   correctIndex: 0 | 1 | 2 | 3;
 }
 
-export type ListeningItemMeta = Omit<ListeningItem, "audioScript" | "correctIndex">;
+export type ListeningItemMeta = Omit<ListeningItem, "audioScript" | "correctIndex"> & {
+  levelDisplay: LearningProgressionDisplay;
+};
 
 export interface ListeningAnswerForScore {
   cefr_band: string;
@@ -72,7 +78,10 @@ export function getListeningItem(itemId: string): ListeningItem | null {
 }
 
 export function getListeningItemMetadata(): ListeningItemMeta[] {
-  return LISTENING_ITEMS.map(({ audioScript, correctIndex, ...item }) => item);
+  return LISTENING_ITEMS.map(({ audioScript, correctIndex, ...item }) => ({
+    ...item,
+    levelDisplay: getLearningProgressionDisplay(item.cefrBand),
+  }));
 }
 
 export function isValidSelectedIndex(value: unknown): value is 0 | 1 | 2 | 3 {

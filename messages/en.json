@@ -55,9 +55,9 @@
         "rolePlay": "Role play"
       },
       "levelHints": {
-        "beginner": "Beginner levels use simpler language and safer sentence frames.",
-        "intermediate": "Intermediate levels add richer prompts without making the lesson too dense.",
-        "advanced": "Advanced levels use more abstract questions and academic/business phrasing."
+        "beginner": "Early steps use simpler language and safer sentence frames.",
+        "intermediate": "Middle steps add richer prompts without making the lesson too dense.",
+        "advanced": "Higher steps use more abstract questions and academic/business phrasing."
       },
       "sessionHints": {
         "group": "Group Discussion works best when you want students talking to each other.",
@@ -121,7 +121,7 @@
       "step1Title": "Enter your topic",
       "step1Desc": "Type any subject, paste a news article URL, or drop in a reading text. LingoSpark works with anything.",
       "step2Title": "Customize the session",
-      "step2Desc": "Choose the CEFR level, duration, session type (group or 1-on-1), and tone of voice.",
+      "step2Desc": "Choose the learning step, duration, session type (group or 1-on-1), and tone of voice.",
       "step3Title": "Teach it today",
       "step3Desc": "Get a complete plan in seconds. Share via QR code, copy the link, or print as a PDF handout."
     },
@@ -145,7 +145,7 @@
       "sectionLabel": "Example output",
       "heading": "See what gets generated",
       "desc": "Here's a real example for the topic",
-      "atLevel": "at A2 level.",
+      "atLevel": "at Step 02.",
       "rolePlayTeaser": "Role Play scenario included",
       "rolePlaySub": "+ Ice breakers · Idioms · Shareable QR link",
       "generateYours": "Generate yours"
@@ -248,7 +248,7 @@
     "assessment": {
       "loading": "Loading assessment…",
       "saving": "Saving your results…",
-      "band": "Level",
+      "band": "Step",
       "question": "Question",
       "of": "of",
       "correct": "Correct!",
@@ -264,19 +264,12 @@
     },
     "result": {
       "loading": "Loading your result…",
-      "heading": "Your English Level",
+      "heading": "Your learning path result",
       "subtext": "Based on your assessment results.",
       "backToDashboard": "Back to Dashboard",
       "retakeBtn": "Retake Assessment",
       "error": "Could not load your result. Please try again.",
-      "retryBtn": "Try Again",
-      "levels": {
-        "A1": "Beginner",
-        "A2": "Elementary",
-        "B1": "Intermediate",
-        "B2": "Upper Intermediate",
-        "C1": "Advanced"
-      }
+      "retryBtn": "Try Again"
     },
     "listeningAssessment": {
       "loading": "Preparing listening check…",
@@ -290,7 +283,7 @@
       "listeningOnly": "Listening",
       "resultHeading": "Your Listening Result",
       "resultSubtext": "Listening score: {score}/100 · {correct}/{total} correct.",
-      "safeResultNote": "This result is saved only to your listening profile. It does not lower your main CEFR level and does not unlock conversation or correction.",
+      "safeResultNote": "This result is saved only to your listening profile. It does not change your main learning path and does not unlock conversation or correction.",
       "backToResult": "Back to main result",
       "retakeBtn": "Retake listening",
       "retryBtn": "Try again",
@@ -300,7 +293,7 @@
     "pronunciationPractice": {
       "loading": "Preparing pronunciation practice…",
       "eyebrow": "Phrase reading practice",
-      "intro": "This is light pronunciation practice for A1/A2. Read the phrase, optionally record yourself to replay locally, then rate how understandable you feel. There is no AI scoring and no harsh correction.",
+      "intro": "This is light pronunciation practice for early-step learners. Read the phrase, optionally record yourself to replay locally, then rate how understandable you feel. There is no AI scoring and no harsh correction.",
       "band": "Practice",
       "item": "Phrase",
       "of": "of",
@@ -311,6 +304,7 @@
       "recordingHint": "Audio stays only in your browser so you can replay it before submitting.",
       "recordingUnsupported": "This browser does not support recording here. You can still read aloud and self-rate your comprehensibility.",
       "micFallback": "The microphone is not available right now. That is okay: you can still read aloud and self-rate your comprehensibility.",
+      "emptyRecording": "No audio was captured. Try recording again for a few seconds, or continue with your self-rating if you prefer.",
       "startRecording": "Record",
       "stopRecording": "Stop",
       "recordAgain": "Record again",
@@ -322,13 +316,13 @@
       "readinessOnly": "Readiness",
       "resultHeading": "Your Pronunciation Progress",
       "resultSubtext": "Readiness score: {score}/100 · {total} phrases practiced.",
-      "safeResultNote": "This result is pronunciation practice progress only. It does not lower your main CEFR level, change listening scores, or unlock conversation or correction.",
+      "safeResultNote": "This result is pronunciation practice progress only. It does not change your main learning path, change listening scores, or unlock conversation or correction.",
       "backToResult": "Back to main result",
       "retakeBtn": "Practice again",
       "errorStart": "Could not start pronunciation practice. Please try again.",
       "errorAnswer": "Could not save your self-rating. Please try again.",
-      "notAvailable": "This practice is currently for A1/A2 learners only.",
-      "ctaTitle": "A1/A2 pronunciation practice",
+      "notAvailable": "This practice is currently for learners in the first two steps only.",
+      "ctaTitle": "Early-step pronunciation practice",
       "ctaBody": "Read short phrases, replay your local recording, then self-rate comprehensibility.",
       "ctaButton": "Practice pronunciation"
     }
@@ -367,7 +361,7 @@
     "bestValue": "BEST VALUE",
     "redirecting": "Redirecting…",
     "learnModuleHeading": "Practice English",
-    "learnModuleSubtext": "Take a short CEFR assessment and start learning at your level.",
+    "learnModuleSubtext": "Take a short assessment and start learning at the right step.",
     "deleteAccountModal": {
       "heading": "Delete your account?",
       "body": "This will permanently delete your account and all your lesson history.",

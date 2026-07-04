@@ -8,6 +8,7 @@ import { sanitizeContent } from "@/lib/sanitizeContent";
 import { createHash } from "crypto";
 import { sendLessonsResetEmail } from "@/lib/email";
 import { isSafeUrl } from "@/lib/ssrf-guard";
+import { normalizeLessonLevelForApi } from "@/lib/lesson-levels";
 
 export const maxDuration = 60;
 
@@ -23,7 +24,6 @@ const USER_LIMIT  = 4;
 const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.1-flash-lite";
 const GEMINI_TIMEOUT_MS = 25_000;
 
-const VALID_LEVELS        = ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] as const;
 const VALID_DURATIONS     = ["60 mins","90 mins"] as const;
 const VALID_SESSION_TYPES = ["Group Discussion","1-on-1 Tutoring"] as const;
 const VALID_TONES         = ["Standard","Humorous","Business/Corporate","Academic"] as const;
@@ -83,7 +83,9 @@ export async function POST(req: Request) {
 
     /* ── Input validation ────────────────────────────────────── */
     const {
-      topic: parsedTopic, level, duration,
+      topic: parsedTopic,
+      level: requestedLevel = "STEP_03",
+      duration,
       sessionType = "Group Discussion",
       tone = "Standard",
       sourceType = "topic",
@@ -91,11 +93,12 @@ export async function POST(req: Request) {
     } = await req.json();
     rawTopic = parsedTopic;
 
-    if (!rawTopic || !level || !duration) {
+    if (!rawTopic || !requestedLevel || !duration) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
-    if (!VALID_LEVELS.includes(level))               return NextResponse.json({ error: "Invalid level" },        { status: 400 });
+    const level = normalizeLessonLevelForApi(requestedLevel);
+    if (!level)                                      return NextResponse.json({ error: "Invalid level" },        { status: 400 });
     if (!VALID_DURATIONS.includes(duration))         return NextResponse.json({ error: "Invalid duration" },     { status: 400 });
     if (!VALID_SESSION_TYPES.includes(sessionType))  return NextResponse.json({ error: "Invalid session type" }, { status: 400 });
     if (!VALID_TONES.includes(tone))                 return NextResponse.json({ error: "Invalid tone" },         { status: 400 });

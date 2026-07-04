@@ -1,6 +1,7 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 import { NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
+import { getLearningProgressionDisplay } from "@/lib/learn/progression";
 
 function getUser(req: Request) {
   if (!supabase) return null;
@@ -28,7 +29,14 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "DB error" }, { status: 500 });
   }
 
-  return NextResponse.json({ profile: data ?? null });
+  return NextResponse.json({
+    profile: data
+      ? {
+          ...data,
+          levelDisplay: getLearningProgressionDisplay(data.cefr_level),
+        }
+      : null,
+  });
 }
 
 export async function POST(req: Request) {
@@ -57,7 +65,14 @@ export async function POST(req: Request) {
       .single();
 
     if (error) return NextResponse.json({ error: "DB error" }, { status: 500 });
-    return NextResponse.json({ profile: data });
+    return NextResponse.json({
+      profile: data
+        ? {
+            ...data,
+            levelDisplay: getLearningProgressionDisplay(data.cefr_level),
+          }
+        : null,
+    });
   } catch {
     return NextResponse.json({ error: "Bad request" }, { status: 400 });
   }

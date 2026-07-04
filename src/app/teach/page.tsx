@@ -14,6 +14,7 @@ import { MaterialPreview } from "@/components/MaterialPreview";
 import { AuthModal } from "@/components/AuthModal";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { supabaseClient } from "@/lib/supabase-client";
+import { getLearningProgressionDisplay, getLearningProgressionLabel } from "@/lib/learn/progression";
 import { track } from "@vercel/analytics";
 import { useTranslations } from "next-intl";
 import type { User } from "@supabase/supabase-js";
@@ -39,15 +40,34 @@ const EXAMPLE = {
     "What is your favourite thing to do at the beach?",
   ],
   topic: "A Day at the Beach",
-  level: "CEFR A2 Beginner",
+  level: "STEP_02",
   duration: "60 mins",
 };
 
 const HISTORY_KEY = "lingospark_history";
 const OLD_HISTORY_KEY = "text2talk_history";
+const DEFAULT_LEVEL = "STEP_03";
 const REGENERATE_SECTIONS = ["vocabulary", "discussion_questions", "idioms", "simplify", "natural_examples"] as const;
+const TEACH_LEVEL_OPTIONS = ["STEP_01", "STEP_02", "STEP_03", "STEP_04", "STEP_05"].map(value => ({
+  value,
+  label: getLearningProgressionLabel(value),
+}));
 
 type RegenerateSection = typeof REGENERATE_SECTIONS[number];
+type SelectOption = string | { value: string; label: string };
+
+function toTeachingLevelValue(level: unknown): string {
+  const display = getLearningProgressionDisplay(level);
+  return `STEP_${display.displayStep}`;
+}
+
+function selectOptionLabel(option: SelectOption): string {
+  return typeof option === "string" ? option : option.label;
+}
+
+function selectOptionValue(option: SelectOption): string {
+  return typeof option === "string" ? option : option.value;
+}
 
 export default function Home() {
   const t = useTranslations("home");
@@ -68,7 +88,7 @@ export default function Home() {
 
   const [topic, setTopic]             = useState("");
   const [sourceType, setSourceType]   = useState<"topic"|"url"|"text">("topic");
-  const [level, setLevel]             = useState("CEFR B1 Intermediate");
+  const [level, setLevel]             = useState(DEFAULT_LEVEL);
   const [duration, setDuration]       = useState("60 mins");
   const [sessionType, setSessionType] = useState("Group Discussion");
   const [tone, setTone]               = useState("Standard");
@@ -123,9 +143,10 @@ export default function Home() {
     : sourceType === "url" ? t("form.hints.url")
     : t("form.hints.text");
 
+  const levelStep = Number(getLearningProgressionDisplay(level).displayStep);
   const levelHint =
-    level.includes("A1") || level.includes("A2") ? t("form.levelHints.beginner")
-    : level.includes("C1") ? t("form.levelHints.advanced")
+    levelStep <= 2 ? t("form.levelHints.beginner")
+    : levelStep >= 5 ? t("form.levelHints.advanced")
     : t("form.levelHints.intermediate");
 
   const sessionHint =
@@ -173,7 +194,7 @@ export default function Home() {
           setGeneratedMaterial(d);
           setSaveStatus(d._localOnly === true ? "local" : "idle");
           setUndoMaterial(null);
-          setTopic(d.topic ?? ""); setLevel(d.level ?? "CEFR B1 Intermediate");
+          setTopic(d.topic ?? ""); setLevel(toTeachingLevelValue(d.level ?? DEFAULT_LEVEL));
           setDuration(d.duration ?? "60 mins"); setSessionType(d.sessionType ?? "Group Discussion");
           setTone(d.tone ?? "Standard"); setLanguage(d.language ?? "English");
         })
@@ -344,8 +365,9 @@ export default function Home() {
 
   const copyDocument = () => {
     if (!generatedMaterial) return;
-    const { content, level, duration, topic } = generatedMaterial;
-    let md = `# ${content.topic || topic}\nLevel: ${level} | Duration: ${duration}\n\n`;
+    const { content, duration, topic } = generatedMaterial;
+    const materialLevel = generatedMaterial.level || level;
+    let md = `# ${content.topic || topic}\nLearning step: ${getLearningProgressionLabel(materialLevel)} | Duration: ${duration}\n\n`;
     if (content.intro) md += `${content.intro}\n\n`;
     if (content.ice_breakers?.length) md += `## Ice Breakers\n${content.ice_breakers.map((q: string, i: number) => `${i+1}. ${q}`).join("\n")}\n\n`;
     if (content.vocabulary?.length) {
@@ -898,7 +920,7 @@ export default function Home() {
                 <div className="grid grid-cols-2 gap-3">
                   {([
                     { id: "sessionType", label: "Session",  value: sessionType, set: setSessionType, opts: ["Group Discussion","1-on-1 Tutoring"] },
-                    { id: "level",       label: "Level",    value: level,        set: setLevel,       opts: ["CEFR A1 Beginner","CEFR A2 Beginner","CEFR B1 Intermediate","CEFR B2 Upper Intermediate","CEFR C1 Advanced"] },
+                    { id: "level",       label: "Learning step", value: level,   set: setLevel,       opts: TEACH_LEVEL_OPTIONS },
                     { id: "duration",    label: "Duration", value: duration,     set: setDuration,    opts: ["60 mins","90 mins"] },
                     { id: "tone",        label: "Tone",     value: tone,         set: setTone,        opts: ["Standard","Humorous","Business/Corporate","Academic"] },
                   ] as const).map(({ id, label, value, set, opts }) => (
@@ -907,7 +929,11 @@ export default function Home() {
                       <div className="relative">
                         <select id={id} value={value} onChange={e => (set as (v: string) => void)(e.target.value)} disabled={isGenerating}
                           className="w-full px-3.5 py-2.5 pr-8 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm shadow-sm focus:border-orange-400 focus:ring-4 focus:ring-orange-400/15 focus:outline-none transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-                          {opts.map(o => <option key={o} value={o}>{o}</option>)}
+                          {opts.map(o => (
+                            <option key={selectOptionValue(o)} value={selectOptionValue(o)}>
+                              {selectOptionLabel(o)}
+                            </option>
+                          ))}
                         </select>
                         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
                       </div>
@@ -957,11 +983,11 @@ export default function Home() {
               <div className="space-y-2">
                 {history.map((item, idx) => (
                   <button key={item.id || idx}
-                    onClick={() => { setTopic(item.topic); setLevel(item.level); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setLanguage(item.language || "English"); setSaveStatus(item._localOnly === true ? "local" : "idle"); setUndoMaterial(null); setGeneratedMaterial(item); }}
+                    onClick={() => { setTopic(item.topic); setLevel(toTeachingLevelValue(item.level)); setDuration(item.duration); setSessionType(item.sessionType || "Group Discussion"); setTone(item.tone || "Standard"); setLanguage(item.language || "English"); setSaveStatus(item._localOnly === true ? "local" : "idle"); setUndoMaterial(null); setGeneratedMaterial(item); }}
                     className="w-full text-left bg-white border border-slate-200 rounded-2xl hover:border-orange-300 hover:shadow-md hover:shadow-orange-500/5 p-4 transition-all duration-200 flex justify-between items-center group">
                     <div className="min-w-0">
                       <p className="font-semibold text-slate-700 text-sm truncate">{item.topic}</p>
-                      <p className="text-xs text-slate-400 mt-0.5">{item.level} · {item.duration}</p>
+                      <p className="text-xs text-slate-400 mt-0.5">{getLearningProgressionLabel(item.level)} · {item.duration}</p>
                     </div>
                     <div className="shrink-0 w-7 h-7 ml-3 rounded-xl bg-slate-50 group-hover:bg-orange-50 flex items-center justify-center transition-colors">
                       <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-orange-500 transition-colors" />
@@ -1045,7 +1071,7 @@ export default function Home() {
               See what gets generated
             </h2>
             <p className="text-slate-600 text-sm max-w-md mx-auto">
-              Here's a real example for the topic <span className="font-semibold text-slate-700">"A Day at the Beach"</span> at A2 level.
+              {t("example.desc")} <span className="font-semibold text-slate-700">"A Day at the Beach"</span> {t("example.atLevel")}
             </p>
           </div>
 
@@ -1056,7 +1082,7 @@ export default function Home() {
               <div>
                 <h3 className="text-white font-bold text-xl">{EXAMPLE.topic}</h3>
                 <div className="flex gap-2 mt-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{EXAMPLE.level}</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{getLearningProgressionLabel(EXAMPLE.level)}</span>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 bg-zinc-800 px-2.5 py-1 rounded-full">{EXAMPLE.duration}</span>
                 </div>
               </div>

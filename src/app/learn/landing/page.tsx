@@ -41,12 +41,82 @@ const skillAreas = [
   },
 ];
 
-const sciencePoints = [
-  "Đầu vào vừa sức theo CEFR",
-  "Luyện nhớ chủ động thay vì học thuộc máy móc",
-  "Phản hồi ngay vào lỗi thường gặp",
-  "Tăng độ khó theo dữ liệu tiến bộ",
+const learningProgressionSteps = [
+  {
+    number: "01",
+    title: "Basic communication",
+    description:
+      "Can use basic everyday words and phrases, introduce themselves, ask simple questions, and communicate when others speak slowly and clearly.",
+  },
+  {
+    number: "02",
+    title: "Familiar everyday topics",
+    description:
+      "Can talk about familiar topics such as family, shopping, work, and daily routines using simple language.",
+  },
+  {
+    number: "03",
+    title: "Most everyday situations",
+    description:
+      "Can handle most everyday situations, understand clear main ideas, and talk or write about experiences, interests, and future plans.",
+  },
+  {
+    number: "04",
+    title: "More confident communication",
+    description:
+      "Can communicate more confidently, understand more complex texts and conversations, and explain opinions and ideas in detail.",
+  },
+  {
+    number: "05",
+    title: "Flexible language use",
+    description:
+      "Can use the language effectively in study, work, and social situations, understand difficult texts, speak fluently, and adjust language for different contexts.",
+  },
 ];
+
+function LearningProgressionSection() {
+  return (
+    <section id="learning-path" className="border-y border-[#d9e5f8] bg-white">
+      <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-14 sm:px-7 lg:grid-cols-[0.85fr_1.15fr]">
+        <div>
+          <div className="mb-4 flex items-center gap-3 text-xs font-bold uppercase text-[#ff6a21]">
+            <span className="h-px w-7 bg-[#ff6a21]" />
+            A clearer way to understand your level
+          </div>
+          <h2 className="text-3xl font-extrabold leading-tight text-[#10223f]">
+            See what you can actually do with English
+          </h2>
+          <p className="mt-4 text-sm leading-7 text-[#53657f]">
+            Instead of using level codes, LingoSpark describes your real communication ability and recommends the next step in your learning journey.
+          </p>
+        </div>
+
+        <div className="progress-panel rounded-lg border border-[#d9e5f8] bg-[#f7faff] p-4 shadow-xl shadow-blue-900/[0.06] sm:p-6">
+          <div className="progress-list overflow-hidden rounded-lg border border-[#e1e9f6] bg-white">
+            {learningProgressionSteps.map((step) => (
+              <article
+                key={step.number}
+                className="progress-step grid gap-3 border-b border-[#e1e9f6] p-5 last:border-b-0 sm:grid-cols-[72px_1fr] sm:gap-5"
+              >
+                <div className="flex h-10 w-12 items-center justify-center rounded-lg bg-[#eff5ff] text-sm font-extrabold text-[#0b5cff]">
+                  {step.number}
+                </div>
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#10223f]">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-[#53657f]">{step.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <p className="mt-4 rounded-lg border border-[#bce8dc] bg-[#effcf8] px-4 py-3 text-sm font-semibold leading-6 text-[#0f6c55]">
+            After the assessment, AI will identify where the learner is on this path and build lessons that match their real ability.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 const quizSteps = [
   {
@@ -149,7 +219,7 @@ export default function LearnLandingPage() {
           </a>
 
           <nav className="hidden items-center gap-7 text-sm font-semibold text-[#53657f] md:flex">
-            <a href="#science" className="transition-colors hover:text-[#0b5cff]">Khoa học</a>
+            <a href="#learning-path" className="transition-colors hover:text-[#0b5cff]">Learning path</a>
             <a href="#skills" className="transition-colors hover:text-[#0b5cff]">4 kỹ năng</a>
             <a href="#quizzes" className="transition-colors hover:text-[#0b5cff]">Quiz đầu vào</a>
           </nav>
@@ -252,28 +322,7 @@ export default function LearnLandingPage() {
           </div>
         </section>
 
-        <section id="science" className="border-y border-[#d9e5f8] bg-white">
-          <div className="mx-auto grid w-full max-w-6xl gap-8 px-5 py-14 sm:px-7 lg:grid-cols-[0.85fr_1.15fr]">
-            <div>
-              <div className="mb-4 flex items-center gap-3 text-xs font-bold uppercase text-[#ff6a21]">
-                <span className="h-px w-7 bg-[#ff6a21]" />
-                Dựa trên khoa học ngôn ngữ
-              </div>
-              <h2 className="text-3xl font-extrabold leading-tight text-[#10223f]">
-                Không chỉ hỏi đáp với AI, mà là một hệ thống học có cấu trúc.
-              </h2>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {sciencePoints.map((point) => (
-                <div key={point} className="flex items-start gap-3 rounded-lg border border-[#e1e9f6] bg-[#f7faff] p-4">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0b5cff]" />
-                  <p className="text-sm font-semibold leading-6 text-[#334966]">{point}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <LearningProgressionSection />
 
         <section id="skills" className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-7 sm:py-16">
           <div className="mb-9 max-w-2xl">

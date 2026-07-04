@@ -14,12 +14,17 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
+import {
+  getLearningProgressionDisplay,
+  type LearningProgressionDisplay,
+} from "@/lib/learn/progression";
 
 type Phase = "loading" | "testing" | "submitting" | "completed" | "error";
 
 interface ListeningItem {
   id: string;
   cefrBand: string;
+  levelDisplay?: LearningProgressionDisplay;
   audioSrc: string;
   question: string;
   choices: [string, string, string, string];
@@ -27,6 +32,7 @@ interface ListeningItem {
 
 interface ListeningResult {
   listening_cefr: string;
+  levelDisplay?: LearningProgressionDisplay;
   listening_score: number;
   total_asked: number;
   total_correct: number;
@@ -178,6 +184,8 @@ export default function ListeningAssessmentPage() {
   }
 
   if (phase === "completed" && result) {
+    const resultDisplay = result.levelDisplay ?? getLearningProgressionDisplay(result.listening_cefr);
+
     return (
       <div className="min-h-screen bg-slate-50">
         <header className="bg-zinc-900 border-b border-zinc-800">
@@ -189,7 +197,7 @@ export default function ListeningAssessmentPage() {
         <main className="max-w-sm mx-auto px-5 py-16 flex flex-col items-center text-center gap-7">
           <div className="w-28 h-28 rounded-3xl border-2 border-blue-200 bg-blue-50 text-blue-700 flex flex-col items-center justify-center gap-1">
             <span className="text-xs font-bold uppercase">{t("listeningOnly")}</span>
-            <span className="text-4xl font-extrabold">{result.listening_cefr}</span>
+            <span className="text-4xl font-extrabold">{resultDisplay.displayStep}</span>
           </div>
 
           <div className="space-y-2">
@@ -206,7 +214,11 @@ export default function ListeningAssessmentPage() {
           </div>
 
           <div className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-left">
-            <p className="text-sm leading-relaxed text-slate-600">
+            <h2 className="text-sm font-extrabold text-slate-900">{resultDisplay.displayTitle}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              {resultDisplay.displayDescription}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
               {t("safeResultNote")}
             </p>
           </div>
@@ -236,6 +248,7 @@ export default function ListeningAssessmentPage() {
   if (!item) return null;
 
   const isBusy = phase === "submitting";
+  const itemDisplay = item.levelDisplay ?? getLearningProgressionDisplay(item.cefrBand);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -243,7 +256,7 @@ export default function ListeningAssessmentPage() {
         <div className="max-w-3xl mx-auto px-5 h-14 flex items-center justify-between">
           <a href="/dashboard"><Logo theme="dark" /></a>
           <span className="text-xs font-bold px-2.5 py-1 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
-            {t("band")} {item.cefrBand}
+            {t("band")} {itemDisplay.displayStep}
           </span>
         </div>
       </header>

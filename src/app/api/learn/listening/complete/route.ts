@@ -5,6 +5,7 @@ import {
   calculateListeningScore,
   deriveListeningCEFR,
 } from "@/lib/learn/listening-items";
+import { getLearningProgressionDisplay } from "@/lib/learn/progression";
 
 interface ListeningCompleteBody {
   session_id?: unknown;
@@ -86,6 +87,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       listening_cefr: listeningCEFR,
+      levelDisplay: getLearningProgressionDisplay(listeningCEFR),
       listening_score: listeningScore,
       total_asked: totalAsked,
       total_correct: totalCorrect,

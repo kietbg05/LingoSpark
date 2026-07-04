@@ -6,6 +6,10 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Bot, Send, Sparkles, UserRound } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { supabaseClient } from "@/lib/supabase-client";
+import {
+  getLearningProgressionDisplay,
+  type LearningProgressionDisplay,
+} from "@/lib/learn/progression";
 
 type ChatRole = "user" | "assistant";
 
@@ -18,6 +22,7 @@ interface ChatMessage {
 interface LearnerProfile {
   cefr_level: string;
   onboarded_at: string | null;
+  levelDisplay?: LearningProgressionDisplay;
 }
 
 const STARTER_PROMPTS = [
@@ -161,6 +166,8 @@ export default function LearnTutorPage() {
     );
   }
 
+  const profileDisplay = profile?.levelDisplay ?? getLearningProgressionDisplay(profile?.cefr_level);
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
       <header className="border-b border-white/5 bg-zinc-950/95">
@@ -180,7 +187,7 @@ export default function LearnTutorPage() {
         <div className="flex items-center justify-between gap-4 pb-5">
           <div>
             <p className="text-xs font-semibold text-blue-300 uppercase tracking-wide">
-              CEFR {profile?.cefr_level ?? "A1"}
+              Step {profileDisplay.displayStep} · {profileDisplay.displayTitle}
             </p>
             <h1 className="text-2xl font-extrabold tracking-tight text-white">
               Gia sư AI

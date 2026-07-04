@@ -1,5 +1,6 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. - lingospark.us
 import type { CEFRBand } from "./cefr";
+import { getLearningProgressionDisplay } from "./progression";
 
 export type TutorRole = "user" | "assistant";
 
@@ -30,12 +31,14 @@ export function normalizeCEFRLevel(level?: string | null): CEFRBand {
 
 export function buildTutorSystemPrompt(profile?: LearnerTutorProfile | null): string {
   const cefrLevel = normalizeCEFRLevel(profile?.cefr_level);
+  const levelDisplay = getLearningProgressionDisplay(cefrLevel);
   const guidance = cefrGuidance(cefrLevel);
 
   return `You are LingoSpark's AI English tutor for Vietnamese learners.
 
-Learner level: CEFR ${cefrLevel}.
-Level guidance: ${guidance}
+Learner learning path: Step ${levelDisplay.displayStep} - ${levelDisplay.displayTitle}.
+Ability description: ${levelDisplay.displayDescription}
+Difficulty guidance: ${guidance}
 
 Teaching rules:
 - Be warm, concise, and practical.
@@ -43,7 +46,8 @@ Teaching rules:
 - Correct mistakes gently. Show the corrected version and one short reason.
 - Ask exactly one follow-up question when the learner needs practice.
 - Prefer short examples, useful phrases, pronunciation notes, and mini drills.
-- Keep replies appropriate for the learner's CEFR level.
+- Keep replies appropriate for the learner's current communication ability.
+- Do not mention internal placement codes or framework labels to the learner.
 
 Safety rules:
 - Stay focused on English learning, communication practice, vocabulary, grammar, pronunciation, and study planning.

@@ -12,6 +12,7 @@ import {
   freshBandState, recordAnswer, shouldAdvance, shouldStop,
   nextBand, deriveCEFRResult, QUESTION_CAP_PER_BAND,
 } from "@/lib/learn/cefr";
+import { getLearningProgressionDisplay } from "@/lib/learn/progression";
 import { Question, getQuestionsByBand } from "@/lib/learn/questions";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -303,6 +304,7 @@ export default function AssessmentPage() {
   const question      = bandQuestions[currentQIndex];
   const bandIndex     = CEFR_BANDS.indexOf(bandState.band);
   const totalBands    = CEFR_BANDS.length;
+  const currentStep   = getLearningProgressionDisplay(bandState.band);
 
   if (!question) return null;
 
@@ -326,7 +328,7 @@ export default function AssessmentPage() {
             ))}
           </div>
           <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${BAND_COLOR[bandState.band]}`}>
-            {t("band")} {bandState.band}
+            {t("band")} {currentStep.displayStep}
           </span>
         </div>
       </header>
@@ -375,7 +377,6 @@ export default function AssessmentPage() {
             let choiceStyle = "bg-white border-slate-200 text-slate-700 hover:border-blue-300 hover:bg-blue-50";
             if (showFeedback && isSelected && isCorrect)  choiceStyle = "bg-green-50 border-green-400 text-green-700";
             if (showFeedback && isSelected && !isCorrect) choiceStyle = "bg-red-50   border-red-400   text-red-700";
-            if (showFeedback && !isSelected && isCorrect) choiceStyle = "bg-green-50 border-green-300 text-green-600";
 
             return (
               <button
@@ -392,9 +393,6 @@ export default function AssessmentPage() {
                   isCorrect
                     ? <CheckCircle className="w-4 h-4 shrink-0 text-green-500" />
                     : <XCircle     className="w-4 h-4 shrink-0 text-red-500"   />
-                )}
-                {showFeedback && !isSelected && isCorrect && (
-                  <CheckCircle className="w-4 h-4 shrink-0 text-green-400" />
                 )}
               </button>
             );

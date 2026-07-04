@@ -10,6 +10,7 @@ import {
 import { Logo } from "@/components/Logo";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { supabaseClient } from "@/lib/supabase-client";
+import { getLearningProgressionDisplay, getLearningProgressionLabel } from "@/lib/learn/progression";
 import { track } from "@vercel/analytics";
 import { useTranslations } from "next-intl";
 import type { User } from "@supabase/supabase-js";
@@ -31,12 +32,12 @@ type Lesson = {
   created_at: string;
 };
 
-const LEVEL_COLOR: Record<string, string> = {
-  "CEFR A1 Beginner":           "bg-green-50 text-green-600 border-green-100",
-  "CEFR A2 Beginner":           "bg-green-50 text-green-600 border-green-100",
-  "CEFR B1 Intermediate":       "bg-blue-50 text-blue-600 border-blue-100",
-  "CEFR B2 Upper Intermediate": "bg-violet-50 text-violet-600 border-violet-100",
-  "CEFR C1 Advanced":           "bg-orange-50 text-orange-600 border-orange-100",
+const STEP_COLOR: Record<string, string> = {
+  "01": "bg-green-50 text-green-600 border-green-100",
+  "02": "bg-green-50 text-green-600 border-green-100",
+  "03": "bg-blue-50 text-blue-600 border-blue-100",
+  "04": "bg-violet-50 text-violet-600 border-violet-100",
+  "05": "bg-orange-50 text-orange-600 border-orange-100",
 };
 
 function formatDate(iso: string) {
@@ -472,7 +473,11 @@ export default function Dashboard() {
           </div>
         ) : (
           <div className="space-y-3">
-            {filteredLessons.map(lesson => (
+            {filteredLessons.map(lesson => {
+              const levelDisplay = getLearningProgressionDisplay(lesson.level);
+              const levelLabel = getLearningProgressionLabel(lesson.level);
+              const levelColor = STEP_COLOR[levelDisplay.displayStep] ?? "bg-slate-50 text-slate-500 border-slate-100";
+              return (
               <div key={lesson.id} className="relative group flex items-center gap-2">
                 {/* Entire card is clickable */}
                 {lesson.material_id ? (
@@ -489,8 +494,8 @@ export default function Dashboard() {
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-slate-800 truncate mb-1.5 text-sm sm:text-base">{lesson.topic}</p>
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <span className={`text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full border ${LEVEL_COLOR[lesson.level] ?? "bg-slate-50 text-slate-500 border-slate-100"}`}>
-                          {lesson.level}
+                        <span className={`text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full border ${levelColor}`}>
+                          {levelLabel}
                         </span>
                         <span className="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-400">
                           <Clock className="w-3 h-3" /> {lesson.duration}
@@ -511,8 +516,8 @@ export default function Dashboard() {
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-slate-800 truncate mb-1.5 text-sm sm:text-base">{lesson.topic}</p>
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                        <span className={`text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full border ${LEVEL_COLOR[lesson.level] ?? "bg-slate-50 text-slate-500 border-slate-100"}`}>
-                          {lesson.level}
+                        <span className={`text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full border ${levelColor}`}>
+                          {levelLabel}
                         </span>
                         <span className="text-[10px] sm:text-[11px] text-slate-300">{t("expired")}</span>
                       </div>
@@ -532,7 +537,8 @@ export default function Dashboard() {
                   }
                 </button>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

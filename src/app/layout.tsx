@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION },
   title: "LingoSpark — AI ESL Lesson Planner for Teachers",
   description: "Generate a complete ESL lesson plan in seconds. Vocabulary, ice breakers, discussion questions, and role play — structured and ready to teach. Free, no sign-up required.",
-  keywords: "ESL lesson plan generator, English lesson planner, discussion questions ESL, CEFR lesson plan, AI English teacher tool, ESL materials generator, conversation class planner",
+  keywords: "ESL lesson plan generator, English lesson planner, discussion questions ESL, step-based lesson plan, AI English teacher tool, ESL materials generator, conversation class planner",
   authors: [{ name: "LingoSpark" }],
   creator: "LingoSpark",
   metadataBase: new URL("https://www.lingospark.us"),

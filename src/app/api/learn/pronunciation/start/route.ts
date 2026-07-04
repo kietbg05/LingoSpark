@@ -5,6 +5,7 @@ import {
   getPronunciationItemMetadata,
   isPronunciationPracticeLevel,
 } from "@/lib/learn/pronunciation-items";
+import { getLearningProgressionDisplay } from "@/lib/learn/progression";
 
 export async function POST(req: Request) {
   if (!supabase) return NextResponse.json({ error: "Service unavailable" }, { status: 503 });
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
     }
 
     if (!isPronunciationPracticeLevel(profile.cefr_level)) {
-      return NextResponse.json({ error: "Pronunciation practice is for A1/A2 learners" }, { status: 403 });
+      return NextResponse.json({ error: "Pronunciation practice is for early-step learners" }, { status: 403 });
     }
 
     const now = new Date().toISOString();
@@ -53,6 +54,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       session_id: data.id,
       cefr_level: profile.cefr_level,
+      levelDisplay: getLearningProgressionDisplay(profile.cefr_level),
       items: getPronunciationItemMetadata(profile.cefr_level),
     });
   } catch {

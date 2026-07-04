@@ -55,9 +55,9 @@
         "rolePlay": "Đóng vai"
       },
       "levelHints": {
-        "beginner": "Cấp độ cơ bản dùng ngôn ngữ đơn giản và mẫu câu dễ theo.",
-        "intermediate": "Cấp độ trung cấp thêm câu hỏi phong phú nhưng vẫn không quá nặng.",
-        "advanced": "Cấp độ nâng cao dùng câu hỏi trừu tượng hơn và văn phong học thuật/công việc."
+        "beginner": "Các bước đầu dùng ngôn ngữ đơn giản và mẫu câu dễ theo.",
+        "intermediate": "Các bước giữa thêm câu hỏi phong phú nhưng vẫn không quá nặng.",
+        "advanced": "Các bước cao hơn dùng câu hỏi trừu tượng hơn và văn phong học thuật/công việc."
       },
       "sessionHints": {
         "group": "Thảo luận nhóm phù hợp khi bạn muốn học viên nói chuyện với nhau nhiều hơn.",
@@ -121,7 +121,7 @@
       "step1Title": "Nhập chủ đề",
       "step1Desc": "Gõ bất kỳ môn học nào, dán URL bài báo, hoặc thả văn bản vào. LingoSpark hoạt động với mọi thứ.",
       "step2Title": "Tùy chỉnh buổi học",
-      "step2Desc": "Chọn cấp độ CEFR, thời lượng, loại buổi học (nhóm hoặc 1-1) và phong cách diễn đạt.",
+      "step2Desc": "Chọn bước học, thời lượng, loại buổi học (nhóm hoặc 1-1) và phong cách diễn đạt.",
       "step3Title": "Dạy ngay hôm nay",
       "step3Desc": "Nhận kế hoạch hoàn chỉnh trong vài giây. Chia sẻ qua mã QR, sao chép link, hoặc in thành tài liệu PDF."
     },
@@ -145,7 +145,7 @@
       "sectionLabel": "Ví dụ đầu ra",
       "heading": "Xem những gì được tạo ra",
       "desc": "Đây là ví dụ thực tế cho chủ đề",
-      "atLevel": "ở cấp độ A2.",
+      "atLevel": "ở Bước 02.",
       "rolePlayTeaser": "Bài đóng vai có sẵn",
       "rolePlaySub": "+ Câu hỏi khởi động · Thành ngữ · Link chia sẻ QR",
       "generateYours": "Tạo bài của bạn"
@@ -248,7 +248,7 @@
     "assessment": {
       "loading": "Đang tải bài kiểm tra…",
       "saving": "Đang lưu kết quả…",
-      "band": "Cấp độ",
+      "band": "Bước",
       "question": "Câu",
       "of": "/",
       "correct": "Chính xác!",
@@ -264,19 +264,12 @@
     },
     "result": {
       "loading": "Đang tải kết quả…",
-      "heading": "Trình độ tiếng Anh của bạn",
+      "heading": "Kết quả lộ trình học của bạn",
       "subtext": "Dựa trên kết quả bài kiểm tra.",
       "backToDashboard": "Quay lại trang chủ",
       "retakeBtn": "Làm lại bài kiểm tra",
       "error": "Không thể tải kết quả. Vui lòng thử lại.",
-      "retryBtn": "Thử lại",
-      "levels": {
-        "A1": "Sơ cấp",
-        "A2": "Cơ bản",
-        "B1": "Trung cấp",
-        "B2": "Trung cao cấp",
-        "C1": "Nâng cao"
-      }
+      "retryBtn": "Thử lại"
     },
     "listeningAssessment": {
       "loading": "Đang chuẩn bị bài nghe…",
@@ -290,7 +283,7 @@
       "listeningOnly": "Nghe",
       "resultHeading": "Kết quả nghe hiểu của bạn",
       "resultSubtext": "Điểm nghe: {score}/100 · Đúng {correct}/{total} câu.",
-      "safeResultNote": "Kết quả này chỉ lưu vào hồ sơ nghe hiểu. Nó không làm giảm trình độ CEFR chính và không mở khóa hội thoại hay sửa lỗi.",
+      "safeResultNote": "Kết quả này chỉ lưu vào hồ sơ nghe hiểu. Nó không thay đổi lộ trình học chính và không mở khóa hội thoại hay sửa lỗi.",
       "backToResult": "Quay lại kết quả chính",
       "retakeBtn": "Làm lại bài nghe",
       "retryBtn": "Thử lại",
@@ -300,7 +293,7 @@
     "pronunciationPractice": {
       "loading": "Đang chuẩn bị bài luyện phát âm…",
       "eyebrow": "Luyện đọc cụm từ",
-      "intro": "Đây là bài luyện phát âm nhẹ cho A1/A2. Bạn đọc cụm từ, có thể ghi âm để nghe lại, rồi tự chấm mức dễ hiểu của mình. Không có AI chấm điểm và không có sửa lỗi nặng.",
+      "intro": "Đây là bài luyện phát âm nhẹ cho học viên ở các bước đầu. Bạn đọc cụm từ, có thể ghi âm để nghe lại, rồi tự chấm mức dễ hiểu của mình. Không có AI chấm điểm và không có sửa lỗi nặng.",
       "band": "Luyện",
       "item": "Cụm",
       "of": "/",
@@ -311,6 +304,7 @@
       "recordingHint": "Âm thanh chỉ nằm trong trình duyệt của bạn để nghe lại trước khi gửi.",
       "recordingUnsupported": "Trình duyệt này không hỗ trợ ghi âm tại đây. Bạn vẫn có thể đọc thành tiếng và tự chấm mức dễ hiểu.",
       "micFallback": "Không dùng được micro lúc này. Không sao cả, bạn vẫn có thể đọc thành tiếng và tự chấm mức dễ hiểu.",
+      "emptyRecording": "Bản ghi chưa có âm thanh. Hãy thử ghi lại trong vài giây, hoặc tiếp tục tự chấm nếu bạn muốn.",
       "startRecording": "Ghi âm",
       "stopRecording": "Dừng",
       "recordAgain": "Ghi lại",
@@ -322,13 +316,13 @@
       "readinessOnly": "Sẵn sàng",
       "resultHeading": "Tiến độ phát âm của bạn",
       "resultSubtext": "Điểm sẵn sàng: {score}/100 · Đã luyện {total} cụm.",
-      "safeResultNote": "Kết quả này chỉ là tiến độ luyện phát âm. Nó không làm giảm CEFR chính, không thay đổi điểm nghe, và không mở khóa hội thoại hay sửa lỗi.",
+      "safeResultNote": "Kết quả này chỉ là tiến độ luyện phát âm. Nó không thay đổi lộ trình học chính, không thay đổi điểm nghe, và không mở khóa hội thoại hay sửa lỗi.",
       "backToResult": "Quay lại kết quả chính",
       "retakeBtn": "Luyện lại",
       "errorStart": "Không thể bắt đầu bài luyện phát âm. Vui lòng thử lại.",
       "errorAnswer": "Không thể lưu tự chấm. Vui lòng thử lại.",
-      "notAvailable": "Bài luyện này hiện chỉ dành cho học viên A1/A2.",
-      "ctaTitle": "Luyện phát âm A1/A2",
+      "notAvailable": "Bài luyện này hiện chỉ dành cho học viên ở hai bước đầu.",
+      "ctaTitle": "Luyện phát âm cho bước đầu",
       "ctaBody": "Đọc vài cụm ngắn, nghe lại bản ghi trong trình duyệt, rồi tự chấm mức dễ hiểu.",
       "ctaButton": "Luyện phát âm"
     }
@@ -367,7 +361,7 @@
     "bestValue": "GIÁ TRỊ NHẤT",
     "redirecting": "Đang chuyển hướng…",
     "learnModuleHeading": "Luyện tiếng Anh",
-    "learnModuleSubtext": "Làm bài kiểm tra CEFR ngắn và bắt đầu học theo trình độ của bạn.",
+    "learnModuleSubtext": "Làm bài kiểm tra ngắn và bắt đầu học ở bước phù hợp.",
     "deleteAccountModal": {
       "heading": "Xóa tài khoản của bạn?",
       "body": "Thao tác này sẽ xóa vĩnh viễn tài khoản và toàn bộ lịch sử bài giảng của bạn.",

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { sanitizeContent } from "@/lib/sanitizeContent";
 import { ratelimit } from "@/lib/ratelimit";
+import { DEFAULT_INTERNAL_LESSON_LEVEL, normalizeLessonLevelForApi } from "@/lib/lesson-levels";
 
 export const maxDuration = 45;
 
@@ -60,7 +61,10 @@ export async function POST(req: Request) {
     validateBaseLesson(content, language, false);
 
     const topic = sanitizeInputForPrompt(body.topic ?? content.topic ?? "Untitled lesson", 200);
-    const level = sanitizeInputForPrompt(body.level ?? "CEFR B1 Intermediate", 80);
+    const level = sanitizeInputForPrompt(
+      normalizeLessonLevelForApi(body.level) ?? DEFAULT_INTERNAL_LESSON_LEVEL,
+      80
+    );
     const duration = sanitizeInputForPrompt(body.duration ?? "60 mins", 40);
     const sessionType = sanitizeInputForPrompt(body.sessionType ?? "Group Discussion", 80);
     const tone = sanitizeInputForPrompt(body.tone ?? "Standard", 80);
