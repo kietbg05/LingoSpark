@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. - lingospark.us
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -75,6 +75,20 @@ export default function PronunciationReadinessPage() {
   const [mediaSupported, setMediaSupported] = useState(true);
   const [micFallback, setMicFallback] = useState<string | null>(null);
 
+  const cleanupRecording = useCallback(() => {
+    if (mediaRecorderRef.current?.state === "recording") {
+      mediaRecorderRef.current.stop();
+    }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    mediaRecorderRef.current = null;
+    chunksRef.current = [];
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -126,21 +140,7 @@ export default function PronunciationReadinessPage() {
       cancelled = true;
       cleanupRecording();
     };
-  }, [router, t]);
-
-  function cleanupRecording() {
-    if (mediaRecorderRef.current?.state === "recording") {
-      mediaRecorderRef.current.stop();
-    }
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-    streamRef.current = null;
-    mediaRecorderRef.current = null;
-    chunksRef.current = [];
-    if (audioUrlRef.current) {
-      URL.revokeObjectURL(audioUrlRef.current);
-      audioUrlRef.current = null;
-    }
-  }
+  }, [cleanupRecording, router, t]);
 
   function clearLocalAudio() {
     if (audioUrlRef.current) {
