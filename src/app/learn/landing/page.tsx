@@ -44,33 +44,33 @@ const skillAreas = [
 const learningProgressionSteps = [
   {
     number: "01",
-    title: "Basic communication",
+    title: "Giao tiếp cơ bản",
     description:
-      "Can use basic everyday words and phrases, introduce themselves, ask simple questions, and communicate when others speak slowly and clearly.",
+      "Bạn dùng được từ và cụm từ quen thuộc hằng ngày, giới thiệu bản thân, đặt câu hỏi đơn giản và giao tiếp khi người khác nói chậm, rõ.",
   },
   {
     number: "02",
-    title: "Familiar everyday topics",
+    title: "Chủ đề quen thuộc hằng ngày",
     description:
-      "Can talk about familiar topics such as family, shopping, work, and daily routines using simple language.",
+      "Bạn có thể nói về gia đình, mua sắm, công việc và thói quen hằng ngày bằng ngôn ngữ đơn giản.",
   },
   {
     number: "03",
-    title: "Most everyday situations",
+    title: "Hầu hết tình huống thường ngày",
     description:
-      "Can handle most everyday situations, understand clear main ideas, and talk or write about experiences, interests, and future plans.",
+      "Bạn xử lý được nhiều tình huống thường gặp, hiểu ý chính rõ ràng và nói hoặc viết về trải nghiệm, sở thích, kế hoạch.",
   },
   {
     number: "04",
-    title: "More confident communication",
+    title: "Giao tiếp tự tin hơn",
     description:
-      "Can communicate more confidently, understand more complex texts and conversations, and explain opinions and ideas in detail.",
+      "Bạn giao tiếp tự tin hơn, hiểu văn bản và hội thoại phức tạp hơn, đồng thời giải thích ý kiến và ý tưởng có chi tiết.",
   },
   {
     number: "05",
-    title: "Flexible language use",
+    title: "Sử dụng ngôn ngữ linh hoạt",
     description:
-      "Can use the language effectively in study, work, and social situations, understand difficult texts, speak fluently, and adjust language for different contexts.",
+      "Bạn dùng tiếng Anh hiệu quả trong học tập, công việc và giao tiếp xã hội, hiểu văn bản khó, nói trôi chảy và điều chỉnh cách diễn đạt theo ngữ cảnh.",
   },
 ];
 
@@ -81,13 +81,13 @@ function LearningProgressionSection() {
         <div>
           <div className="mb-4 flex items-center gap-3 text-xs font-bold uppercase text-[#ff6a21]">
             <span className="h-px w-7 bg-[#ff6a21]" />
-            A clearer way to understand your level
+            Cách dễ hiểu hơn để nhìn năng lực
           </div>
           <h2 className="text-3xl font-extrabold leading-tight text-[#10223f]">
-            See what you can actually do with English
+            Biết rõ bạn thật sự làm được gì bằng tiếng Anh
           </h2>
           <p className="mt-4 text-sm leading-7 text-[#53657f]">
-            Instead of using level codes, LingoSpark describes your real communication ability and recommends the next step in your learning journey.
+            Thay vì chỉ hiện mã trình độ, LingoSpark mô tả năng lực giao tiếp thực tế và gợi ý bước tiếp theo trong lộ trình học của bạn.
           </p>
         </div>
 
@@ -110,7 +110,7 @@ function LearningProgressionSection() {
           </div>
 
           <p className="mt-4 rounded-lg border border-[#bce8dc] bg-[#effcf8] px-4 py-3 text-sm font-semibold leading-6 text-[#0f6c55]">
-            After the assessment, AI will identify where the learner is on this path and build lessons that match their real ability.
+            Sau bài kiểm tra, AI sẽ xác định bạn đang ở bước nào và chuẩn bị bài học phù hợp với năng lực thật.
           </p>
         </div>
       </div>
@@ -219,7 +219,7 @@ export default function LearnLandingPage() {
           </a>
 
           <nav className="hidden items-center gap-7 text-sm font-semibold text-[#53657f] md:flex">
-            <a href="#learning-path" className="transition-colors hover:text-[#0b5cff]">Learning path</a>
+            <a href="#learning-path" className="transition-colors hover:text-[#0b5cff]">Lộ trình</a>
             <a href="#skills" className="transition-colors hover:text-[#0b5cff]">4 kỹ năng</a>
             <a href="#quizzes" className="transition-colors hover:text-[#0b5cff]">Quiz đầu vào</a>
           </nav>
