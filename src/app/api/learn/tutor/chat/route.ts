@@ -37,10 +37,14 @@ export async function POST(req: Request) {
   }
 
   if (ratelimit) {
-    const { success, limit, remaining, reset } = await ratelimit.limit(user.id);
-    if (!success) {
+    // Fail-open: if Redis is unreachable, skip rate limiting instead of crashing the route.
+    const rl = await ratelimit.limit(user.id).catch((err) => {
+      console.error("Rate limiter unavailable, skipping:", err);
+      return null;
+    });
+    if (rl && !rl.success) {
       return NextResponse.json(
-        { error: "rate_limit", limit, remaining, reset },
+        { error: "rate_limit", limit: rl.limit, remaining: rl.remaining, reset: rl.reset },
         { status: 429 },
       );
     }

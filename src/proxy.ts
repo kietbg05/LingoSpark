@@ -14,7 +14,7 @@ const ratelimit = hasUpstash
   ? new Ratelimit({
       redis: Redis.fromEnv(),
       limiter: Ratelimit.slidingWindow(15, "1 h"),
-      analytics: true,
+      analytics: false, // background analytics writes reject unhandled when Redis is unreachable
       prefix: "lingospark",
     })
   : null;
@@ -25,7 +25,7 @@ const authRatelimit = hasUpstash
   ? new Ratelimit({
       redis: Redis.fromEnv(),
       limiter: Ratelimit.slidingWindow(10, "15 m"),
-      analytics: true,
+      analytics: false, // background analytics writes reject unhandled when Redis is unreachable
       prefix: "lingospark:auth",
     })
   : null;
@@ -99,9 +99,13 @@ export async function proxy(req: NextRequest) {
       req.headers.get("x-real-ip") ??
       "anonymous";
 
-    const { success, reset } = await authRatelimit.limit(`ip:${ip}`);
-    if (!success) {
-      const retryAfter = Math.ceil((reset - Date.now()) / 1000);
+    // Fail-open: if Redis is unreachable, skip rate limiting instead of crashing the route.
+    const authRl = await authRatelimit.limit(`ip:${ip}`).catch((err) => {
+      console.error("Auth rate limiter unavailable, skipping:", err);
+      return null;
+    });
+    if (authRl && !authRl.success) {
+      const retryAfter = Math.ceil((authRl.reset - Date.now()) / 1000);
       return NextResponse.json(
         { error: "Too many attempts. Please wait before trying again." },
         { status: 429, headers: { "Retry-After": String(retryAfter) } }
@@ -119,9 +123,14 @@ export async function proxy(req: NextRequest) {
   const existingDeviceId = req.cookies.get("device-id")?.value;
   const deviceId = existingDeviceId || crypto.randomUUID();
 
-  const { success, remaining, reset } = await ratelimit.limit(deviceId);
+  // Fail-open: if Redis is unreachable, skip rate limiting instead of crashing the route.
+  const rl = await ratelimit.limit(deviceId).catch((err) => {
+    console.error("Rate limiter unavailable, skipping:", err);
+    return null;
+  });
 
-  if (!success) {
+  if (rl && !rl.success) {
+    const { remaining, reset } = rl;
     const retryAfterSeconds = Math.ceil((reset - Date.now()) / 1000);
     return NextResponse.json(
       { error: "You're generating too fast! Please wait a moment and try again." },
@@ -145,7 +154,7 @@ export async function proxy(req: NextRequest) {
     });
   }
 
-  response.headers.set("X-RateLimit-Remaining", String(remaining));
+  if (rl) response.headers.set("X-RateLimit-Remaining", String(rl.remaining));
   return response;
 }
 

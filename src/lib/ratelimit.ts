@@ -12,7 +12,7 @@ export const ratelimit = hasUpstash
       redis: Redis.fromEnv(),
       // 15 generations per IP per hour — generous for real teachers, blocks abuse
       limiter: Ratelimit.slidingWindow(15, "1 h"),
-      analytics: true,
+      analytics: false, // background analytics writes reject unhandled when Redis is unreachable
       prefix: "lingospark",
     })
   : null;
