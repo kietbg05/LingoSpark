@@ -41,9 +41,13 @@ export async function POST(req: Request) {
         req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
         req.headers.get("x-real-ip") ??
         "anonymous";
-      const { success, limit, remaining, reset } = await ratelimit.limit(`regen:${ip}`);
-      if (!success) {
-        return NextResponse.json({ error: "rate_limit", limit, remaining, reset }, { status: 429 });
+      // Fail-open: if Redis is unreachable, skip rate limiting instead of crashing the route.
+      const rl = await ratelimit.limit(`regen:${ip}`).catch((err) => {
+        console.error("Rate limiter unavailable, skipping:", err);
+        return null;
+      });
+      if (rl && !rl.success) {
+        return NextResponse.json({ error: "rate_limit", limit: rl.limit, remaining: rl.remaining, reset: rl.reset }, { status: 429 });
       }
     }
 

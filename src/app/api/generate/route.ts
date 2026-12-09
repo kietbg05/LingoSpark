@@ -71,11 +71,15 @@ export async function POST(req: Request) {
         req.headers.get("x-real-ip") ??
         "anonymous";
 
-      const { success, limit, remaining, reset } = await ratelimit.limit(ip);
+      // Fail-open: if Redis is unreachable, skip rate limiting instead of crashing the route.
+      const rl = await ratelimit.limit(ip).catch((err) => {
+        console.error("Rate limiter unavailable, skipping:", err);
+        return null;
+      });
 
-      if (!success) {
+      if (rl && !rl.success) {
         return NextResponse.json(
-          { error: "rate_limit", limit, remaining, reset },
+          { error: "rate_limit", limit: rl.limit, remaining: rl.remaining, reset: rl.reset },
           { status: 429 }
         );
       }
@@ -181,23 +185,32 @@ export async function POST(req: Request) {
       }
     } else {
       // Guest — atomic INCR to prevent race condition bypass
+      let guestCount: number | null = null;
       if (redis) {
-        const newCount = await redis.incr(`trial:${deviceId}`);
-        if (newCount === 1) {
-          // First use — set 30-day expiry
-          await redis.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
+        try {
+          guestCount = await redis.incr(`trial:${deviceId}`);
+          if (guestCount === 1) {
+            // First use — set 30-day expiry
+            await redis.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
+          }
+          if (guestCount > GUEST_LIMIT) {
+            // Over limit — rollback. Always re-set TTL to avoid orphan negative counter
+            // if the key happened to expire between INCR and DECR.
+            await redis.decr(`trial:${deviceId}`);
+            await redis.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
+            return NextResponse.json({ error: "trial_limit", remaining: 0 }, { status: 403 });
+          }
+        } catch (err) {
+          // Fail-open: Redis unreachable — allow the request rather than crash.
+          console.error("Guest trial counter unavailable, allowing request:", err);
+          guestCount = null;
         }
-        if (newCount > GUEST_LIMIT) {
-          // Over limit — rollback. Always re-set TTL to avoid orphan negative counter
-          // if the key happened to expire between INCR and DECR.
-          await redis.decr(`trial:${deviceId}`);
-          await redis.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
-          return NextResponse.json({ error: "trial_limit", remaining: 0 }, { status: 403 });
-        }
-        currentCount = newCount - 1; // count before this request
+      }
+      if (guestCount !== null) {
+        currentCount = guestCount - 1; // count before this request
         reservedGuestSlot = true;
       } else {
-        currentCount = 0; // no Redis — allow (fallback)
+        currentCount = 0; // no Redis (or unreachable) — allow (fallback)
       }
     }
 
@@ -730,7 +743,7 @@ async function incrementUsage(
     });
   } else if (redisInstance && userId === null) {
     // Guest: already incremented atomically above — just ensure TTL is set
-    await redisInstance.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30);
+    await redisInstance.expire(`trial:${deviceId}`, 60 * 60 * 24 * 30).catch(() => {});
   }
 }
 
