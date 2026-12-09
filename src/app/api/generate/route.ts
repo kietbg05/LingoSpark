@@ -21,7 +21,7 @@ const redis =
 
 const GUEST_LIMIT = 2;
 const USER_LIMIT  = 4;
-const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.1-flash-lite";
+const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 const GEMINI_TIMEOUT_MS = 25_000;
 
 const VALID_DURATIONS     = ["60 mins","90 mins"] as const;

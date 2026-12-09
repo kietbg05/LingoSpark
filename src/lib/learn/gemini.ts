@@ -1,7 +1,7 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. - lingospark.us
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.1-flash-lite";
+export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
 const GEMINI_TIMEOUT_MS = 25_000;
 const MAX_TUTOR_OUTPUT_TOKENS = 1_024;

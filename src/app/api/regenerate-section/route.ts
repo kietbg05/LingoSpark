@@ -8,7 +8,7 @@ import { DEFAULT_INTERNAL_LESSON_LEVEL, normalizeLessonLevelForApi } from "@/lib
 export const maxDuration = 45;
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.1-flash-lite";
+const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 const GEMINI_TIMEOUT_MS = 25_000;
 
 const VALID_SECTIONS = ["vocabulary", "discussion_questions", "idioms", "simplify", "natural_examples"] as const;
