@@ -4,6 +4,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 
+// Upstash retries 5x with exponential backoff (~4s per failed call) by default.
+// Keep failures fast so an unreachable Redis never stalls a request.
+const REDIS_FAST_FAIL = { retry: { retries: 1, backoff: () => 100 } };
+
 const hasUpstash = !!(
   process.env.UPSTASH_REDIS_REST_URL &&
   process.env.UPSTASH_REDIS_REST_TOKEN
@@ -12,7 +16,7 @@ const hasUpstash = !!(
 // Rate limit for AI generation: 15 req/hour per device
 const ratelimit = hasUpstash
   ? new Ratelimit({
-      redis: Redis.fromEnv(),
+      redis: Redis.fromEnv(REDIS_FAST_FAIL),
       limiter: Ratelimit.slidingWindow(15, "1 h"),
       analytics: false, // background analytics writes reject unhandled when Redis is unreachable
       prefix: "lingospark",
@@ -23,7 +27,7 @@ const ratelimit = hasUpstash
 // Prevents brute-force and credential stuffing attacks
 const authRatelimit = hasUpstash
   ? new Ratelimit({
-      redis: Redis.fromEnv(),
+      redis: Redis.fromEnv(REDIS_FAST_FAIL),
       limiter: Ratelimit.slidingWindow(10, "15 m"),
       analytics: false, // background analytics writes reject unhandled when Redis is unreachable
       prefix: "lingospark:auth",

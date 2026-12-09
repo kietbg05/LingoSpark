@@ -14,9 +14,13 @@ export const maxDuration = 60;
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
+// Upstash retries 5x with exponential backoff (~4s per failed call) by default.
+// Keep failures fast so an unreachable Redis never stalls a request.
+const REDIS_FAST_FAIL = { retry: { retries: 1, backoff: () => 100 } };
+
 const redis =
   process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-    ? Redis.fromEnv()
+    ? Redis.fromEnv(REDIS_FAST_FAIL)
     : null;
 
 const GUEST_LIMIT = 2;
