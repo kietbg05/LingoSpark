@@ -1,6 +1,6 @@
 // Copyright (c) 2024-2026 Gia-Kiet Bui. All Rights Reserved. — lingospark.us
 import { NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GoogleGenerativeAI, SchemaType, type ResponseSchema } from "@google/generative-ai";
 import { supabase } from "@/lib/supabase";
 import { ratelimit } from "@/lib/ratelimit";
 import { Redis } from "@upstash/redis";
@@ -300,7 +300,13 @@ export async function POST(req: Request) {
     /* ── Call Gemini ─────────────────────────────────────────── */
     const model = genAI.getGenerativeModel({
       model: GEMINI_MODEL,
-      generationConfig: { maxOutputTokens: 8192 },
+      generationConfig: {
+        maxOutputTokens: 8192,
+        // Structured output: guarantees valid JSON with all required keys and array sizes,
+        // which removes most of the "invalid output -> retry" round trips.
+        responseMimeType: "application/json",
+        responseSchema: buildLessonSchema(parsedLanguage),
+      },
     });
 
     const { result, content, attempts } = await generateAndValidateLesson(
@@ -633,6 +639,53 @@ function cefrTeachingGuide(level: string, language: Language): string {
   return isVietnamese
     ? "CEFR C1: dùng câu hỏi có chiều sâu, giả định, đánh đổi, quan điểm văn hóa/xã hội, nhưng vẫn giữ ví dụ tự nhiên và dễ dạy."
     : "CEFR C1: use deeper questions, hypotheticals, trade-offs, cultural/social perspectives, while keeping examples teachable and natural.";
+}
+
+const str = { type: SchemaType.STRING } as const;
+const strList = (min: number, max?: number) =>
+  ({ type: SchemaType.ARRAY, items: str, minItems: min, ...(max ? { maxItems: max } : {}) }) as const;
+const objList = (props: Record<string, any>, min: number, max?: number) =>
+  ({
+    type: SchemaType.ARRAY,
+    minItems: min,
+    ...(max ? { maxItems: max } : {}),
+    items: { type: SchemaType.OBJECT, properties: props, required: Object.keys(props) },
+  }) as any;
+
+/** Gemini responseSchema matching LessonContent (see validateGeneratedLesson for the semantic checks). */
+function buildLessonSchema(language: Language): ResponseSchema {
+  const isVi = language === "Vietnamese";
+  const properties: Record<string, any> = {
+    topic: str,
+    intro: str,
+    ice_breakers: strList(3, 6),
+    vocabulary: objList(
+      isVi
+        ? { word: str, tone_name: str, meaning: str, example: str }
+        : { word: str, meaning: str, example: str },
+      3,
+      7,
+    ),
+    idioms: objList({ idiom: str, meaning: str, example: str }, 3, 5),
+    discussion_questions: strList(5, 8),
+    role_play: {
+      type: SchemaType.OBJECT,
+      properties: { scenario: str, roles: strList(2, 2) },
+      required: ["scenario", "roles"],
+    },
+  };
+  if (isVi) {
+    properties.tone_practice = {
+      type: SchemaType.ARRAY,
+      minItems: 1,
+      items: {
+        type: SchemaType.OBJECT,
+        properties: { base: str, pairs: objList({ word: str, tone: str, meaning: str }, 3) },
+        required: ["base", "pairs"],
+      },
+    };
+  }
+  return { type: SchemaType.OBJECT, properties, required: Object.keys(properties) } as ResponseSchema;
 }
 
 async function generateAndValidateLesson(
